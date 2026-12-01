@@ -1,6 +1,11 @@
 from django.contrib.auth.models import AbstractUser
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.db.models import F, Q
+
+LAT_VALIDATORS = [MinValueValidator(-90.0), MaxValueValidator(90.0)]
+LNG_VALIDATORS = [MinValueValidator(-180.0), MaxValueValidator(180.0)]
 
 
 # === USER ===
@@ -21,17 +26,19 @@ class User(AbstractUser):
 class HistoricalMap(models.Model):
     # Basic info about the map
     title = models.CharField(max_length=200)
-    year = models.PositiveIntegerField(db_index=True)  # the year the map shows
+    year = models.PositiveIntegerField(
+        db_index=True, validators=[MinValueValidator(1000), MaxValueValidator(9999)]
+    )  # the year the map shows
     source = models.CharField(max_length=300, blank=True)  # where the map came from
 
     # The map image itself (ImageField needs Pillow installed)
     image = models.ImageField(upload_to="historical_maps/")
 
     # Bounding box: north and south are latitudes, east and west are longitudes
-    north = models.FloatField()
-    south = models.FloatField()
-    east = models.FloatField()
-    west = models.FloatField()
+    north = models.FloatField(validators=LAT_VALIDATORS)
+    south = models.FloatField(validators=LAT_VALIDATORS)
+    east = models.FloatField(validators=LNG_VALIDATORS)
+    west = models.FloatField(validators=LNG_VALIDATORS)
 
     # False means the image is stored but not aligned to the real world yet
     is_georeferenced = models.BooleanField(default=False)
@@ -53,6 +60,16 @@ class HistoricalMap(models.Model):
         ordering = ["year", "title"]
         # Speeds up the "which maps cover this spot" lookup
         indexes = [models.Index(fields=["south", "north", "west", "east"])]
+        constraints = [
+            models.CheckConstraint(
+                condition=Q(north__gt=F("south"), north__lte=90.0, south__gte=-90.0),
+                name="historicalmap_valid_lat_bounds",
+            ),
+            models.CheckConstraint(
+                condition=Q(east__gt=F("west"), east__lte=180.0, west__gte=-180.0),
+                name="historicalmap_valid_lng_bounds",
+            ),
+        ]
 
     # Rejects flipped bounds (for example north below south) in the admin site
     def clean(self):
@@ -81,12 +98,12 @@ class ControlPoint(models.Model):
     )
 
     # Position on the scanned image, in pixels
-    x = models.FloatField()
-    y = models.FloatField()
+    x = models.FloatField(validators=[MinValueValidator(0.0)])
+    y = models.FloatField(validators=[MinValueValidator(0.0)])
 
     # Matching position on the real-world map
-    lat = models.FloatField()
-    lng = models.FloatField()
+    lat = models.FloatField(validators=LAT_VALIDATORS)
+    lng = models.FloatField(validators=LNG_VALIDATORS)
 
     class Meta:
         # Keep points in the order they were added

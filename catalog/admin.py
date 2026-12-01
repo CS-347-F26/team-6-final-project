@@ -7,6 +7,7 @@ from .models import ControlPoint, HistoricalMap, User
 # Register your models here.
 admin.site.register(User)
 
+admin.site.register(ControlPoint, save_as=True)
 
 # Control points edited right inside a map's admin page
 class ControlPointInline(admin.TabularInline):
@@ -24,7 +25,7 @@ class HistoricalMapAdmin(admin.ModelAdmin):
     readonly_fields = ("georeference_link", "corners", "rms_error")
     # Add a sidebar to filter maps by status or year
     list_filter = ("is_georeferenced", "year")
-
+    save_as = True
     # New addition: Grouping fields into sections in the detail view
     fieldsets = (
         ("Basic Information", {"fields": ("title", "year", "source")}),

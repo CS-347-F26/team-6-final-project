@@ -1,11 +1,14 @@
 import json
 
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db import IntegrityError
 from django.contrib.auth import get_user_model
 from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from .georef import apply_georeference, fit_affine
-from .models import ControlPoint, HistoricalMap
+from .models import ControlPoint, HistoricalMap, User
 
 
 # A known rotated + scaled transform (pixel -> lat, lng) used to fake control points
@@ -15,14 +18,14 @@ def _true_latlng(x, y):
 
 # A new, unaligned map that reuses the real Harrisonburg scan (452 x 768 px).
 # Tests use this because migration 0005 already aligns the seeded Harrisonburg map.
-def _blank_map(title="Test map"):
+def _blank_map(title="Test map", year=1900, **kwargs):
     return HistoricalMap.objects.create(
         title=title,
-        year=1877,
+        year=year,
         image="historical_maps/HarrisonburgMap_6dzXitZ.jpg",
-        north=0,
+        north=1,
         south=0,
-        east=0,
+        east=1,
         west=0,
     )
 
@@ -313,3 +316,96 @@ class MapViewerTests(TestCase):
         response = self.client.get("/")
         self.assertContains(response, 'href="/map/"')
         self.assertContains(response, f'href="/map/?map={self.hmap.pk}"')
+
+class SearchValidationTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        # Minimal valid 1x1 GIF for ImageField
+        tiny_gif = (
+            b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00"
+            b"\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00"
+            b"\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+        )
+        cls.map_obj = HistoricalMap.objects.create(
+            title="Harrisonburg 1885",
+            year=1885,
+            source="Library of Congress",
+            image=SimpleUploadedFile("test.gif", tiny_gif, content_type="image/gif"),
+            north=38.50,
+            south=38.40,
+            east=-78.80,
+            west=-78.95,
+        )
+
+    def test_valid_ajax_search_returns_filtered_html_and_no_errors(self):
+        response = self.client.get(
+            reverse("home"),
+            {"query": "Harrisonburg", "year": 1885},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["errors"], [])
+        self.assertIn("Harrisonburg 1885", payload["html"])
+
+    def test_out_of_range_latitude_rejected_on_server(self):
+        response = self.client.get(
+            reverse("home"),
+            {"lat": 500, "lng": -78.87},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertTrue(len(payload["errors"]) > 0)
+        self.assertNotIn("Harrisonburg 1885", payload["html"])
+
+    def test_partial_coordinates_rejected_on_server(self):
+        response = self.client.get(
+            reverse("home"),
+            {"lat": 38.45},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        payload = response.json()
+        self.assertIn(
+            "Please enter both latitude and longitude to search by coordinates.",
+            payload["errors"],
+        )
+
+    def test_model_rejects_invalid_bounds(self):
+        bad_map = HistoricalMap(
+            title="Flipped Bounds",
+            year=1900,
+            image=self.map_obj.image,
+            north=38.0,
+            south=39.0,  # Invalid: south > north
+            east=-78.0,
+            west=-79.0,
+        )
+        with self.assertRaises(ValidationError):
+            bad_map.full_clean()
+        with self.assertRaises(IntegrityError):
+            bad_map.save()
+
+    def test_georeference_rejects_too_few_or_out_of_bounds_points(self):
+        staff = User.objects.create_user(
+            username="staffer", password="StrongPassword123!", is_staff=True
+        )
+        self.client.force_login(staff)
+        url = reverse("georeference", args=[self.map_obj.pk])
+
+        # Fewer than 3 points
+        res_few = self.client.post(
+            url,
+            data=json.dumps({"points": [{"x": 0, "y": 0, "lat": 38.45, "lng": -78.87}]}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_few.status_code, 400)
+
+        # Out-of-bounds latitude
+        bad_points = [{"x": 0, "y": 0, "lat": 120.0, "lng": -78.87}] * 3
+        res_bounds = self.client.post(
+            url,
+            data=json.dumps({"points": bad_points}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_bounds.status_code, 400)
