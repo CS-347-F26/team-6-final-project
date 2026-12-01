@@ -14,6 +14,29 @@ class User(AbstractUser):
     pass
 
 
+# === MAP VOLUME ===
+# A set of sheets published together that only make sense side by side, like the
+# 1907 Sanborn fire insurance atlas of Harrisonburg (one sheet per few blocks).
+# The map page shows a volume as one button that lays all of its sheets down at once.
+class MapVolume(models.Model):
+    title = models.CharField(max_length=200)
+    year = models.PositiveIntegerField(db_index=True)
+    # Where the sheets and their placement came from, including any required credit
+    source = models.CharField(max_length=300, blank=True)
+    # Credit the data's license requires on screen while the volume is shown
+    # (for mapsnap: "© OpenStreetMap contributors and mapsnap")
+    credit = models.CharField(max_length=300, blank=True)
+    # Where it was imported from (a mapsnap volume like "sanborn09029_005", or the
+    # address of an Allmaps annotation file), so re-importing updates instead of duplicating
+    external_id = models.CharField(max_length=500, unique=True, null=True, blank=True)
+
+    class Meta:
+        ordering = ["year", "title"]
+
+    def __str__(self):
+        return f"{self.title} ({self.year})"
+
+
 # === HISTORICAL MAP ===
 # One historical map image for a specific year. The four bounds fields tell the
 # front end where to stretch the image over the live map (the corners of the
@@ -44,6 +67,21 @@ class HistoricalMap(models.Model):
     # Average distance (meters) between where the control points were clicked
     # and where the fitted alignment puts them. Lower is better.
     rms_error = models.FloatField(null=True, blank=True)
+
+    # The volume this sheet belongs to (empty for a map that stands on its own)
+    volume = models.ForeignKey(
+        MapVolume,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="sheets",
+    )
+
+    # Where an imported sheet came from (its annotation id), so a re-import updates it
+    external_id = models.CharField(max_length=500, unique=True, null=True, blank=True)
+
+    # For imported placements: how sure the source was (0 to 1). Empty for hand-placed maps.
+    confidence = models.FloatField(null=True, blank=True)
 
     # Set automatically when the map is first added
     created_at = models.DateTimeField(auto_now_add=True)

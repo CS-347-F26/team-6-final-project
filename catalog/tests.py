@@ -1,11 +1,22 @@
+import io
 import json
+import math
+import shutil
+import tempfile
+import urllib.error
+from unittest import mock
 
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase
+from django.core.files.base import ContentFile
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from PIL import Image, TiffImagePlugin
 
-from .georef import apply_georeference, fit_affine
-from .models import ControlPoint, HistoricalMap
+from . import geotiff, iiif_import
+from .autoplace import try_auto_place
+from .georef import apply_georeference, fit_affine, fit_helmert
+from .models import ControlPoint, HistoricalMap, MapVolume
 
 
 # A known rotated + scaled transform (pixel -> lat, lng) used to fake control points
@@ -334,3 +345,369 @@ class MapViewerTests(TestCase):
         response = self.client.get("/about/")
         self.assertContains(response, 'href="/"')
         self.assertContains(response, f'href="/?map={self.hmap.pk}"')
+
+
+# ---------------------------------------------------------------------------
+# Automatic placement: Helmert fit, GeoTIFFs, mapsnap/Allmaps import, volumes
+# ---------------------------------------------------------------------------
+
+# Uploaded/imported test images go to a throwaway folder, not the real media/
+TEST_MEDIA = tempfile.mkdtemp(prefix="test-media-")
+
+
+def tearDownModule():
+    shutil.rmtree(TEST_MEDIA, ignore_errors=True)
+
+
+# A similarity transform (shift + rotate + scale, no skew) like a mapsnap sheet's
+def _helmert_latlng(x, y):
+    angle, meters_per_px = math.radians(20), 0.5
+    m_per_lng = 111_320 * math.cos(math.radians(38.45))
+    east = meters_per_px * (x * math.cos(angle) + y * math.sin(angle))
+    north = meters_per_px * (x * math.sin(angle) - y * math.cos(angle))
+    return (38.45 + north / 111_320, -78.87 + east / m_per_lng)
+
+
+# A small TIFF whose tags say: pixel (0, 0) is at 38.5 N, 79.0 W, and each pixel
+# is 0.001 degrees (a plain latitude/longitude GeoTIFF)
+def _geotiff_bytes(width=200, height=100):
+    ifd = TiffImagePlugin.ImageFileDirectory_v2()
+    ifd[33550] = (0.001, 0.001, 0.0)
+    ifd.tagtype[33550] = 12  # doubles
+    ifd[33922] = (0.0, 0.0, 0.0, -79.0, 38.5, 0.0)
+    ifd.tagtype[33922] = 12
+    # GeoKey directory: header, then ModelType = 2 (lat/lng) and RasterType = 1
+    ifd[34735] = (1, 1, 0, 2, 1024, 0, 1, 2, 1025, 0, 1, 1)
+    ifd.tagtype[34735] = 3  # shorts
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), "white").save(buffer, "TIFF", tiffinfo=ifd)
+    return buffer.getvalue()
+
+
+def _jpeg_bytes(width, height):
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), "tan").save(buffer, "JPEG")
+    return buffer.getvalue()
+
+
+# Two annotations trimmed from mapsnap's real 1907 Harrisonburg file, resized to a
+# 400 x 500 image: a confident 2-point sheet with an outline, and an unsure one
+MAPSNAP_PAGE = {
+    "id": "https://data.mapsnap.org/runs/v2.0/iiif/loc/sanborn09029_005.main.iiif.json",
+    "type": "AnnotationPage",
+    "label": "Harrisonburg, Virginia | 1907 | mapsnap generated fit (2026-10-20)",
+    "creator": {"type": "Software", "name": "mapsnap"},
+    "items": [
+        {
+            "id": "https://tile.loc.gov/example/09029_1907-0010/georef",
+            "type": "Annotation",
+            "label": "Harrisonburg, Virginia | 1907 | sanborn09029_005 p10",
+            "metadata": [{"label": "confidence", "value": "0.90"}],
+            "target": {
+                "source": {
+                    "id": "https://tile.loc.gov/example/09029_1907-0010/info.json",
+                    "type": "ImageService2",
+                    "width": 400,
+                    "height": 500,
+                },
+                "selector": {
+                    "type": "SvgSelector",
+                    "value": '<svg><polygon points="20,10 380,10 380,490 20,490" /></svg>',
+                },
+            },
+            "body": {
+                "type": "FeatureCollection",
+                "transformation": {"type": "helmert"},
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"resourceCoords": [276.0, 187.0], "type": "gcp"},
+                        "geometry": {
+                            "type": "Point",
+                            "coordinates": [-78.8707467210653, 38.45282295941673],
+                        },
+                    },
+                    {
+                        "type": "Feature",
+                        "properties": {"resourceCoords": [168.0, 479.0], "type": "gcp"},
+                        "geometry": {
+                            "type": "Point",
+                            "coordinates": [-78.87227311750827, 38.450982044254765],
+                        },
+                    },
+                ],
+            },
+        },
+        {
+            "id": "https://tile.loc.gov/example/09029_1907-0008/georef",
+            "type": "Annotation",
+            "label": "Harrisonburg, Virginia | 1907 | sanborn09029_005 p8",
+            "metadata": [{"label": "confidence", "value": "0.22"}],
+            "target": {
+                "source": {
+                    "id": "https://tile.loc.gov/example/09029_1907-0008/info.json",
+                    "width": 400,
+                    "height": 500,
+                }
+            },
+            "body": {
+                "features": [
+                    {
+                        "properties": {"resourceCoords": [10, 10]},
+                        "geometry": {"coordinates": [-78.871, 38.452]},
+                    },
+                    {
+                        "properties": {"resourceCoords": [300, 400]},
+                        "geometry": {"coordinates": [-78.869, 38.450]},
+                    },
+                ]
+            },
+        },
+    ],
+}
+
+
+# Checks the 2-point fit used for most mapsnap sheets
+class FitHelmertTests(SimpleTestCase):
+    def test_two_points_recover_a_known_transform(self):
+        points = [(x, y, *_helmert_latlng(x, y)) for x, y in [(10, 20), (400, 300)]]
+        to_latlng = fit_helmert(points)
+        for x, y in [(0, 0), (1000, 50), (250, 800)]:
+            for got, want in zip(to_latlng(x, y), _helmert_latlng(x, y)):
+                self.assertAlmostEqual(got, want, delta=1e-7)  # about 1 cm
+
+    def test_needs_two_separate_points(self):
+        with self.assertRaises(ValueError):
+            fit_helmert([(1, 1, 38.4, -78.8)])
+        with self.assertRaises(ValueError):
+            fit_helmert([(1, 1, 38.4, -78.8), (1, 1, 38.5, -78.8)])
+
+
+class ApplyHelmertTests(TestCase):
+    # Exactly 2 points now align a map (Helmert); its error can't be measured
+    def test_two_points_align_a_map(self):
+        hmap = _blank_map()
+        for x, y in [(10, 20), (400, 700)]:
+            lat, lng = _helmert_latlng(x, y)
+            ControlPoint.objects.create(map=hmap, x=x, y=y, lat=lat, lng=lng)
+        apply_georeference(hmap)
+        self.assertTrue(hmap.is_georeferenced)
+        self.assertIsNone(hmap.rms_error)
+        for got, want in zip(hmap.corners["topleft"], _helmert_latlng(0, 0)):
+            self.assertAlmostEqual(got, want, delta=1e-7)
+
+
+# Checks reading the coordinates stored inside GeoTIFF files
+class GeoTiffTests(SimpleTestCase):
+    def test_reads_a_latitude_longitude_geotiff(self):
+        with Image.open(io.BytesIO(_geotiff_bytes())) as image:
+            points = geotiff.corner_points(image)
+        self.assertEqual(
+            [(x, y) for x, y, _, _ in points], [(0, 0), (200, 0), (0, 100), (200, 100)]
+        )
+        lat, lng = points[3][2:]
+        self.assertAlmostEqual(lat, 38.4)  # 100 px * 0.001 degrees south
+        self.assertAlmostEqual(lng, -78.8)  # 200 px * 0.001 degrees east
+
+    def test_plain_images_have_no_corner_points(self):
+        with Image.open(io.BytesIO(_jpeg_bytes(20, 20))) as image:
+            self.assertIsNone(geotiff.corner_points(image))
+
+    # USGS drew its old quads in this projection: projecting a spot and then
+    # un-projecting it must give back the same spot
+    def test_polyconic_round_trip(self):
+        settings = {
+            "lat0": 38.0,
+            "lng0": -78.75,
+            "false_e": 0.0,
+            "false_n": 0.0,
+            "ellipsoid": geotiff.CLARKE_1866,
+        }
+        for lat, lng in [(38.5, -79.0), (38.0, -78.5), (45.0, -70.0)]:
+            x, y = geotiff._polyconic(lat, lng, **settings)
+            got = geotiff._inverse_polyconic(x, y, **settings)
+            self.assertAlmostEqual(got[0], lat, places=8)
+            self.assertAlmostEqual(got[1], lng, places=8)
+
+    # The real 1892 USGS GeoTIFF in media/: its own stored coordinates put the
+    # printed corners (38°00'-38°30' N, 78°30'-79°00' W) within 150 m
+    def test_real_1892_quad_lands_on_its_printed_corners(self):
+        path = "media/historical_maps/VA_Harrisonburg_189001_1892_125000_geo_q3EPDW0.tif"
+        to_latlng = fit_affine(geotiff.corner_points_from_file(path))
+        # The corners as found by hand on the 2500 px wide JPEG (migration 0006)
+        scale = 4954 / 2500
+        printed = [
+            (200.5, 162.0, 38.5, -79.0),
+            (2294.3, 162.0, 38.5, -78.5),
+            (200.8, 2807.3, 38.0, -79.0),
+            (2295.0, 2807.3, 38.0, -78.5),
+        ]
+        for x, y, lat, lng in printed:
+            got_lat, got_lng = to_latlng(x * scale, y * scale)
+            self.assertLess(abs(got_lat - lat) * 111_320, 150)
+            self.assertLess(abs(got_lng - lng) * 87_000, 150)
+
+
+# Checks "automatic if possible, otherwise the manual tool" for uploaded maps
+@override_settings(MEDIA_ROOT=TEST_MEDIA)
+class AutoPlaceTests(TestCase):
+    def make_map(self, name, content):
+        hmap = HistoricalMap(title="Upload", year=1900, north=1, south=0, east=1, west=0)
+        hmap.image.save(name, ContentFile(content), save=True)
+        return hmap
+
+    def test_geotiff_is_placed_and_converted_to_jpeg(self):
+        hmap = self.make_map("quad.tif", _geotiff_bytes())
+        self.assertEqual(try_auto_place(hmap), "placed")
+        hmap.refresh_from_db()
+        self.assertTrue(hmap.is_georeferenced)
+        self.assertTrue(hmap.image.name.endswith(".jpg"))
+        self.assertEqual(hmap.control_points.count(), 4)
+        self.assertAlmostEqual(hmap.north, 38.5, places=6)
+        self.assertAlmostEqual(hmap.east, -78.8, places=6)
+
+    def test_plain_scan_is_left_for_the_manual_tool(self):
+        hmap = self.make_map("scan.jpg", _jpeg_bytes(50, 50))
+        self.assertEqual(try_auto_place(hmap), "manual")
+        hmap.refresh_from_db()
+        self.assertFalse(hmap.is_georeferenced)
+
+    def test_admin_upload_reports_what_happened(self):
+        admin_user = get_user_model().objects.create_superuser("boss", password="pw")
+        self.client.force_login(admin_user)
+        form = {
+            "title": "Uploaded quad",
+            "year": 1900,
+            "source": "",
+            "north": 1,
+            "south": 0,
+            "east": 1,
+            "west": 0,
+            "control_points-TOTAL_FORMS": 0,
+            "control_points-INITIAL_FORMS": 0,
+        }
+        url = reverse("admin:catalog_historicalmap_add")
+        tif = ContentFile(_geotiff_bytes(), name="quad.tif")
+        response = self.client.post(url, {**form, "image": tif}, follow=True)
+        self.assertContains(response, "placed automatically")
+
+        form["title"] = "Uploaded scan"
+        jpg = ContentFile(_jpeg_bytes(40, 40), name="scan.jpg")
+        response = self.client.post(url, {**form, "image": jpg}, follow=True)
+        self.assertContains(response, "Place it by hand")
+
+
+# Checks reading mapsnap/Allmaps files and preparing sheet images
+class IiifImportTests(SimpleTestCase):
+    def test_parses_sheets_points_and_confidence(self):
+        info, sheets, problems = iiif_import.parse_page(MAPSNAP_PAGE)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(sheets), 2)
+        sheet = sheets[0]
+        self.assertEqual(sheet.service, "https://tile.loc.gov/example/09029_1907-0010")
+        self.assertEqual((sheet.width, sheet.height), (400, 500))
+        self.assertEqual(sheet.confidence, 0.9)
+        self.assertEqual(len(sheet.outline), 4)
+        # GeoJSON is (lng, lat); our points are (x, y, lat, lng)
+        self.assertEqual(
+            sheet.points[0], (276.0, 187.0, 38.45282295941673, -78.8707467210653)
+        )
+        self.assertEqual(iiif_import.find_year(info["label"]), 1907)
+        self.assertEqual(iiif_import.sheet_name("... p12 [1]"), "sheet 12, part 1")
+
+    def test_image_is_cut_to_its_outline(self):
+        sheet = iiif_import.parse_page(MAPSNAP_PAGE)[1][0]
+        # The server sent a half-size image (200 x 250)
+        webp, points = iiif_import.prepare_image(_jpeg_bytes(200, 250), sheet)
+        with Image.open(io.BytesIO(webp)) as image:
+            # Cropped to the outline (x 10-190, y 5-245 at half size)
+            self.assertEqual(image.size, (181, 241))
+        # Points are scaled to the download and shifted by the crop
+        self.assertEqual(points[0][:2], (276 / 2 - 10, 187 / 2 - 5))
+
+    def test_outside_the_outline_is_see_through(self):
+        sheet = iiif_import.parse_page(MAPSNAP_PAGE)[1][0]
+        sheet.outline = [(0, 0), (400, 0), (0, 500)]  # a triangle: top-left half
+        webp, _ = iiif_import.prepare_image(_jpeg_bytes(400, 500), sheet)
+        with Image.open(io.BytesIO(webp)) as image:
+            image = image.convert("RGBA")
+            self.assertGreater(image.getpixel((20, 20))[3], 200)  # inside: solid
+            self.assertEqual(image.getpixel((390, 490))[3], 0)  # outside: clear
+
+    def test_fetch_retries_when_the_connection_drops(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"ok"
+        opener = mock.Mock(
+            side_effect=[urllib.error.URLError("down"), TimeoutError(), response]
+        )
+        waits = []
+        data = iiif_import.fetch("https://x.test/a", opener=opener, sleep=waits.append)
+        self.assertEqual(data, b"ok")
+        self.assertEqual(waits, [2.0, 4.0])
+
+    def test_fetch_gives_up_on_missing_files_right_away(self):
+        error = urllib.error.HTTPError("https://x.test/a", 404, "Not Found", {}, None)
+        opener = mock.Mock(side_effect=error)
+        with self.assertRaises(urllib.error.HTTPError):
+            iiif_import.fetch("https://x.test/a", opener=opener, sleep=lambda s: None)
+        self.assertEqual(opener.call_count, 1)
+
+
+# Checks the import command end to end, with downloads faked
+@override_settings(MEDIA_ROOT=TEST_MEDIA)
+class ImportCommandTests(TestCase):
+    def fake_fetch(self, url, **kwargs):
+        if url.endswith(".json"):
+            return json.dumps(MAPSNAP_PAGE).encode()
+        return _jpeg_bytes(100, 125)  # a quarter of 400 x 500
+
+    def run_import(self, *args):
+        out = io.StringIO()
+        with mock.patch.object(iiif_import, "fetch", side_effect=self.fake_fetch):
+            call_command(
+                "import_mapsnap", "sanborn09029_005", *args, stdout=out, stderr=out
+            )
+        return out.getvalue()
+
+    def test_imports_confident_sheets_into_a_volume(self):
+        self.assertIn("1 imported, 1 skipped", self.run_import())
+        volume = MapVolume.objects.get(external_id="sanborn09029_005")
+        self.assertEqual(volume.year, 1907)
+        self.assertIn("mapsnap", volume.credit)
+        sheet = volume.sheets.get()
+        self.assertTrue(sheet.is_georeferenced)
+        self.assertEqual(sheet.control_points.count(), 2)
+        # The sheet lands on downtown Harrisonburg
+        self.assertTrue(38.44 < sheet.south < sheet.north < 38.46)
+        self.assertTrue(-78.88 < sheet.west < sheet.east < -78.86)
+
+    def test_running_again_does_not_duplicate(self):
+        self.run_import()
+        self.assertIn("already imported", self.run_import())
+        self.assertEqual(HistoricalMap.objects.filter(volume__isnull=False).count(), 1)
+
+    def test_low_confidence_sheets_can_be_included(self):
+        self.run_import("--min-confidence", "0")
+        self.assertEqual(MapVolume.objects.get().sheets.count(), 2)
+
+    def test_dry_run_changes_nothing(self):
+        self.assertIn("would import", self.run_import("--dry-run"))
+        self.assertFalse(MapVolume.objects.exists())
+
+    # The map page offers the whole volume as one button, with its credit
+    def test_viewer_shows_the_volume_as_one_entry(self):
+        self.run_import("--min-confidence", "0")
+        volume = MapVolume.objects.get()
+        sheet = volume.sheets.first()
+        entries = self.client.get("/").context["viewer_data"]["maps"]
+        mine = [e for e in entries if e["key"] == f"volume-{volume.pk}"]
+        self.assertEqual(len(mine), 1)
+        self.assertEqual(len(mine[0]["sheets"]), 2)
+        self.assertIn("mapsnap", mine[0]["credit"])
+        # ?volume= and a link to one of its sheets both open the volume
+        for query in (f"?volume={volume.pk}", f"?map={sheet.pk}"):
+            response = self.client.get("/" + query)
+            self.assertEqual(response.context["selected_volume"], volume.pk)
+            self.assertEqual(
+                response.context["viewer_data"]["selected"], f"volume-{volume.pk}"
+            )

@@ -1,6 +1,7 @@
-// Main map page: shows today's map with a button for every historical map that
-// covers the area on screen. Picking one draws it (rotated into place using its
-// saved corners) over today's map. Also an opacity slider and a "Show my
+// Main map page: shows today's map with a button for every historical map (or
+// volume of map sheets, like a year of Sanborn maps) that covers the area on
+// screen. Picking one draws it (each sheet rotated into place using its saved
+// corners) over today's map. Also an opacity slider and a "Show my
 // location" button that puts a blue dot where the visitor is.
 (function () {
     "use strict";
@@ -22,23 +23,47 @@
     const DEFAULT_VIEW = [38.4496, -78.8689];
 
     // === HISTORICAL OVERLAY ===
-    let overlay = null;
-    let activeId = null;  // id of the map currently drawn, or null
+    // Each entry in data.maps is one button: { key, title, year, credit, sheets }.
+    // A standalone map has one sheet; a volume has many.
+    let overlay = null;   // a layer group holding one rotated image per sheet
+    let activeKey = null; // key of the entry currently drawn, or null
+    let activeCredit = "";
 
-    // The three corners the rotated-image plugin needs, from a map's saved data
-    function cornersOf(m) {
-        return [m.corners.topleft, m.corners.topright, m.corners.bottomleft];
+    // The three corners the rotated-image plugin needs, from a sheet's saved data
+    function cornersOf(sheet) {
+        return [sheet.corners.topleft, sheet.corners.topright, sheet.corners.bottomleft];
     }
 
-    // The area a map covers: its 3 saved corners plus the 4th (bottom-right),
+    // The area a sheet covers: its 3 saved corners plus the 4th (bottom-right),
     // which sits opposite the top-left corner
-    function boundsOf(m) {
-        const c = m.corners;
+    function sheetBounds(sheet) {
+        const c = sheet.corners;
         const bottomright = [
             c.topright[0] + c.bottomleft[0] - c.topleft[0],
             c.topright[1] + c.bottomleft[1] - c.topleft[1],
         ];
         return L.latLngBounds([c.topleft, c.topright, c.bottomleft, bottomright]);
+    }
+
+    // The area an entry covers: all of its sheets together
+    function boundsOf(m) {
+        const all = L.latLngBounds([]);
+        m.sheets.forEach(function (sheet) { all.extend(sheetBounds(sheet)); });
+        return all;
+    }
+
+    // The credit text goes into Leaflet's attribution box, which reads HTML, so escape it
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Shows the entry's required credit (and removes the previous one)
+    function setCredit(credit) {
+        if (activeCredit) map.attributionControl.removeAttribution(activeCredit);
+        activeCredit = credit ? escapeHtml(credit) : "";
+        if (activeCredit) map.attributionControl.addAttribution(activeCredit);
     }
 
     // Zooms out far enough to see every map (or to the fallback spot if none)
@@ -56,28 +81,27 @@
     function hideMap() {
         if (overlay) map.removeLayer(overlay);
         overlay = null;
-        activeId = null;
+        activeKey = null;
+        setCredit("");
         history.replaceState(null, "", location.pathname);
         renderButtons();
     }
 
-    // Shows the historical map with this id and zooms to it
-    function showMap(id) {
-        const m = data.maps.find(function (item) { return item.id === id; });
+    // Shows the map or volume with this key ("map-3", "volume-2") and zooms to it
+    function showMap(key) {
+        const m = data.maps.find(function (item) { return item.key === key; });
         if (!m) return;
-        activeId = id;
-        if (overlay) {
-            // Reuse the layer: swap the image and move it to the new corners
-            overlay.setUrl(m.imageUrl);
-            overlay.reposition(...cornersOf(m));
-        } else {
-            overlay = L.imageOverlay
-                .rotated(m.imageUrl, ...cornersOf(m), { opacity: Number(opacityInput.value) })
-                .addTo(map);
-        }
+        if (overlay) map.removeLayer(overlay);
+        activeKey = key;
+        const opacity = Number(opacityInput.value);
+        overlay = L.layerGroup(m.sheets.map(function (sheet) {
+            return L.imageOverlay.rotated(sheet.imageUrl, ...cornersOf(sheet), { opacity: opacity });
+        })).addTo(map);
+        setCredit(m.credit);
         map.fitBounds(boundsOf(m), { padding: [20, 20] });
-        // Keep ?map=<id> in the address bar so the view can be shared or bookmarked
-        history.replaceState(null, "", "?map=" + id);
+        // Keep ?map=<id> or ?volume=<id> in the address bar so the view can be shared
+        const [kind, id] = key.split("-");
+        history.replaceState(null, "", "?" + kind + "=" + id);
         renderButtons();
     }
 
@@ -87,7 +111,7 @@
     function renderButtons() {
         const view = map.getBounds();
         const here = data.maps.filter(function (m) {
-            return m.id === activeId || boundsOf(m).intersects(view);
+            return m.key === activeKey || boundsOf(m).intersects(view);
         });
         buttonsEl.replaceChildren();
         here.forEach(function (m) {
@@ -96,10 +120,10 @@
             button.className = "map-choice";
             button.textContent = m.year + " · " + m.title;
             // aria-pressed tells screen readers which map is on
-            button.setAttribute("aria-pressed", String(m.id === activeId));
+            button.setAttribute("aria-pressed", String(m.key === activeKey));
             button.addEventListener("click", function () {
                 // Clicking the map that's already on turns it off
-                if (m.id === activeId) hideMap(); else showMap(m.id);
+                if (m.key === activeKey) hideMap(); else showMap(m.key);
             });
             buttonsEl.appendChild(button);
         });
@@ -125,7 +149,9 @@
 
     // Opacity slider
     opacityInput.addEventListener("input", function () {
-        if (overlay) overlay.setOpacity(Number(opacityInput.value));
+        if (!overlay) return;
+        const opacity = Number(opacityInput.value);
+        overlay.eachLayer(function (layer) { layer.setOpacity(opacity); });
     });
 
     // === YOUR LOCATION ===
@@ -164,6 +190,6 @@
     });
 
     // === START ===
-    // A ?map=<id> link opens that map; otherwise zoom out to show every map's button
+    // A ?map=<id> or ?volume=<id> link opens it; otherwise zoom out to show every button
     if (data.selected !== null) showMap(data.selected); else showAllMaps();
 })();

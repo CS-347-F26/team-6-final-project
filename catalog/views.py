@@ -75,36 +75,77 @@ def help_page(request):
     return render(request, "catalog/help.html")
 
 
+# Reads a whole-number query parameter, or None if it's missing or not a number
+def _int_param(request, name):
+    try:
+        return int(request.GET.get(name, ""))
+    except ValueError:
+        return None
+
+
 # === MAP VIEWER (public) ===
 # The main page. Today's map plus a button for each aligned historical map in view.
-# ?map=<id> picks which one is shown first (the About page's "View on map" links).
+# Sheets that belong to a volume (like a year of Sanborn maps) share one button
+# that lays them all down together. ?map=<id> or ?volume=<id> picks what is shown
+# first (the About page's "View on map" links use ?map=).
 def map_view(request):
-    # Only maps the georeference tool has aligned (they have overlay corners)
-    maps = HistoricalMap.objects.filter(is_georeferenced=True, corners__isnull=False)
-    viewer_maps = [
-        {
-            "id": m.pk,
-            "title": m.title,
-            "year": m.year,
-            "imageUrl": m.image.url,
-            "corners": m.corners,
-        }
-        for m in maps
-    ]
+    # Only maps that have been aligned (they have overlay corners)
+    maps = HistoricalMap.objects.filter(
+        is_georeferenced=True, corners__isnull=False
+    ).select_related("volume")
 
-    # Start on the requested map if it's one of them; otherwise none is picked
-    # yet and the page zooms out to show every map's button
-    ids = [m["id"] for m in viewer_maps]
-    try:
-        requested = int(request.GET.get("map", ""))
-    except ValueError:
-        requested = None
-    selected = requested if requested in ids else None
+    def sheet(m):
+        return {"imageUrl": m.image.url, "corners": m.corners}
+
+    # One entry per button: a standalone map, or a volume with all its sheets
+    entries, by_volume = [], {}
+    for m in maps:
+        if m.volume is None:
+            entries.append(
+                {
+                    "key": f"map-{m.pk}",
+                    "title": m.title,
+                    "year": m.year,
+                    "credit": "",
+                    "sheets": [sheet(m)],
+                }
+            )
+        elif m.volume_id in by_volume:
+            by_volume[m.volume_id]["sheets"].append(sheet(m))
+        else:
+            by_volume[m.volume_id] = {
+                "key": f"volume-{m.volume_id}",
+                "title": m.volume.title,
+                "year": m.volume.year,
+                "credit": m.volume.credit,
+                "sheets": [sheet(m)],
+            }
+    entries = sorted(
+        entries + list(by_volume.values()), key=lambda e: (e["year"], e["title"])
+    )
+
+    # Start on the requested map or volume if it's offered; otherwise nothing is
+    # picked yet and the page zooms out to show every button
+    keys = {e["key"] for e in entries}
+    requested_map = _int_param(request, "map")
+    requested_volume = _int_param(request, "volume")
+    # A link to one sheet of a volume opens the whole volume
+    sheet_volumes = {m.pk: m.volume_id for m in maps if m.volume_id}
+    if requested_map in sheet_volumes:
+        requested_map, requested_volume = None, sheet_volumes[requested_map]
+    selected = requested_map if f"map-{requested_map}" in keys else None
+    selected_volume = requested_volume if f"volume-{requested_volume}" in keys else None
+    if selected is not None:
+        selected_key = f"map-{selected}"
+    elif selected_volume is not None:
+        selected_key = f"volume-{selected_volume}"
+    else:
+        selected_key = None
 
     # Everything the page script needs, passed safely via json_script
     viewer_data = {
-        "maps": viewer_maps,
-        "selected": selected,
+        "maps": entries,
+        "selected": selected_key,
         "messages": {
             "locating": _("Finding your location…"),
             "located": _("You are here (within about %s m)."),
@@ -116,7 +157,12 @@ def map_view(request):
     return render(
         request,
         "catalog/map.html",
-        {"viewer_maps": viewer_maps, "selected": selected, "viewer_data": viewer_data},
+        {
+            "viewer_maps": entries,
+            "selected": selected,
+            "selected_volume": selected_volume,
+            "viewer_data": viewer_data,
+        },
     )
 
 
