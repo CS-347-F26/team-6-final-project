@@ -41,7 +41,6 @@ Intermediates:
 9. I150 - bulk operations (perform actions on multiple records at once)
 10. I100
 11. ~~I20 - app has search functionality~~
-<img width="964" height="621" alt="Screenshot 2026-11-03 121344" src="https://github.com/user-attachments/assets/7df7f718-444d-43ba-825a-91efd118fec5" />
 
 Stretch options:
  - S10 - use a frontend framework
