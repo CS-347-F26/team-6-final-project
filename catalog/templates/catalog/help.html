@@ -21,6 +21,9 @@
         
         <h3 style="margin-top: 30px;">{% trans "Map Alignment Status" %}</h3>
         <p style="color: var(--muted); font-family: Arial, sans-serif; line-height: 1.65; margin-bottom: 0;">{% trans "Maps listed as 'Map alignment available' have been georeferenced and will overlay accurately on modern coordinates. Maps with 'alignment in progress' are still being processed and may only be viewed as static images." %}</p>
+
+        <h3 style="margin-top: 30px;">{% trans "How maps are lined up" %}</h3>
+        <p style="color: var(--muted); font-family: Arial, sans-serif; line-height: 1.65; margin-bottom: 0;">{% trans "Sanborn fire insurance maps are placed automatically by mapsnap, which matches the street names printed on each sheet to today's streets. Each year of Sanborn maps appears as one button that lays all of its sheets down together. Maps that store their own coordinates (GeoTIFF files) are placed automatically when they are added. Any other map is lined up by hand by matching a few spots that still exist today." %}</p>
     </div>
 </section>
 {% endblock content %}

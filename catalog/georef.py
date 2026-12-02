@@ -62,6 +62,48 @@ def fit_affine(points):
     return to_latlng
 
 
+# === FIT (2+ points) ===
+# Finds the best Helmert transform (shift + rotation + uniform scale, no skew) from
+# image pixels to (lat, lng). Unlike the affine fit this works with just 2 points,
+# which is what most mapsnap Sanborn sheets come with.
+# The fit happens in meters around the points' center, because a degree of
+# longitude is shorter than a degree of latitude (a "uniform scale" in raw degrees
+# would squash the map). Image y counts down while north counts up, so y is
+# flipped first; otherwise the only transform that fits would be a mirror image.
+def fit_helmert(points):
+    if len(points) < 2:
+        raise ValueError("At least 2 control points are needed.")
+
+    n = len(points)
+    lat0 = sum(p[2] for p in points) / n
+    lng0 = sum(p[3] for p in points) / n
+    m_per_lng = METERS_PER_DEGREE * math.cos(math.radians(lat0))
+
+    # Image coords (u right, v up) and world coords (east, north meters), centered
+    us = [p[0] for p in points]
+    vs = [-p[1] for p in points]
+    mean_u, mean_v = sum(us) / n, sum(vs) / n
+    du = [u - mean_u for u in us]
+    dv = [v - mean_v for v in vs]
+    de = [(p[3] - lng0) * m_per_lng for p in points]
+    dn = [(p[2] - lat0) * METERS_PER_DEGREE for p in points]
+
+    spread = sum(a * a + b * b for a, b in zip(du, dv))
+    if spread <= 1e-9:
+        raise ValueError("Control points are on top of each other; spread them out.")
+
+    # east = a*u - b*v, north = b*u + a*v (a, b hold the scale and rotation)
+    a = sum(u * e + v * nn for u, v, e, nn in zip(du, dv, de, dn)) / spread
+    b = sum(u * nn - v * e for u, v, e, nn in zip(du, dv, de, dn)) / spread
+
+    def to_latlng(x, y):
+        u, v = x - mean_u, -y - mean_v
+        east, north = a * u - b * v, b * u + a * v
+        return (lat0 + north / METERS_PER_DEGREE, lng0 + east / m_per_lng)
+
+    return to_latlng
+
+
 # === ERROR ===
 # Root-mean-square distance (meters) between each clicked real-world spot and
 # where the fitted transform puts its pixel. Tells staff how good the alignment is.
@@ -79,10 +121,15 @@ def rms_error_meters(points, to_latlng):
 # === APPLY ===
 # Fits a map from its saved control points and stores the result on the map:
 # the three overlay corners, the N/S/E/W box used by search, and the error.
-# Raises ValueError (from fit_affine) if the points can't be fitted.
+# Exactly 2 points get the Helmert fit; 3 or more get the affine fit (which can
+# also skew, so it matches scans that were stretched unevenly).
+# Raises ValueError if the points can't be fitted.
 def apply_georeference(hmap):
     points = list(hmap.control_points.values_list("x", "y", "lat", "lng"))
-    to_latlng = fit_affine(points)
+    if len(points) == 2:
+        to_latlng, exact_fit = fit_helmert(points), 2
+    else:
+        to_latlng, exact_fit = fit_affine(points), 3
 
     # Image size in pixels (Pillow reads it from the file)
     width, height = hmap.image.width, hmap.image.height
@@ -105,9 +152,11 @@ def apply_georeference(hmap):
     hmap.east = max(c[1] for c in all_corners)
     hmap.west = min(c[1] for c in all_corners)
 
-    # 3 points always fit exactly (error 0 no matter how sloppy the clicks), so
-    # accuracy can only be measured from the 4th point on; None means "unknown"
-    hmap.rms_error = rms_error_meters(points, to_latlng) if len(points) > 3 else None
+    # The minimum number of points always fits exactly (error 0 no matter how
+    # sloppy), so accuracy can only be measured past it; None means "unknown"
+    hmap.rms_error = (
+        rms_error_meters(points, to_latlng) if len(points) > exact_fit else None
+    )
     hmap.is_georeferenced = True
     hmap.save()
     return hmap

@@ -1,5 +1,6 @@
 import json
 
+from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
 from django.db.models import Q
@@ -75,45 +76,94 @@ def help_page(request):
     return render(request, "catalog/help.html")
 
 
-# === MAP VIEWER (public) ===
-# Shows every aligned historical map over today's map. ?map=<id> picks which one
-# is shown first (the "View on map" links on the homepage use this).
-def map_view(request):
-    # Only maps the georeference tool has aligned (they have overlay corners)
-    maps = HistoricalMap.objects.filter(is_georeferenced=True, corners__isnull=False)
-    viewer_maps = [
-        {
-            "id": m.pk,
-            "title": m.title,
-            "year": m.year,
-            "imageUrl": m.image.url,
-            "corners": m.corners,
-        }
-        for m in maps
-    ]
-
-    # Start on the requested map if it's one of them, otherwise the oldest
-    ids = [m["id"] for m in viewer_maps]
+# Reads a whole-number query parameter, or None if it's missing or not a number
+def _int_param(request, name):
     try:
-        requested = int(request.GET.get("map", ""))
+        return int(request.GET.get(name, ""))
     except ValueError:
-        requested = None
-    selected = requested if requested in ids else (ids[0] if ids else None)
+        return None
+
+
+# === MAP VIEWER (public) ===
+# The main page. Today's map plus a button for each aligned historical map in view.
+# Sheets that belong to a volume (like a year of Sanborn maps) share one button
+# that lays them all down together. ?map=<id> or ?volume=<id> picks what is shown
+# first (the About page's "View on map" links use ?map=).
+def map_view(request):
+    # Only maps that have been aligned (they have overlay corners)
+    maps = HistoricalMap.objects.filter(
+        is_georeferenced=True, corners__isnull=False
+    ).select_related("volume")
+
+    def sheet(m):
+        return {"imageUrl": m.image.url, "corners": m.corners}
+
+    # One entry per button: a standalone map, or a volume with all its sheets
+    entries, by_volume = [], {}
+    for m in maps:
+        if m.volume is None:
+            entries.append(
+                {
+                    "key": f"map-{m.pk}",
+                    "title": m.title,
+                    "year": m.year,
+                    "credit": "",
+                    "sheets": [sheet(m)],
+                }
+            )
+        elif m.volume_id in by_volume:
+            by_volume[m.volume_id]["sheets"].append(sheet(m))
+        else:
+            by_volume[m.volume_id] = {
+                "key": f"volume-{m.volume_id}",
+                "title": m.volume.title,
+                "year": m.volume.year,
+                "credit": m.volume.credit,
+                "sheets": [sheet(m)],
+            }
+    entries = sorted(
+        entries + list(by_volume.values()), key=lambda e: (e["year"], e["title"])
+    )
+
+    # Start on the requested map or volume if it's offered; otherwise nothing is
+    # picked yet and the page zooms out to show every button
+    keys = {e["key"] for e in entries}
+    requested_map = _int_param(request, "map")
+    requested_volume = _int_param(request, "volume")
+    # A link to one sheet of a volume opens the whole volume
+    sheet_volumes = {m.pk: m.volume_id for m in maps if m.volume_id}
+    if requested_map in sheet_volumes:
+        requested_map, requested_volume = None, sheet_volumes[requested_map]
+    selected = requested_map if f"map-{requested_map}" in keys else None
+    selected_volume = requested_volume if f"volume-{requested_volume}" in keys else None
+    if selected is not None:
+        selected_key = f"map-{selected}"
+    elif selected_volume is not None:
+        selected_key = f"volume-{selected_volume}"
+    else:
+        selected_key = None
 
     # Everything the page script needs, passed safely via json_script
     viewer_data = {
-        "maps": viewer_maps,
-        "selected": selected,
+        "maps": entries,
+        "selected": selected_key,
         "messages": {
             "locating": _("Finding your location…"),
             "located": _("You are here (within about %s m)."),
             "locateError": _("Couldn't get your location:"),
+            "noneHere": _("No historical maps cover this area."),
+            "showAll": _("Show all maps"),
         },
     }
     return render(
         request,
         "catalog/map.html",
-        {"viewer_maps": viewer_maps, "selected": selected, "viewer_data": viewer_data},
+        {
+            "viewer_maps": entries,
+            "selected": selected,
+            "selected_volume": selected_volume,
+            "viewer_data": viewer_data,
+        },
     )
 
 
@@ -165,22 +215,42 @@ def georeference(request, pk):
             "savedNoError": _(
                 "Saved. Add a 4th pair to measure how accurate the fit is."
             ),
+            # How good an average error is (see the guide on the page)
+            "qualityGood": _("Excellent fit."),
+            "qualityOk": _("Good fit for an old map."),
+            "qualityCheck": _("Check your pairs: one may be off."),
+            "qualityBad": _("Likely a wrong pair: remove the worst one and fit again."),
+            "cancelled": _("Pair cancelled."),
             "failed": _("Could not save:"),
             "remove": _("Remove pair"),
         },
     }
-    return render(
-        request, "catalog/georeference.html", {"map": hmap, "tool_data": tool_data}
-    )
+    # Admin look: the admin site's header, breadcrumbs, and colors (staff-only page)
+    context = {
+        **admin.site.each_context(request),
+        "is_nav_sidebar_enabled": False,  # the two maps need the full width
+        "title": _("Georeference %(map)s") % {"map": hmap},
+        "opts": HistoricalMap._meta,
+        "map": hmap,
+        "tool_data": tool_data,
+        "change_url": reverse("admin:catalog_historicalmap_change", args=[hmap.pk]),
+        "view_url": reverse("map") + f"?map={hmap.pk}",
+    }
+    return render(request, "catalog/georeference.html", context)
 
 
-# Turns one posted point into clean floats, rejecting anything off the image or
-# off the globe. Raises ValueError with a message the tool can show.
+# Turns one posted point into clean floats, rejecting anything far off the image
+# or off the globe. Raises ValueError with a message the tool can show.
+# A point may sit a little outside the image: imported Sanborn sheets are cropped
+# to their map outline, and some of mapsnap's points fall in the trimmed margin.
+# Those points are still correct, so anything within one image-size of the edges
+# is accepted; only clearly bogus positions are refused.
 def _clean_point(point, hmap):
     x, y = float(point["x"]), float(point["y"])
     lat, lng = float(point["lat"]), float(point["lng"])
-    if not (0 <= x <= hmap.image.width and 0 <= y <= hmap.image.height):
-        raise ValueError("A point is outside the scanned image.")
+    width, height = hmap.image.width, hmap.image.height
+    if not (-width <= x <= 2 * width and -height <= y <= 2 * height):
+        raise ValueError("A point is far outside the scanned image.")
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):
         raise ValueError("A point has an impossible latitude or longitude.")
     return {"x": x, "y": y, "lat": lat, "lng": lng}

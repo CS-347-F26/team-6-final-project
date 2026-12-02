@@ -1,5 +1,4 @@
 from django.contrib.auth.models import AbstractUser
-from django.core.exceptions import ValidationError
 from django.db import models
 
 
@@ -14,10 +13,33 @@ class User(AbstractUser):
     pass
 
 
+# === MAP VOLUME ===
+# A set of sheets published together that only make sense side by side, like the
+# 1907 Sanborn fire insurance atlas of Harrisonburg (one sheet per few blocks).
+# The map page shows a volume as one button that lays all of its sheets down at once.
+class MapVolume(models.Model):
+    title = models.CharField(max_length=200)
+    year = models.PositiveIntegerField(db_index=True)
+    # Where the sheets and their placement came from, including any required credit
+    source = models.CharField(max_length=300, blank=True)
+    # Credit the data's license requires on screen while the volume is shown
+    # (for mapsnap: "© OpenStreetMap contributors and mapsnap")
+    credit = models.CharField(max_length=300, blank=True)
+    # Where it was imported from (a mapsnap volume like "sanborn09029_005", or the
+    # address of an Allmaps annotation file), so re-importing updates instead of duplicating
+    external_id = models.CharField(max_length=500, unique=True, null=True, blank=True)
+
+    class Meta:
+        ordering = ["year", "title"]
+
+    def __str__(self):
+        return f"{self.title} ({self.year})"
+
+
 # === HISTORICAL MAP ===
-# One historical map image for a specific year. The four bounds fields tell the
-# front end where to stretch the image over the live map (the corners of the
-# overlay, in latitude and longitude).
+# One historical map image for a specific year. Once it's placed (automatically
+# or with the georeferencing tool), `corners` says where to draw it over the
+# live map and the four bounds fields say what area it covers.
 class HistoricalMap(models.Model):
     # Basic info about the map
     title = models.CharField(max_length=200)
@@ -27,11 +49,14 @@ class HistoricalMap(models.Model):
     # The map image itself (ImageField needs Pillow installed)
     image = models.ImageField(upload_to="historical_maps/")
 
-    # Bounding box: north and south are latitudes, east and west are longitudes
-    north = models.FloatField()
-    south = models.FloatField()
-    east = models.FloatField()
-    west = models.FloatField()
+    # Bounding box of the placed map: north and south are latitudes, east and
+    # west are longitudes. Never typed in: catalog.georef.apply_georeference()
+    # fills them in from the fit. Empty until the map is placed. The About page's
+    # "maps covering this spot" search uses them.
+    north = models.FloatField(null=True, blank=True, editable=False)
+    south = models.FloatField(null=True, blank=True, editable=False)
+    east = models.FloatField(null=True, blank=True, editable=False)
+    west = models.FloatField(null=True, blank=True, editable=False)
 
     # False means the image is stored but not aligned to the real world yet
     is_georeferenced = models.BooleanField(default=False)
@@ -45,6 +70,21 @@ class HistoricalMap(models.Model):
     # and where the fitted alignment puts them. Lower is better.
     rms_error = models.FloatField(null=True, blank=True)
 
+    # The volume this sheet belongs to (empty for a map that stands on its own)
+    volume = models.ForeignKey(
+        MapVolume,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="sheets",
+    )
+
+    # Where an imported sheet came from (its annotation id), so a re-import updates it
+    external_id = models.CharField(max_length=500, unique=True, null=True, blank=True)
+
+    # For imported placements: how sure the source was (0 to 1). Empty for hand-placed maps.
+    confidence = models.FloatField(null=True, blank=True)
+
     # Set automatically when the map is first added
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -53,17 +93,6 @@ class HistoricalMap(models.Model):
         ordering = ["year", "title"]
         # Speeds up the "which maps cover this spot" lookup
         indexes = [models.Index(fields=["south", "north", "west", "east"])]
-
-    # Rejects flipped bounds (for example north below south) in the admin site
-    def clean(self):
-        if (
-            self.north is not None
-            and self.south is not None
-            and self.north <= self.south
-        ):
-            raise ValidationError("North must be greater than south.")
-        if self.east is not None and self.west is not None and self.east <= self.west:
-            raise ValidationError("East must be greater than west.")
 
     # How the map shows up in the admin list, like "Downtown Harrisonburg (1885)"
     def __str__(self):
