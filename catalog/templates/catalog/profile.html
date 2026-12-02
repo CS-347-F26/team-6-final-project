@@ -1,0 +1,51 @@
+{% extends "base_generic.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Profile" %} | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=2">
+{% endblock %}
+
+{% block main_class %}account-page{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">{% trans "Your profile" %}</p>
+    <div class="profile-head">
+        {% if user.avatar %}
+            <img class="avatar" src="{{ user.avatar.url }}" alt="{% trans 'Profile picture' %}">
+        {% else %}
+            <span class="avatar avatar-placeholder" aria-hidden="true">{{ user.username|first|upper }}</span>
+        {% endif %}
+        <h1>{{ user.get_full_name|default:user.username }}</h1>
+    </div>
+
+    <section class="card" aria-labelledby="details-heading">
+        <h2 id="details-heading">{% trans "Details" %}</h2>
+        <dl class="details">
+            <dt>{% trans "Username" %}</dt><dd>{{ user.username }}</dd>
+            <dt>{% trans "Email" %}</dt><dd>{{ user.email|default:"—" }}</dd>
+            <dt>{% trans "Member since" %}</dt><dd>{{ user.date_joined|date }}</dd>
+        </dl>
+        <p class="actions">
+            <a class="button" href="{% url 'profile_edit' %}">{% trans "Edit profile" %}</a>
+            <a class="header-link" href="{% url 'account_email' %}">{% trans "Manage email" %}</a>
+            <a class="header-link" href="{% url 'account_change_password' %}">{% trans "Change password" %}</a>
+        </p>
+    </section>
+
+    <section class="card" aria-labelledby="favorites-heading">
+        <h2 id="favorites-heading">{% trans "Favorite maps" %}</h2>
+        {% if favorites %}
+            <ul class="favorites">
+                {% for m in favorites %}
+                    <li><a href="{% url 'map' %}?map={{ m.pk }}">{{ m }}</a></li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="muted">{% trans "You haven't saved any maps yet." %}</p>
+        {% endif %}
+    </section>
+
+    <p><a class="danger-link" href="{% url 'profile_delete' %}">{% trans "Delete my account" %}</a></p>
+{% endblock %}

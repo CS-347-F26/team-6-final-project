@@ -1,15 +1,18 @@
 import json
 
 from django.contrib import admin
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth import logout
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
-from .forms import MapSearchForm
+from .forms import MapSearchForm, ProfileForm
 from .georef import apply_georeference
 from .models import ControlPoint, HistoricalMap
 
@@ -254,3 +257,34 @@ def _clean_point(point, hmap):
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):
         raise ValueError("A point has an impossible latitude or longitude.")
     return {"x": x, "y": y, "lat": lat, "lng": lng}
+
+
+# === USER PROFILE ===
+# The signed-in user's own page: their details and favorite maps.
+@login_required
+def profile(request):
+    favorites = request.user.favorite_maps.select_related("volume")
+    return render(request, "catalog/profile.html", {"favorites": favorites})
+
+
+# Edit first/last name and upload (or clear) a profile picture
+@login_required
+def profile_edit(request):
+    form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Your profile was updated."))
+        return redirect("profile")
+    return render(request, "catalog/profile_edit.html", {"form": form})
+
+
+# Permanently delete the signed-in user's account (GET asks, POST deletes)
+@login_required
+def profile_delete(request):
+    if request.method == "POST":
+        user = request.user
+        logout(request)
+        user.delete()
+        messages.success(request, _("Your account was deleted."))
+        return redirect("map")
+    return render(request, "catalog/profile_delete.html")

@@ -56,3 +56,30 @@ class MapSearchForm(forms.Form):
 
     # You should still keep your clean() methods below this as a backend security fallback!
     # ...
+
+
+# Fields a signed-in user can change about themselves on /profile/edit/.
+# Username and email are handled by allauth (/accounts/email/) so email
+# verification stays in one place.
+class ProfileForm(forms.ModelForm):
+    class Meta:
+        # Imported here to avoid a circular import at module load
+        from .models import User
+
+        model = User
+        fields = ["first_name", "last_name", "avatar"]
+        labels = {
+            "first_name": _("First name"),
+            "last_name": _("Last name"),
+            "avatar": _("Profile picture"),
+        }
+        widgets = {"avatar": forms.ClearableFileInput(attrs={"accept": "image/*"})}
+
+    # Keep uploads small; ImageField already rejects files that aren't images
+    MAX_AVATAR_BYTES = 2 * 1024 * 1024
+
+    def clean_avatar(self):
+        avatar = self.cleaned_data.get("avatar")
+        if avatar and getattr(avatar, "size", 0) > self.MAX_AVATAR_BYTES:
+            raise ValidationError(_("Profile pictures must be 2 MB or smaller."))
+        return avatar

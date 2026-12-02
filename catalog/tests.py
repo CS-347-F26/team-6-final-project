@@ -835,3 +835,130 @@ class ImportCommandTests(TestCase):
             self.assertEqual(
                 response.context["viewer_data"]["selected"], f"volume-{volume.pk}"
             )
+
+
+# === USER PROFILES ===
+class ProfileTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            "walker", "walker@example.com", "a-strong-pass-123"
+        )
+
+    def test_nav_shows_log_in_when_signed_out(self):
+        page = self.client.get(reverse("about"))
+        self.assertContains(page, reverse("account_login"))
+        self.assertNotContains(page, reverse("profile"))
+
+    def test_nav_shows_profile_and_log_out_when_signed_in(self):
+        self.client.force_login(self.user)
+        page = self.client.get(reverse("about"))
+        self.assertContains(page, reverse("profile"))
+        self.assertContains(page, reverse("account_logout"))
+
+    def test_profile_requires_login(self):
+        response = self.client.get(reverse("profile"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("account_login"), response["Location"])
+
+    def test_edit_profile_name(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("profile_edit"), {"first_name": "Wal", "last_name": "Ker"}
+        )
+        self.assertRedirects(response, reverse("profile"))
+        self.assertContains(self.client.get(reverse("profile")), "Wal Ker")
+
+    def test_upload_avatar(self):
+        media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media, ignore_errors=True)
+        buffer = io.BytesIO()
+        Image.new("RGB", (20, 20), "green").save(buffer, "PNG")
+        upload = ContentFile(buffer.getvalue(), name="me.png")
+        self.client.force_login(self.user)
+        with override_settings(MEDIA_ROOT=media):
+            response = self.client.post(
+                reverse("profile_edit"),
+                {"first_name": "", "last_name": "", "avatar": upload},
+            )
+            self.assertRedirects(response, reverse("profile"))
+            self.user.refresh_from_db()
+            self.assertTrue(self.user.avatar.name.startswith("avatars/"))
+            self.assertContains(self.client.get(reverse("profile")), self.user.avatar.url)
+
+    def test_avatar_must_be_an_image(self):
+        self.client.force_login(self.user)
+        upload = ContentFile(b"not an image", name="me.png")
+        response = self.client.post(
+            reverse("profile_edit"), {"first_name": "", "last_name": "", "avatar": upload}
+        )
+        self.assertEqual(response.status_code, 200)  # form redisplayed with an error
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar)
+
+    def test_delete_account(self):
+        self.client.force_login(self.user)
+        self.client.get(reverse("profile_delete"))  # confirmation page only
+        self.assertTrue(get_user_model().objects.filter(pk=self.user.pk).exists())
+        self.client.post(reverse("profile_delete"))
+        self.assertFalse(get_user_model().objects.filter(pk=self.user.pk).exists())
+
+    def test_login_page_uses_site_layout(self):
+        page = self.client.get(reverse("account_login"))
+        self.assertContains(page, "Then <span>&amp;</span> There")
+
+
+# === PROFILE PICTURE CLEANUP ===
+# Old pictures are deleted when replaced, cleared, or when the account is deleted.
+class AvatarCleanupTests(TestCase):
+    def setUp(self):
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
+        override = override_settings(MEDIA_ROOT=self.media)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.user = get_user_model().objects.create_user(
+            "walker", "walker@example.com", "a-strong-pass-123"
+        )
+        self.client.force_login(self.user)
+
+    def _png(self, name="me.png"):
+        buffer = io.BytesIO()
+        Image.new("RGB", (20, 20), "green").save(buffer, "PNG")
+        return ContentFile(buffer.getvalue(), name=name)
+
+    def _upload(self, **extra):
+        data = {"first_name": "", "last_name": "", **extra}
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("profile_edit"), data)
+        self.user.refresh_from_db()
+
+    def _exists(self, name):
+        return self.user.avatar.storage.exists(name)
+
+    def test_replacing_picture_deletes_old_file(self):
+        self._upload(avatar=self._png("first.png"))
+        first = self.user.avatar.name
+        self._upload(avatar=self._png("second.png"))
+        self.assertFalse(self._exists(first))
+        self.assertTrue(self._exists(self.user.avatar.name))
+
+    def test_clearing_picture_deletes_file(self):
+        self._upload(avatar=self._png())
+        name = self.user.avatar.name
+        self._upload(**{"avatar-clear": "on"})
+        self.assertFalse(self.user.avatar)
+        self.assertFalse(self._exists(name))
+
+    def test_saving_without_new_picture_keeps_file(self):
+        self._upload(avatar=self._png())
+        name = self.user.avatar.name
+        self._upload(first_name="Wal")
+        self.assertEqual(self.user.avatar.name, name)
+        self.assertTrue(self._exists(name))
+
+    def test_deleting_account_deletes_file(self):
+        self._upload(avatar=self._png())
+        name = self.user.avatar.name
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("profile_delete"))
+        self.assertFalse(self._exists(name))

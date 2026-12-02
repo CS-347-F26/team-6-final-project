@@ -1,3 +1,11 @@
 {% extends "base_generic.html" %}
+{% load i18n static %}
 
-{% block title %}{% block head_title %}{% endblock %} | Local Library{% endblock %}
+{# Every allauth page (log in, sign up, password reset, email) uses this layout #}
+{% block title %}{% block head_title %}{% endblock %} | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=2">
+{% endblock %}
+
+{% block main_class %}account-page{% endblock %}
