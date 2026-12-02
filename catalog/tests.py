@@ -31,10 +31,6 @@ def _blank_map(title="Test map"):
         title=title,
         year=1877,
         image="historical_maps/HarrisonburgMap_6dzXitZ.jpg",
-        north=0,
-        south=0,
-        east=0,
-        west=0,
     )
 
 
@@ -195,7 +191,8 @@ class HomePageTests(TestCase):
 
 
 # Checks the seed migrations (the test DB runs every migration):
-# 0004 corrected the year, 0005 aligned Harrisonburg, 0006 aligned the 1892 quad
+# 0004 corrected the year, 0005 aligned Harrisonburg, 0006 aligned the 1892 quad,
+# 0009 added the 8 Harrisonburg Sanborn volumes
 class SeedMapTests(TestCase):
     def setUp(self):
         self.harrisonburg = HistoricalMap.objects.get(title="Harrisonburg Map")
@@ -231,6 +228,57 @@ class SeedMapTests(TestCase):
                 for got, want in zip(hmap.corners[name], to_latlng(x, y)):
                     self.assertAlmostEqual(got, want, delta=1e-5)
 
+    # 0009: every copy of the project gets the Sanborn maps from `migrate`, using
+    # the committed images (no download needed)
+    def test_sanborn_volumes_are_there_out_of_the_box(self):
+        volumes = MapVolume.objects.filter(external_id__startswith="sanborn09029_")
+        self.assertEqual(volumes.count(), 8)
+        self.assertEqual(
+            sorted(volumes.values_list("year", flat=True)),
+            [1886, 1891, 1897, 1902, 1907, 1912, 1918, 1924],
+        )
+        sheets = HistoricalMap.objects.filter(volume__in=volumes)
+        self.assertEqual(sheets.count(), 68)
+        self.assertEqual(sheets.filter(is_georeferenced=True).count(), 68)
+        self.assertEqual(volumes.get(year=1907).sheets.count(), 10)
+        # The image files are in the repo
+        for sheet in sheets:
+            self.assertTrue(
+                sheet.image.storage.exists(sheet.image.name), sheet.image.name
+            )
+        # The map page offers each year as one button
+        entries = self.client.get("/").context["viewer_data"]["maps"]
+        sanborn = [e for e in entries if e["title"] == "Harrisonburg Sanborn map"]
+        self.assertEqual(len(sanborn), 8)
+
+    # The corners stored in 0009 must match a fresh fit of each sheet's points
+    def test_sanborn_corners_match_their_points(self):
+        for hmap in HistoricalMap.objects.filter(volume__isnull=False):
+            points = list(hmap.control_points.values_list("x", "y", "lat", "lng"))
+            fit = fit_helmert if len(points) == 2 else fit_affine
+            to_latlng = fit(points)
+            for got, want in zip(hmap.corners["topleft"], to_latlng(0, 0)):
+                self.assertAlmostEqual(got, want, delta=1e-5)
+
+    # Running the import afterwards finds the sheets already there and
+    # downloads no images
+    def test_import_after_seed_skips_existing_sheets(self):
+        seeded = HistoricalMap.objects.filter(volume__external_id="sanborn09029_005")
+        page = {
+            **MAPSNAP_PAGE,
+            "items": [
+                {**MAPSNAP_PAGE["items"][0], "id": sheet.external_id}
+                for sheet in seeded
+            ],
+        }
+        out = io.StringIO()
+        with mock.patch.object(iiif_import, "fetch") as fetch:
+            fetch.return_value = json.dumps(page).encode()
+            call_command("import_mapsnap", "sanborn09029_005", stdout=out, stderr=out)
+        self.assertIn("0 imported", out.getvalue())
+        self.assertEqual(fetch.call_count, 1)  # only the volume file, no images
+        self.assertEqual(seeded.count(), 10)
+
 
 # Checks the staff-only georeferencing tool: who can open it, saving, and bad input
 class GeoreferenceToolTests(TestCase):
@@ -257,6 +305,12 @@ class GeoreferenceToolTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, 'id="scan-map"')
         self.assertContains(response, self.hmap.image.url)
+        # It's an admin page: admin breadcrumbs back to the map, plus the full guide
+        self.assertContains(response, 'class="breadcrumbs"')
+        change_url = reverse("admin:catalog_historicalmap_change", args=[self.hmap.pk])
+        self.assertContains(response, f'href="{change_url}"')
+        self.assertContains(response, "Georeferencing guide")
+        self.assertNotContains(response, "Then and now")  # no public-site layout
 
     def test_staff_can_save_points(self):
         self.client.force_login(self.staff)
@@ -284,8 +338,29 @@ class GeoreferenceToolTests(TestCase):
         bad = [{"x": 1, "y": 1, "lat": 200, "lng": -78.8}] * 3
         self.assertEqual(self.post_points(bad).status_code, 400)
 
-        # The original point survived both failed saves
+        # A point wildly far off the scan is refused
+        far = [
+            {"x": 10, "y": 20, "lat": 38.4, "lng": -78.8},
+            {"x": 400, "y": 50, "lat": 38.5, "lng": -78.7},
+            {"x": 99999, "y": 1, "lat": 38.6, "lng": -78.9},
+        ]
+        self.assertEqual(self.post_points(far).status_code, 400)
+
+        # The original point survived all the failed saves
         self.assertEqual(self.hmap.control_points.count(), 1)
+
+    # Imported Sanborn sheets are cropped to their outline, so some of their
+    # points sit just outside the image. Saving them again must still work.
+    def test_points_just_outside_the_scan_are_accepted(self):
+        self.client.force_login(self.staff)
+        width, height = self.hmap.image.width, self.hmap.image.height
+        points = [
+            {"x": x, "y": y, "lat": lat, "lng": lng}
+            for x, y in [(-30, -10), (width + 40, 50), (60, height + 25)]
+            for lat, lng in [_true_latlng(x, y)]
+        ]
+        self.assertEqual(self.post_points(points).status_code, 200)
+        self.assertEqual(self.hmap.control_points.count(), 3)
 
 
 # Checks the public map viewer (the main page), its nav link, and the homepage "View on map" links
@@ -293,6 +368,7 @@ class MapViewerTests(TestCase):
     # Swap the already-aligned seeded Harrisonburg map for a blank one, and mark
     # the 1892 quad unaligned so tests can check unaligned maps are left out
     def setUp(self):
+        MapVolume.objects.all().delete()  # the seeded Sanborn volumes and sheets
         HistoricalMap.objects.filter(title="Harrisonburg Map").delete()
         HistoricalMap.objects.filter(title="Quadrangle for Harrisonburg, VA").update(
             is_georeferenced=False
@@ -552,7 +628,7 @@ class GeoTiffTests(SimpleTestCase):
 @override_settings(MEDIA_ROOT=TEST_MEDIA)
 class AutoPlaceTests(TestCase):
     def make_map(self, name, content):
-        hmap = HistoricalMap(title="Upload", year=1900, north=1, south=0, east=1, west=0)
+        hmap = HistoricalMap(title="Upload", year=1900)
         hmap.image.save(name, ContentFile(content), save=True)
         return hmap
 
@@ -579,14 +655,13 @@ class AutoPlaceTests(TestCase):
             "title": "Uploaded quad",
             "year": 1900,
             "source": "",
-            "north": 1,
-            "south": 0,
-            "east": 1,
-            "west": 0,
             "control_points-TOTAL_FORMS": 0,
             "control_points-INITIAL_FORMS": 0,
         }
         url = reverse("admin:catalog_historicalmap_add")
+        # The form has no bounding box to fill in; the fit works it out
+        add_page = self.client.get(url)
+        self.assertNotContains(add_page, 'name="north"')
         tif = ContentFile(_geotiff_bytes(), name="quad.tif")
         response = self.client.post(url, {**form, "image": tif}, follow=True)
         self.assertContains(response, "placed automatically")
@@ -595,6 +670,51 @@ class AutoPlaceTests(TestCase):
         jpg = ContentFile(_jpeg_bytes(40, 40), name="scan.jpg")
         response = self.client.post(url, {**form, "image": jpg}, follow=True)
         self.assertContains(response, "Place it by hand")
+
+    # Once a map is saved its image can't be swapped (its points are measured in
+    # that image's pixels), but the map can still be deleted
+    def test_image_is_locked_after_saving_but_map_can_be_deleted(self):
+        admin_user = get_user_model().objects.create_superuser("boss", password="pw")
+        self.client.force_login(admin_user)
+        hmap = self.make_map("quad.tif", _geotiff_bytes())
+        try_auto_place(hmap)
+        hmap.refresh_from_db()
+        original, corners = hmap.image.name, hmap.corners
+
+        change_url = reverse("admin:catalog_historicalmap_change", args=[hmap.pk])
+        page = self.client.get(change_url)
+        self.assertNotContains(page, 'type="file"')  # no way to pick a new image
+
+        # Even a hand-made request with a new image leaves the image alone
+        form = {
+            "title": "Renamed",
+            "year": 1900,
+            "source": "",
+            "is_georeferenced": "on",
+            "control_points-TOTAL_FORMS": 4,
+            "control_points-INITIAL_FORMS": 4,
+            "image": ContentFile(_jpeg_bytes(40, 40), name="other.jpg"),
+        }
+        for i, point in enumerate(hmap.control_points.all()):
+            form.update(
+                {
+                    f"control_points-{i}-id": point.pk,
+                    f"control_points-{i}-map": hmap.pk,
+                    f"control_points-{i}-x": point.x,
+                    f"control_points-{i}-y": point.y,
+                    f"control_points-{i}-lat": point.lat,
+                    f"control_points-{i}-lng": point.lng,
+                }
+            )
+        self.client.post(change_url, form, follow=True)
+        hmap.refresh_from_db()
+        self.assertEqual(hmap.title, "Renamed")  # other fields still edit fine
+        self.assertEqual(hmap.image.name, original)
+        self.assertEqual(hmap.corners, corners)
+
+        delete_url = reverse("admin:catalog_historicalmap_delete", args=[hmap.pk])
+        self.client.post(delete_url, {"post": "yes"}, follow=True)
+        self.assertFalse(HistoricalMap.objects.filter(pk=hmap.pk).exists())
 
 
 # Checks reading mapsnap/Allmaps files and preparing sheet images
@@ -656,6 +776,10 @@ class IiifImportTests(SimpleTestCase):
 # Checks the import command end to end, with downloads faked
 @override_settings(MEDIA_ROOT=TEST_MEDIA)
 class ImportCommandTests(TestCase):
+    # Start without the seeded Sanborn volumes so each test sees only its own import
+    def setUp(self):
+        MapVolume.objects.all().delete()
+
     def fake_fetch(self, url, **kwargs):
         if url.endswith(".json"):
             return json.dumps(MAPSNAP_PAGE).encode()

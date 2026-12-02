@@ -32,6 +32,7 @@ class HistoricalMapAdmin(admin.ModelAdmin):
     # Fitted values are computed by the georeference tool, so they're read-only here
     readonly_fields = (
         "georeference_link",
+        "area_covered",
         "corners",
         "rms_error",
         "confidence",
@@ -43,27 +44,52 @@ class HistoricalMapAdmin(admin.ModelAdmin):
     # New addition: Grouping fields into sections in the detail view
     fieldsets = (
         ("Basic Information", {"fields": ("title", "year", "source", "volume")}),
-        ("Map File", {"fields": ("image", "is_georeferenced")}),
-        ("Bounding Box Coordinates", {"fields": ("north", "south", "east", "west")}),
+        (
+            "Map File",
+            {
+                "fields": ("image", "is_georeferenced"),
+                "description": (
+                    "After you save a new map, the app tries to place it "
+                    "automatically (this works for GeoTIFF files that store their "
+                    "own coordinates). If it can't, you'll get a link to the "
+                    "georeferencing tool to place it by hand. The image can't be "
+                    "changed once the map is saved: to use a different image, "
+                    "delete this map and add a new one."
+                ),
+            },
+        ),
         (
             "Georeferencing",
             {
+                "description": (
+                    "Filled in automatically when the map is placed; "
+                    "nothing here needs typing."
+                ),
                 "fields": (
                     "georeference_link",
+                    "area_covered",
                     "corners",
                     "rms_error",
                     "confidence",
                     "external_id",
-                )
+                ),
             },
         ),
     )
 
-    # After a new image is uploaded, try to place it automatically; if that can't
-    # be done, point staff at the manual tool instead
+    # The image is chosen once, when the map is added. Its control points are
+    # measured in that image's pixels, so swapping in another picture would
+    # leave the map misplaced. To use a different image, delete the map and add
+    # a new one (deleting still works as usual).
+    def get_readonly_fields(self, request, obj=None):
+        fields = super().get_readonly_fields(request, obj)
+        return (*fields, "image") if obj is not None else fields
+
+    # When a new map is added, try to place it automatically; if that can't be
+    # done, point staff at the manual tool instead
     def save_model(self, request, obj, form, change):
         super().save_model(request, obj, form, change)
-        if "image" not in form.changed_data:
+        if change or "image" not in form.changed_data:
             return
         try:
             result = try_auto_place(obj)
@@ -86,6 +112,16 @@ class HistoricalMapAdmin(admin.ModelAdmin):
                     tool,
                 ),
             )
+
+    # The bounding box the fit worked out, shown read-only (never typed in)
+    @admin.display(description="Area covered")
+    def area_covered(self, obj):
+        if obj.north is None:
+            return "Not placed yet."
+        return (
+            f"{obj.south:.5f} to {obj.north:.5f} latitude, "
+            f"{obj.west:.5f} to {obj.east:.5f} longitude"
+        )
 
     # A link from the admin page to the click-to-align tool
     @admin.display(description="Georeference tool")

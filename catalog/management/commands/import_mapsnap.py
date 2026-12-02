@@ -186,8 +186,6 @@ class Command(BaseCommand):
                 hmap.source = source_text
                 hmap.volume = volume
                 hmap.confidence = sheet.confidence
-                # Placeholder box until the fit below fills in the real one
-                hmap.north = hmap.south = hmap.east = hmap.west = 0
                 safe = re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_").lower()[:80]
                 hmap.image.save(f"{safe}.webp", ContentFile(webp), save=False)
                 hmap.save()

@@ -1,5 +1,6 @@
 import json
 
+from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
 from django.db.models import Q
@@ -214,22 +215,42 @@ def georeference(request, pk):
             "savedNoError": _(
                 "Saved. Add a 4th pair to measure how accurate the fit is."
             ),
+            # How good an average error is (see the guide on the page)
+            "qualityGood": _("Excellent fit."),
+            "qualityOk": _("Good fit for an old map."),
+            "qualityCheck": _("Check your pairs: one may be off."),
+            "qualityBad": _("Likely a wrong pair: remove the worst one and fit again."),
+            "cancelled": _("Pair cancelled."),
             "failed": _("Could not save:"),
             "remove": _("Remove pair"),
         },
     }
-    return render(
-        request, "catalog/georeference.html", {"map": hmap, "tool_data": tool_data}
-    )
+    # Admin look: the admin site's header, breadcrumbs, and colors (staff-only page)
+    context = {
+        **admin.site.each_context(request),
+        "is_nav_sidebar_enabled": False,  # the two maps need the full width
+        "title": _("Georeference %(map)s") % {"map": hmap},
+        "opts": HistoricalMap._meta,
+        "map": hmap,
+        "tool_data": tool_data,
+        "change_url": reverse("admin:catalog_historicalmap_change", args=[hmap.pk]),
+        "view_url": reverse("map") + f"?map={hmap.pk}",
+    }
+    return render(request, "catalog/georeference.html", context)
 
 
-# Turns one posted point into clean floats, rejecting anything off the image or
-# off the globe. Raises ValueError with a message the tool can show.
+# Turns one posted point into clean floats, rejecting anything far off the image
+# or off the globe. Raises ValueError with a message the tool can show.
+# A point may sit a little outside the image: imported Sanborn sheets are cropped
+# to their map outline, and some of mapsnap's points fall in the trimmed margin.
+# Those points are still correct, so anything within one image-size of the edges
+# is accepted; only clearly bogus positions are refused.
 def _clean_point(point, hmap):
     x, y = float(point["x"]), float(point["y"])
     lat, lng = float(point["lat"]), float(point["lng"])
-    if not (0 <= x <= hmap.image.width and 0 <= y <= hmap.image.height):
-        raise ValueError("A point is outside the scanned image.")
+    width, height = hmap.image.width, hmap.image.height
+    if not (-width <= x <= 2 * width and -height <= y <= 2 * height):
+        raise ValueError("A point is far outside the scanned image.")
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):
         raise ValueError("A point has an impossible latitude or longitude.")
     return {"x": x, "y": y, "lat": lat, "lng": lng}

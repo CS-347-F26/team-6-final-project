@@ -12,6 +12,7 @@
     const saveButton = document.getElementById("save-points");
     const opacityInput = document.getElementById("preview-opacity");
     const tableBody = document.getElementById("points-body");
+    const cancelButton = document.getElementById("cancel-pending");
 
     // === LEFT: THE SCAN ===
     // CRS.Simple treats the image as a flat grid. Leaflet's y axis points up, so
@@ -43,9 +44,19 @@
         });
     }
 
-    // Shows a status line (also read aloud by screen readers)
-    function setStatus(text) {
+    // Shows a status line (also read aloud by screen readers). kind colors it
+    // like an admin message: "success", "warning", "error", or none for info.
+    function setStatus(text, kind) {
         statusEl.textContent = text;
+        statusEl.className = "georef-status" + (kind ? " is-" + kind : "");
+    }
+
+    // Puts a number on an average error in meters (thresholds match the guide)
+    function quality(error) {
+        if (error < 5) return { text: msg.qualityGood, kind: "success" };
+        if (error < 15) return { text: msg.qualityOk, kind: "success" };
+        if (error < 40) return { text: msg.qualityCheck, kind: "warning" };
+        return { text: msg.qualityBad, kind: "error" };
     }
 
     // Draws (or updates) the fitted scan on today's map
@@ -103,6 +114,7 @@
 
         // Saving needs 3+ pairs and no half-finished pair
         saveButton.disabled = pairs.length < 3 || pending !== null;
+        cancelButton.disabled = pending === null;
         if (pending) setStatus(msg.pickWorld);
         else if (pairs.length < 3) setStatus(msg.needMore + " " + msg.pickScan);
         else setStatus(msg.ready);
@@ -129,6 +141,18 @@
         render();
     });
 
+    // Throws away a scan click that hasn't been matched yet (button or Esc)
+    function cancelPending() {
+        if (!pending) return;
+        pending = null;
+        render();
+        setStatus(msg.cancelled + " " + msg.pickScan);
+    }
+    cancelButton.addEventListener("click", cancelPending);
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") cancelPending();
+    });
+
     // === SAVE ===
     // Sends all pairs; the server fits them and returns the corners + error
     saveButton.addEventListener("click", async function () {
@@ -144,13 +168,14 @@
             if (!response.ok) throw new Error(result.error);
             showPreview(result.corners);
             // No error value with exactly 3 pairs (they always fit perfectly)
-            setStatus(
-                result.rms_error === null
-                    ? msg.savedNoError
-                    : msg.saved.replace("%s", result.rms_error.toFixed(1))
-            );
+            if (result.rms_error === null) {
+                setStatus(msg.savedNoError, "warning");
+            } else {
+                const q = quality(result.rms_error);
+                setStatus(msg.saved.replace("%s", result.rms_error.toFixed(1)) + " " + q.text, q.kind);
+            }
         } catch (error) {
-            setStatus(msg.failed + " " + error.message);
+            setStatus(msg.failed + " " + error.message, "error");
         } finally {
             saveButton.disabled = pairs.length < 3;
         }

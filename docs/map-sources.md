@@ -17,13 +17,21 @@ All of them end the same way: control points are saved and
 
 ## Importing Sanborn maps
 
+The 8 Harrisonburg volumes (1886-1924, 68 sheets) are already in the project:
+`python manage.py migrate` adds them (migration `0009_seed_harrisonburg_sanborn`,
+using the images committed in `media/historical_maps/` and the records in
+`catalog/seed_data/harrisonburg_sanborn.json`). No download is needed.
+
+To add more, run the import command:
+
 ```
 python manage.py import_mapsnap harrisonburg
 ```
 
-This downloads the 8 Harrisonburg volumes (1886-1924). Each year becomes one
-**MapVolume**, and the map page shows it as a single button that lays all its
-sheets down together. It takes a few minutes, and it retries if the connection drops.
+For Harrisonburg this just reports the sheets as already imported (nothing is
+downloaded twice). Each year becomes one **MapVolume**, and the map page shows
+it as a single button that lays all its sheets down together. A new town takes
+a few minutes to import, and it retries if the connection drops.
 
 Useful options:
 
