@@ -1,0 +1,23 @@
+{% extends "base_generic.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Edit profile" %} | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=2">
+{% endblock %}
+
+{% block main_class %}account-page{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">{% trans "Your profile" %}</p>
+    <h1>{% trans "Edit profile" %}</h1>
+    <form class="card" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <p class="actions">
+            <button class="button" type="submit">{% trans "Save" %}</button>
+            <a class="header-link" href="{% url 'profile' %}">{% trans "Cancel" %}</a>
+        </p>
+    </form>
+{% endblock %}

@@ -10,7 +10,14 @@ from django.db import models
 # IMPORTANT: set AUTH_USER_MODEL = "<your_app_name>.User" in settings.py BEFORE
 # running your first migration.
 class User(AbstractUser):
-    pass
+    # Optional profile picture, uploaded on /profile/edit/ (stored under media/avatars/)
+    avatar = models.ImageField(upload_to="avatars/", blank=True)
+
+    # Maps the user has starred. Uses a string reference because HistoricalMap
+    # is defined further down this file.
+    favorite_maps = models.ManyToManyField(
+        "HistoricalMap", blank=True, related_name="favorited_by"
+    )
 
 
 # === MAP VOLUME ===

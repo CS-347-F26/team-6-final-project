@@ -21,6 +21,10 @@ urlpatterns = [
     path("about/", views.home, name="about"),
     path("settings/", views.settings, name="settings"),  # Ensure settings is mapped
     path("help/", views.help_page, name="help"),
+    # The signed-in user's profile (log in / sign up live under /accounts/)
+    path("profile/", views.profile, name="profile"),
+    path("profile/edit/", views.profile_edit, name="profile_edit"),
+    path("profile/delete/", views.profile_delete, name="profile_delete"),
     # Staff-only tool for aligning a scanned map to the real world
     path("maps/<int:pk>/georeference/", views.georeference, name="georeference"),
 ]

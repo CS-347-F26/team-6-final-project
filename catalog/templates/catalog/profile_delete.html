@@ -1,0 +1,23 @@
+{% extends "base_generic.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Delete account" %} | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=2">
+{% endblock %}
+
+{% block main_class %}account-page{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">{% trans "Your profile" %}</p>
+    <h1>{% trans "Delete account" %}</h1>
+    <form class="card" method="post">
+        {% csrf_token %}
+        <p>{% blocktrans with name=user.username %}This permanently deletes the account <strong>{{ name }}</strong> and its favorite maps. This can't be undone.{% endblocktrans %}</p>
+        <p class="actions">
+            <button class="button danger" type="submit">{% trans "Yes, delete my account" %}</button>
+            <a class="header-link" href="{% url 'profile' %}">{% trans "Cancel" %}</a>
+        </p>
+    </form>
+{% endblock %}
