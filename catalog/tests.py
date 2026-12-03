@@ -7,8 +7,10 @@ import urllib.error
 from unittest import mock
 
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.management import call_command
+from django.db import IntegrityError, transaction
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from PIL import Image, TiffImagePlugin
@@ -1057,6 +1059,7 @@ class MapSearchValidationViewTests(TestCase):
         response = self.client.get(reverse("about"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "catalog/js/search_validation.js")
+        self.assertContains(response, 'id="map-results"')
         self.assertContains(
             response,
             'data-pair-error="Both latitude and longitude must be provided together."',
@@ -1096,6 +1099,44 @@ class MapSearchValidationViewTests(TestCase):
         self.assertContains(res_miss, "No matching maps found")
         self.assertNotContains(res_miss, 'class="search-errors"')
 
+    def test_ajax_search_returns_filtered_partial_and_no_errors(self):
+        response = self.client.get(
+            reverse("about"),
+            {"year": "1886"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(response.status_code, 200)
+        payload = response.json()
+        self.assertEqual(payload["errors"], [])
+        self.assertEqual(payload["invalid_fields"], [])
+        self.assertIn("1886", payload["html"])
+        self.assertNotIn("Harrisonburg Map", payload["html"])
+        self.assertNotIn("<!doctype html>", payload["html"].lower())
+
+    def test_ajax_invalid_input_returns_errors_and_invalid_fields(self):
+        res_year = self.client.get(
+            reverse("about"),
+            {"year": "10000"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(res_year.status_code, 200)
+        payload_year = res_year.json()
+        self.assertIn("Please enter a valid 4-digit year.", payload_year["errors"])
+        self.assertEqual(payload_year["invalid_fields"], ["year"])
+        self.assertIn("Invalid search input", payload_year["html"])
+
+        res_pair = self.client.get(
+            reverse("about"),
+            {"lat": "38.45"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        payload_pair = res_pair.json()
+        self.assertIn(
+            "Both latitude and longitude must be provided together.",
+            payload_pair["errors"],
+        )
+        self.assertEqual(payload_pair["invalid_fields"], [])
+
     def test_profile_form_rejects_oversized_avatar(self):
         fake_big_image = ContentFile(b"0" * (ProfileForm.MAX_AVATAR_BYTES + 1), name="big.png")
         form = ProfileForm(data={"first_name": "Wal", "last_name": "Ker"})
@@ -1105,16 +1146,65 @@ class MapSearchValidationViewTests(TestCase):
         ):
             form.clean_avatar()
 
-    def test_georeference_rejects_non_finite_coordinates(self):
+    def test_georeference_rejects_non_finite_and_invalid_payloads(self):
         hmap = _blank_map()
         staff = get_user_model().objects.create_user(
             "staffval", password="pw", is_staff=True
         )
         self.client.force_login(staff)
         url = reverse("georeference", args=[hmap.pk])
-        res = self.client.post(
+
+        res_nan = self.client.post(
             url,
-            data='{"points": [{"x": 10, "y": 20, "lat": NaN, "lng": -78.8}]}',
+            data=(
+                '{"points": ['
+                '{"x": 10, "y": 20, "lat": NaN, "lng": -78.8}, '
+                '{"x": 40, "y": 50, "lat": 38.5, "lng": -78.7}, '
+                '{"x": 60, "y": 70, "lat": 38.6, "lng": -78.9}'
+                "]}"
+            ),
             content_type="application/json",
         )
-        self.assertEqual(res.status_code, 400)
+        self.assertEqual(res_nan.status_code, 400)
+        self.assertIn("finite", res_nan.json()["error"])
+
+        res_few = self.client.post(
+            url,
+            data=json.dumps({"points": [{"x": 10, "y": 20, "lat": 38.4, "lng": -78.8}]}),
+            content_type="application/json",
+        )
+        self.assertEqual(res_few.status_code, 400)
+        self.assertIn("between 3 and 50", res_few.json()["error"])
+
+        res_bad_json = self.client.post(
+            url, data="{not json", content_type="application/json"
+        )
+        self.assertEqual(res_bad_json.status_code, 400)
+        self.assertEqual(res_bad_json.json()["error"], "Invalid JSON payload.")
+
+    def test_model_rejects_invalid_bounds_and_year(self):
+        bad_bounds = HistoricalMap(
+            title="Flipped Bounds",
+            year=1900,
+            image="historical_maps/HarrisonburgMap_6dzXitZ.jpg",
+            north=38.0,
+            south=39.0,
+            east=-78.0,
+            west=-79.0,
+        )
+        with self.assertRaises(ValidationError):
+            bad_bounds.full_clean()
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                bad_bounds.save()
+
+        bad_year = HistoricalMap(
+            title="Bad Year",
+            year=999,
+            image="historical_maps/HarrisonburgMap_6dzXitZ.jpg",
+        )
+        with self.assertRaises(ValidationError):
+            bad_year.full_clean()
+        with self.assertRaises(IntegrityError):
+            with transaction.atomic():
+                bad_year.save()
