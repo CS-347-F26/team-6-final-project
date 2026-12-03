@@ -142,3 +142,34 @@
     font-family: Arial, sans-serif;
     padding: 24px;
 }
+
+
+/* Wrapper so the ? help button anchors to the bottom-left of the map */
+.viewer-map-wrap {
+    position: relative;
+}
+
+.map-help-button {
+    align-items: center;
+    background: var(--green);
+    border: 2px solid var(--white);
+    border-radius: 50%;
+    bottom: 14px;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 28%);
+    color: var(--white);
+    display: flex;
+    font: 700 1.15rem Arial, sans-serif;
+    height: 38px;
+    justify-content: center;
+    left: 14px;
+    position: absolute;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+    width: 38px;
+    z-index: 1000; /* Above Leaflet's map panes */
+}
+
+.map-help-button:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+}

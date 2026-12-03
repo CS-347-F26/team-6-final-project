@@ -62,52 +62,74 @@
         </div>
     </section>
 
+    <section class="help" id="help">
+        <p class="eyebrow">{% trans "Documentation" %}</p>
+        <h2>{% trans "Help &amp; How to Use the Map" %}</h2>
+
+        <div class="help-card">
+            <h3>{% trans "Using the Interactive Map" %}</h3>
+            <ul>
+                <li><strong>{% trans "Historical map buttons:" %}</strong> {% trans "Pan or zoom anywhere on the map. Click a button to overlay that map, and click it again to turn it off." %}</li>
+                <li><strong>{% trans "Historical map opacity:" %}</strong> {% trans "Drag the slider to fade the historical map in and out so you can compare past and present streets." %}</li>
+                <li><strong>{% trans "Show my location:" %}</strong> {% trans "Centers the map on your current position with a blue dot (requires browser location permission)." %}</li>
+                <li><strong>{% trans "Zoom &amp; pan:" %}</strong> {% trans "Click and drag to move around, and use the + / − buttons or scroll wheel to zoom." %}</li>
+            </ul>
+
+            <h3>{% trans "How to Search the Catalog" %}</h3>
+            <ul>
+                <li><strong>{% trans "Query:" %}</strong> {% trans "Search for specific places, titles, or source names." %}</li>
+                <li><strong>{% trans "Year:" %}</strong> {% trans "Filter maps by a specific year to isolate a moment in time." %}</li>
+                <li><strong>{% trans "Coordinates:" %}</strong> {% trans "Use Latitude (Lat) and Longitude (Lng) to find maps covering your exact location." %}</li>
+            </ul>
+
+            <h3>{% trans "Map Alignment Status" %}</h3>
+            <p>{% trans "Maps listed as 'Map alignment available' have been georeferenced and will overlay accurately on modern coordinates. Maps with 'Map alignment in progress' are still being processed and may only be viewed as static images." %}</p>
+
+            <h3>{% trans "How Maps Are Lined Up" %}</h3>
+            <p>{% trans "Sanborn fire insurance maps are placed automatically by mapsnap, which matches the street names printed on each sheet to today's streets. Each year of Sanborn maps appears as one button that lays all of its sheets down together. Maps that store their own coordinates (GeoTIFF files) are placed automatically when they are added. Any other map is lined up by hand by matching a few spots that still exist today." %}</p>
+        </div>
+    </section>
+
     <section class="maps" id="maps">
         <div class="maps-inner">
-            <div class="search-container">
+            <div class="search-container" data-pair-error="{% trans 'Both latitude and longitude must be provided together.' %}">
                 <form class="search-form" method="GET" action="{% url 'about' %}" aria-label="{% trans 'Search historical maps' %}">
-                    <div class="search-field">
+                    <div class="search-field{% if form.query.errors %} has-error{% endif %}">
                         {{ form.query.label_tag }}
                         {{ form.query }}
                     </div>
-                    <div class="search-field">
+                    <div class="search-field{% if form.year.errors %} has-error{% endif %}">
                         {{ form.year.label_tag }}
                         {{ form.year }}
                     </div>
-                    <div class="search-field">
+                    <div class="search-field{% if form.lat.errors %} has-error{% endif %}">
                         {{ form.lat.label_tag }}
                         {{ form.lat }}
                     </div>
-                    <div class="search-field">
+                    <div class="search-field{% if form.lng.errors %} has-error{% endif %}">
                         {{ form.lng.label_tag }}
                         {{ form.lng }}
                     </div>
                     <button type="submit" class="button">{% trans "Search Maps" %}</button>
                     <a class="clear-search" href="{% url 'about' %}">{% trans "Clear" %}</a>
                 </form>
+                {% if form.errors %}
+                    <div class="search-errors" role="alert">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <p class="search-error">{{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
             </div>
             <p class="eyebrow">{% trans "Start exploring" %}</p>
             <h2>{% trans "Historical maps" %}</h2>
             <p class="maps-subtitle">{% trans "A growing collection of places and times." %}</p>
-            {% if maps %}
-                <div class="map-list">
-                    {% for map in maps %}
-                        <article class="map-card">
-                            <span class="map-year">{{ map.year }}</span>
-                            <h3>{{ map.title }}</h3>
-                            {% if map.source %}<p>{% trans "Source:" %} {{ map.source }}</p>{% endif %}
-                            <p>{% if map.is_georeferenced %}{% trans "Map alignment available" %}{% else %}{% trans "Map alignment in progress" %}{% endif %}</p>
-                            {% if map.is_georeferenced and map.corners %}<p><a href="{% url 'map' %}?map={{ map.pk }}">{% trans "View on map" %}</a></p>{% endif %}
-                            {% if user.is_staff %}<p><a href="{% url 'georeference' map.pk %}">{% trans "Georeference" %}</a></p>{% endif %}
-                        </article>
-                    {% endfor %}
-                </div>
-            {% else %}
-                <div class="empty-state">
-                    <h3>{% trans "Maps are being added" %}</h3>
-                    <p>{% trans "There aren’t any historical maps to explore just yet. Check back as the collection grows." %}</p>
-                </div>
-            {% endif %}
+            <div id="map-results">
+                {% include "catalog/partials/map_results.html" %}
+            </div>
         </div>
     </section>
+    <script src="{% static 'catalog/js/search_validation.js' %}" defer></script>
 {% endblock %}

@@ -1,4 +1,5 @@
 import json
+import math
 
 from django.contrib import admin
 from django.contrib import messages
@@ -9,12 +10,15 @@ from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from .forms import MapSearchForm, ProfileForm
 from .georef import apply_georeference
 from .models import ControlPoint, HistoricalMap
+
+MAX_CONTROL_POINTS = 50
 
 
 def home(request):
@@ -46,6 +50,29 @@ def home(request):
             maps = maps.filter(
                 south__lte=lat, north__gte=lat, west__lte=lng, east__gte=lng
             )
+    elif form.is_bound:
+        maps = HistoricalMap.objects.none()
+
+    # Return only the updated map list + validation errors for dynamic fetch() searches
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        results_html = render_to_string(
+            "catalog/partials/map_results.html",
+            {"maps": maps, "form": form},
+            request=request,
+        )
+        errors = [
+            str(msg)
+            for field_errors in form.errors.values()
+            for msg in field_errors
+        ]
+        invalid_fields = [field for field in form.errors if field != "__all__"]
+        return JsonResponse(
+            {
+                "html": results_html,
+                "errors": errors,
+                "invalid_fields": invalid_fields,
+            }
+        )
 
     return render(request, "catalog/home.html", {"maps": maps, "form": form})
 
@@ -181,10 +208,32 @@ def georeference(request, pk):
     if request.method == "POST":
         # Parse and check every point before touching the database
         try:
-            raw_points = json.loads(request.body)["points"]
+            payload = json.loads(request.body)
+            if not isinstance(payload, dict) or not isinstance(
+                payload.get("points"), list
+            ):
+                return JsonResponse(
+                    {"error": "Expected a JSON object with a 'points' list."},
+                    status=400,
+                )
+            raw_points = payload["points"]
+            if not (3 <= len(raw_points) <= MAX_CONTROL_POINTS):
+                return JsonResponse(
+                    {
+                        "error": f"Provide between 3 and {MAX_CONTROL_POINTS} control points."
+                    },
+                    status=400,
+                )
             points = [_clean_point(p, hmap) for p in raw_points]
-        except (ValueError, KeyError, TypeError) as error:
-            return JsonResponse({"error": str(error) or "Invalid points."}, status=400)
+        except json.JSONDecodeError:
+            return JsonResponse({"error": "Invalid JSON payload."}, status=400)
+        except (KeyError, TypeError):
+            return JsonResponse(
+                {"error": "Each point must include numeric x, y, lat, and lng fields."},
+                status=400,
+            )
+        except ValueError as error:
+            return JsonResponse({"error": str(error)}, status=400)
 
         # All-or-nothing: if the fit fails, the old points are kept
         try:
@@ -251,6 +300,8 @@ def georeference(request, pk):
 def _clean_point(point, hmap):
     x, y = float(point["x"]), float(point["y"])
     lat, lng = float(point["lat"]), float(point["lng"])
+    if not all(math.isfinite(v) for v in (x, y, lat, lng)):
+        raise ValueError("Point coordinates must be finite numbers.")
     width, height = hmap.image.width, hmap.image.height
     if not (-width <= x <= 2 * width and -height <= y <= 2 * height):
         raise ValueError("A point is far outside the scanned image.")
