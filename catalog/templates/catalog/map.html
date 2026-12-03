@@ -36,12 +36,22 @@
         <button type="button" id="locate-me" class="button">{% trans "Show my location" %}</button>
     </div>
 
+    <!-- The map itself -->
+    <div class="viewer-map-wrap">
+        <div id="viewer-map" class="map-pane viewer-map" role="application"
+             aria-label="{% trans 'Historical map shown over a present-day map' %}"></div>
+        <a href="{% url 'about' %}#help"
+           class="map-help-button"
+           aria-label="{% trans 'Map help and user guide' %}"
+           title="{% trans 'How to use the map' %}">?</a>
+    </div>
+
     <!-- Status for location (read aloud by screen readers) -->
     <p id="viewer-status" class="georef-status" aria-live="polite"></p>
 
-    <!-- The map itself -->
+    <!-- The map itself
     <div id="viewer-map" class="map-pane viewer-map" role="application"
-         aria-label="{% trans 'Historical map shown over a present-day map' %}"></div>
+         aria-label="{% trans 'Historical map shown over a present-day map' %}"></div> -->
 
     <!-- Data for the page script: aligned maps, which one to show, translated messages -->
     {{ viewer_data|json_script:"viewer-data" }}

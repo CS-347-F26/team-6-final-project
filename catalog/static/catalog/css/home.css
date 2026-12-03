@@ -94,6 +94,49 @@
 .step h3 { font-size: 1.2rem; font-weight: 400; margin: 9px 0 6px; }
 .step p { font-size: .9rem; }
 
+/* Help / Documentation */
+.help {
+    margin: 0 auto;
+    max-width: 1160px;
+    padding: 0 28px 56px;
+    scroll-margin-top: 20px;
+}
+
+.help h2 {
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 400;
+    letter-spacing: -.025em;
+    margin: 0 0 20px;
+}
+
+.help-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 26px;
+}
+
+.help-card h3 {
+    font-size: 1.2rem;
+    font-weight: 400;
+    margin: 24px 0 8px;
+}
+
+.help-card h3:first-child { margin-top: 0; }
+
+.help-card p,
+.help-card ul {
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    line-height: 1.65;
+    margin: 0;
+    font-size: 18px;
+}
+
+.help-card ul { padding-left: 20px; }
+.help-card li + li { margin-top: 6px; }
+.help-card strong { color: var(--ink); }
+
 /* Maps */
 .maps {
     background: #eeece3;
@@ -215,4 +258,5 @@
     .hero-inner, .intro, .maps { padding-left: 20px; padding-right: 20px; }
     .search-container { padding: 16px; }
     .search-form > .button { width: 100%; }
+    .hero-inner, .intro, .help, .maps { padding-left: 20px; padding-right: 20px; }
 }

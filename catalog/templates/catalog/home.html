@@ -62,6 +62,34 @@
         </div>
     </section>
 
+    <section class="help" id="help">
+        <p class="eyebrow">{% trans "Documentation" %}</p>
+        <h2>{% trans "Help &amp; How to Use the Map" %}</h2>
+
+        <div class="help-card">
+            <h3>{% trans "Using the Interactive Map" %}</h3>
+            <ul>
+                <li><strong>{% trans "Historical map buttons:" %}</strong> {% trans "Pan or zoom anywhere on the map. Click a button to overlay that map, and click it again to turn it off." %}</li>
+                <li><strong>{% trans "Historical map opacity:" %}</strong> {% trans "Drag the slider to fade the historical map in and out so you can compare past and present streets." %}</li>
+                <li><strong>{% trans "Show my location:" %}</strong> {% trans "Centers the map on your current position with a blue dot (requires browser location permission)." %}</li>
+                <li><strong>{% trans "Zoom &amp; pan:" %}</strong> {% trans "Click and drag to move around, and use the + / − buttons or scroll wheel to zoom." %}</li>
+            </ul>
+
+            <h3>{% trans "How to Search the Catalog" %}</h3>
+            <ul>
+                <li><strong>{% trans "Query:" %}</strong> {% trans "Search for specific places, titles, or source names." %}</li>
+                <li><strong>{% trans "Year:" %}</strong> {% trans "Filter maps by a specific year to isolate a moment in time." %}</li>
+                <li><strong>{% trans "Coordinates:" %}</strong> {% trans "Use Latitude (Lat) and Longitude (Lng) to find maps covering your exact location." %}</li>
+            </ul>
+
+            <h3>{% trans "Map Alignment Status" %}</h3>
+            <p>{% trans "Maps listed as 'Map alignment available' have been georeferenced and will overlay accurately on modern coordinates. Maps with 'Map alignment in progress' are still being processed and may only be viewed as static images." %}</p>
+
+            <h3>{% trans "How Maps Are Lined Up" %}</h3>
+            <p>{% trans "Sanborn fire insurance maps are placed automatically by mapsnap, which matches the street names printed on each sheet to today's streets. Each year of Sanborn maps appears as one button that lays all of its sheets down together. Maps that store their own coordinates (GeoTIFF files) are placed automatically when they are added. Any other map is lined up by hand by matching a few spots that still exist today." %}</p>
+        </div>
+    </section>
+
     <section class="maps" id="maps">
         <div class="maps-inner">
             <div class="search-container">
