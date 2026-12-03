@@ -92,27 +92,36 @@
 
     <section class="maps" id="maps">
         <div class="maps-inner">
-            <div class="search-container">
+            <div class="search-container" data-pair-error="{% trans 'Both latitude and longitude must be provided together.' %}">
                 <form class="search-form" method="GET" action="{% url 'about' %}" aria-label="{% trans 'Search historical maps' %}">
-                    <div class="search-field">
+                    <div class="search-field{% if form.query.errors %} has-error{% endif %}">
                         {{ form.query.label_tag }}
                         {{ form.query }}
                     </div>
-                    <div class="search-field">
+                    <div class="search-field{% if form.year.errors %} has-error{% endif %}">
                         {{ form.year.label_tag }}
                         {{ form.year }}
                     </div>
-                    <div class="search-field">
+                    <div class="search-field{% if form.lat.errors %} has-error{% endif %}">
                         {{ form.lat.label_tag }}
                         {{ form.lat }}
                     </div>
-                    <div class="search-field">
+                    <div class="search-field{% if form.lng.errors %} has-error{% endif %}">
                         {{ form.lng.label_tag }}
                         {{ form.lng }}
                     </div>
                     <button type="submit" class="button">{% trans "Search Maps" %}</button>
                     <a class="clear-search" href="{% url 'about' %}">{% trans "Clear" %}</a>
                 </form>
+                {% if form.errors %}
+                    <div class="search-errors" role="alert">
+                        {% for field, errors in form.errors.items %}
+                            {% for error in errors %}
+                                <p class="search-error">{{ error }}</p>
+                            {% endfor %}
+                        {% endfor %}
+                    </div>
+                {% endif %}
             </div>
             <p class="eyebrow">{% trans "Start exploring" %}</p>
             <h2>{% trans "Historical maps" %}</h2>
@@ -132,10 +141,19 @@
                 </div>
             {% else %}
                 <div class="empty-state">
-                    <h3>{% trans "Maps are being added" %}</h3>
-                    <p>{% trans "There aren’t any historical maps to explore just yet. Check back as the collection grows." %}</p>
+                    {% if form.errors %}
+                        <h3>{% trans "Invalid search input" %}</h3>
+                        <p>{% trans "Please correct the search error above and try again." %}</p>
+                    {% elif form.is_bound %}
+                        <h3>{% trans "No matching maps found" %}</h3>
+                        <p>{% trans "Try adjusting your search filters or clearing the form." %}</p>
+                    {% else %}
+                        <h3>{% trans "Maps are being added" %}</h3>
+                        <p>{% trans "There aren’t any historical maps to explore just yet. Check back as the collection grows." %}</p>
+                    {% endif %}
                 </div>
             {% endif %}
         </div>
     </section>
+    <script src="{% static 'catalog/js/search_validation.js' %}" defer></script>
 {% endblock %}

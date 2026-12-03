@@ -1,4 +1,5 @@
 import json
+import math
 
 from django.contrib import admin
 from django.contrib import messages
@@ -46,6 +47,8 @@ def home(request):
             maps = maps.filter(
                 south__lte=lat, north__gte=lat, west__lte=lng, east__gte=lng
             )
+    elif form.is_bound:
+        maps = HistoricalMap.objects.none()
 
     return render(request, "catalog/home.html", {"maps": maps, "form": form})
 
@@ -251,6 +254,8 @@ def georeference(request, pk):
 def _clean_point(point, hmap):
     x, y = float(point["x"]), float(point["y"])
     lat, lng = float(point["lat"]), float(point["lng"])
+    if not all(math.isfinite(v) for v in (x, y, lat, lng)):
+        raise ValueError("Point coordinates must be finite numbers.")
     width, height = hmap.image.width, hmap.image.height
     if not (-width <= x <= 2 * width and -height <= y <= 2 * height):
         raise ValueError("A point is far outside the scanned image.")

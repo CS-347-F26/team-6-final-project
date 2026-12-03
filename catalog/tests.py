@@ -15,6 +15,7 @@ from PIL import Image, TiffImagePlugin
 
 from . import geotiff, iiif_import
 from .autoplace import try_auto_place
+from .forms import MapSearchForm, ProfileForm
 from .georef import apply_georeference, fit_affine, fit_helmert
 from .models import ControlPoint, HistoricalMap, MapVolume
 
@@ -962,3 +963,158 @@ class AvatarCleanupTests(TestCase):
         with self.captureOnCommitCallbacks(execute=True):
             self.client.post(reverse("profile_delete"))
         self.assertFalse(self._exists(name))
+
+
+# === FORM & INPUT VALIDATION (I50) ===
+class MapSearchFormTests(SimpleTestCase):
+    def test_empty_and_valid_inputs_are_valid(self):
+        self.assertTrue(MapSearchForm(data={}).is_valid())
+        self.assertTrue(
+            MapSearchForm(
+                data={"query": "Harrisonburg", "year": 1885, "lat": 38.45, "lng": -78.87}
+            ).is_valid()
+        )
+
+    def test_invalid_year_range_and_type(self):
+        for bad_year in (999, 10000):
+            form = MapSearchForm(data={"year": bad_year})
+            self.assertFalse(form.is_valid())
+            self.assertIn("Please enter a valid 4-digit year.", form.errors["year"])
+
+        form_text = MapSearchForm(data={"year": "twenty"})
+        self.assertFalse(form_text.is_valid())
+        self.assertIn("Year must be a valid integer.", form_text.errors["year"])
+
+    def test_query_max_length(self):
+        form = MapSearchForm(data={"query": "a" * 101})
+        self.assertFalse(form.is_valid())
+        self.assertIn(
+            "Search query must be 100 characters or fewer.", form.errors["query"]
+        )
+
+    def test_invalid_latitude_bounds_and_non_finite(self):
+        for bad_lat in (-90.1, 90.1):
+            form = MapSearchForm(data={"lat": bad_lat, "lng": -78.87})
+            self.assertFalse(form.is_valid())
+            self.assertIn(
+                "Latitude must be between -90 and 90 degrees.", form.errors["lat"]
+            )
+
+        for non_finite in ("nan", "inf", "-inf"):
+            form = MapSearchForm(data={"lat": non_finite, "lng": -78.87})
+            self.assertFalse(form.is_valid())
+            self.assertIn("Latitude must be a valid number.", form.errors["lat"])
+
+        form_text = MapSearchForm(data={"lat": "north", "lng": -78.87})
+        self.assertFalse(form_text.is_valid())
+        self.assertIn("Latitude must be a valid number.", form_text.errors["lat"])
+
+    def test_invalid_longitude_bounds_and_non_finite(self):
+        for bad_lng in (-180.1, 180.1):
+            form = MapSearchForm(data={"lat": 38.45, "lng": bad_lng})
+            self.assertFalse(form.is_valid())
+            self.assertIn(
+                "Longitude must be between -180 and 180 degrees.", form.errors["lng"]
+            )
+
+        for non_finite in ("nan", "inf", "-inf"):
+            form = MapSearchForm(data={"lat": 38.45, "lng": non_finite})
+            self.assertFalse(form.is_valid())
+            self.assertIn("Longitude must be a valid number.", form.errors["lng"])
+
+        form_text = MapSearchForm(data={"lat": 38.45, "lng": "west"})
+        self.assertFalse(form_text.is_valid())
+        self.assertIn("Longitude must be a valid number.", form_text.errors["lng"])
+
+    def test_partial_coordinates_require_both_fields(self):
+        for partial in ({"lat": 38.45}, {"lng": -78.87}):
+            form = MapSearchForm(data=partial)
+            self.assertFalse(form.is_valid())
+            self.assertIn(
+                "Both latitude and longitude must be provided together.",
+                form.non_field_errors(),
+            )
+
+    def test_invalid_sibling_coordinate_does_not_duplicate_pair_error(self):
+        form = MapSearchForm(data={"lat": 38.45, "lng": "west"})
+        self.assertFalse(form.is_valid())
+        self.assertIn("lng", form.errors)
+        self.assertEqual(list(form.non_field_errors()), [])
+
+    def test_widget_html5_validation_attributes(self):
+        form = MapSearchForm()
+        self.assertEqual(str(form.fields["year"].widget.attrs["min"]), "1000")
+        self.assertEqual(str(form.fields["year"].widget.attrs["max"]), "9999")
+        self.assertEqual(str(form.fields["lat"].widget.attrs["min"]), "-90.0")
+        self.assertEqual(str(form.fields["lat"].widget.attrs["max"]), "90.0")
+        self.assertEqual(str(form.fields["lng"].widget.attrs["min"]), "-180.0")
+        self.assertEqual(str(form.fields["lng"].widget.attrs["max"]), "180.0")
+        self.assertIn("data-validation-msg", form.fields["year"].widget.attrs)
+
+
+class MapSearchValidationViewTests(TestCase):
+    def test_about_page_loads_client_validation_hooks(self):
+        response = self.client.get(reverse("about"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "catalog/js/search_validation.js")
+        self.assertContains(
+            response,
+            'data-pair-error="Both latitude and longitude must be provided together."',
+        )
+        self.assertNotContains(response, 'class="search-errors"')
+
+    def test_invalid_year_shows_error_message_and_hides_results(self):
+        response = self.client.get(reverse("about"), {"year": "10000"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="search-errors"')
+        self.assertContains(response, "Please enter a valid 4-digit year.")
+        self.assertContains(response, "Invalid search input")
+        self.assertNotContains(response, "Harrisonburg Map")
+
+    def test_partial_coordinates_shows_error_message(self):
+        response = self.client.get(reverse("about"), {"lat": "38.45"})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(
+            response, "Both latitude and longitude must be provided together."
+        )
+
+    def test_invalid_coordinates_show_error_messages(self):
+        res_lat = self.client.get(reverse("about"), {"lat": "91", "lng": "-78.87"})
+        self.assertContains(res_lat, "Latitude must be between -90 and 90 degrees.")
+
+        res_lng = self.client.get(reverse("about"), {"lat": "38.45", "lng": "-181"})
+        self.assertContains(res_lng, "Longitude must be between -180 and 180 degrees.")
+
+    def test_valid_search_and_no_results_state(self):
+        res_hit = self.client.get(
+            reverse("about"), {"query": "Harrisonburg", "year": "1877"}
+        )
+        self.assertContains(res_hit, "Harrisonburg Map")
+        self.assertNotContains(res_hit, 'class="search-errors"')
+
+        res_miss = self.client.get(reverse("about"), {"query": "NoSuchPlace"})
+        self.assertContains(res_miss, "No matching maps found")
+        self.assertNotContains(res_miss, 'class="search-errors"')
+
+    def test_profile_form_rejects_oversized_avatar(self):
+        fake_big_image = ContentFile(b"0" * (ProfileForm.MAX_AVATAR_BYTES + 1), name="big.png")
+        form = ProfileForm(data={"first_name": "Wal", "last_name": "Ker"})
+        form.cleaned_data = {"avatar": fake_big_image}
+        with self.assertRaisesMessage(
+            Exception, "Profile pictures must be 2 MB or smaller."
+        ):
+            form.clean_avatar()
+
+    def test_georeference_rejects_non_finite_coordinates(self):
+        hmap = _blank_map()
+        staff = get_user_model().objects.create_user(
+            "staffval", password="pw", is_staff=True
+        )
+        self.client.force_login(staff)
+        url = reverse("georeference", args=[hmap.pk])
+        res = self.client.post(
+            url,
+            data='{"points": [{"x": 10, "y": 20, "lat": NaN, "lng": -78.8}]}',
+            content_type="application/json",
+        )
+        self.assertEqual(res.status_code, 400)
