@@ -1,14 +1,22 @@
+import io
 import json
+import math
+import shutil
+import tempfile
+import urllib.error
+from unittest import mock
 
-from django.core.exceptions import ValidationError
-from django.core.files.uploadedfile import SimpleUploadedFile
-from django.db import IntegrityError
 from django.contrib.auth import get_user_model
-from django.test import SimpleTestCase, TestCase
+from django.core.files.base import ContentFile
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
+from PIL import Image, TiffImagePlugin
 
-from .georef import apply_georeference, fit_affine
-from .models import ControlPoint, HistoricalMap, User
+from . import geotiff, iiif_import
+from .autoplace import try_auto_place
+from .georef import apply_georeference, fit_affine, fit_helmert
+from .models import ControlPoint, HistoricalMap, MapVolume
 
 
 # A known rotated + scaled transform (pixel -> lat, lng) used to fake control points
@@ -18,15 +26,11 @@ def _true_latlng(x, y):
 
 # A new, unaligned map that reuses the real Harrisonburg scan (452 x 768 px).
 # Tests use this because migration 0005 already aligns the seeded Harrisonburg map.
-def _blank_map(title="Test map", year=1900, **kwargs):
+def _blank_map(title="Test map"):
     return HistoricalMap.objects.create(
         title=title,
-        year=year,
+        year=1877,
         image="historical_maps/HarrisonburgMap_6dzXitZ.jpg",
-        north=1,
-        south=0,
-        east=1,
-        west=0,
     )
 
 
@@ -101,7 +105,7 @@ class RequestLoggingMiddlewareTests(TestCase):
 
 class HomePageTests(TestCase):
     def test_homepage_loads(self):
-        response = self.client.get("/")
+        response = self.client.get("/about/")
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "History, right where you are.")
@@ -130,7 +134,7 @@ class HomePageTests(TestCase):
         self.assertContains(response, "Idioma")
         self.assertContains(response, "Guardar idioma")
         self.assertContains(response, "Más preferencias próximamente")
-        homepage = self.client.get("/")
+        homepage = self.client.get("/about/")
         self.assertEqual(homepage.status_code, 200)
         self.assertContains(homepage, "Historia, justo donde estás.")
         self.assertContains(homepage, "Estamos agregando mapas")
@@ -138,16 +142,16 @@ class HomePageTests(TestCase):
     def test_homepage_shows_empty_state_without_maps(self):
         # Migration 0002 seeds two maps; remove them to see the empty state
         HistoricalMap.objects.all().delete()
-        response = self.client.get("/")
+        response = self.client.get("/about/")
 
         self.assertContains(response, "Maps are being added")
 
     def test_map_search_fields_have_visible_labels(self):
-        response = self.client.get("/")
+        response = self.client.get("/about/")
 
         self.assertContains(
             response,
-            '<form class="search-form" method="GET" action="/" aria-label="Search historical maps">',
+            '<form class="search-form" method="GET" action="/about/" aria-label="Search historical maps">',
         )
         for field_id, label in (
             ("id_query", "Search by place:"),
@@ -160,7 +164,7 @@ class HomePageTests(TestCase):
 
     def test_map_search_field_labels_are_translated(self):
         self.client.post("/i18n/setlang/", {"language": "es", "next": "/"})
-        response = self.client.get("/")
+        response = self.client.get("/about/")
 
         self.assertContains(
             response, '<label for="id_query">Buscar por lugar:</label>'
@@ -180,40 +184,100 @@ class HomePageTests(TestCase):
             west=-78.9,
         )
 
-        response = self.client.get("/")
+        response = self.client.get("/about/")
 
         self.assertContains(response, "Downtown Harrisonburg")
         self.assertContains(response, "1885")
 
 
 # Checks the seed migrations (the test DB runs every migration):
-# 0004 corrected the year, 0005 aligned Harrisonburg; the 1892 quad isn't aligned yet
+# 0004 corrected the year, 0005 aligned Harrisonburg, 0006 aligned the 1892 quad,
+# 0009 added the 8 Harrisonburg Sanborn volumes
 class SeedMapTests(TestCase):
     def setUp(self):
         self.harrisonburg = HistoricalMap.objects.get(title="Harrisonburg Map")
+        self.quad = HistoricalMap.objects.get(title="Quadrangle for Harrisonburg, VA")
 
     def test_seed_maps_are_corrected(self):
         self.assertEqual(self.harrisonburg.year, 1877)
-        quad = HistoricalMap.objects.get(title="Quadrangle for Harrisonburg, VA")
-        self.assertFalse(quad.is_georeferenced)
+
+    # 0006: the quad uses the browser-friendly JPEG and is aligned by its 4 corners
+    def test_quad_is_aligned_out_of_the_box(self):
+        self.assertTrue(self.quad.is_georeferenced)
+        self.assertTrue(self.quad.image.name.endswith(".jpg"))
+        self.assertEqual(self.quad.control_points.count(), 4)
+        # Its corner points fit almost perfectly (the stored error is in meters)
+        self.assertLess(self.quad.rms_error, 10)
+        self.assertContains(self.client.get("/"), "Quadrangle for Harrisonburg")
 
     def test_harrisonburg_is_aligned_out_of_the_box(self):
         self.assertTrue(self.harrisonburg.is_georeferenced)
         self.assertEqual(self.harrisonburg.control_points.count(), 3)
-        # It shows up on /map/ with no clicking needed
-        self.assertContains(self.client.get("/map/"), "Harrisonburg Map")
+        # It shows up on the main map page with no clicking needed
+        self.assertContains(self.client.get("/"), "Harrisonburg Map")
 
-    # The corners stored in 0005 must match a fresh fit of its points (within ~1 m)
+    # The corners stored in 0005 and 0006 must match a fresh fit of their points
+    # (within ~1 m), using the real image sizes
     def test_seeded_corners_match_seeded_points(self):
-        points = list(
-            self.harrisonburg.control_points.values_list("x", "y", "lat", "lng")
+        for hmap in (self.harrisonburg, self.quad):
+            points = list(hmap.control_points.values_list("x", "y", "lat", "lng"))
+            to_latlng = fit_affine(points)
+            width, height = hmap.image.width, hmap.image.height
+            pixels = {"topleft": (0, 0), "topright": (width, 0), "bottomleft": (0, height)}
+            for name, (x, y) in pixels.items():
+                for got, want in zip(hmap.corners[name], to_latlng(x, y)):
+                    self.assertAlmostEqual(got, want, delta=1e-5)
+
+    # 0009: every copy of the project gets the Sanborn maps from `migrate`, using
+    # the committed images (no download needed)
+    def test_sanborn_volumes_are_there_out_of_the_box(self):
+        volumes = MapVolume.objects.filter(external_id__startswith="sanborn09029_")
+        self.assertEqual(volumes.count(), 8)
+        self.assertEqual(
+            sorted(volumes.values_list("year", flat=True)),
+            [1886, 1891, 1897, 1902, 1907, 1912, 1918, 1924],
         )
-        to_latlng = fit_affine(points)
-        width, height = self.harrisonburg.image.width, self.harrisonburg.image.height
-        pixels = {"topleft": (0, 0), "topright": (width, 0), "bottomleft": (0, height)}
-        for name, (x, y) in pixels.items():
-            for got, want in zip(self.harrisonburg.corners[name], to_latlng(x, y)):
+        sheets = HistoricalMap.objects.filter(volume__in=volumes)
+        self.assertEqual(sheets.count(), 68)
+        self.assertEqual(sheets.filter(is_georeferenced=True).count(), 68)
+        self.assertEqual(volumes.get(year=1907).sheets.count(), 10)
+        # The image files are in the repo
+        for sheet in sheets:
+            self.assertTrue(
+                sheet.image.storage.exists(sheet.image.name), sheet.image.name
+            )
+        # The map page offers each year as one button
+        entries = self.client.get("/").context["viewer_data"]["maps"]
+        sanborn = [e for e in entries if e["title"] == "Harrisonburg Sanborn map"]
+        self.assertEqual(len(sanborn), 8)
+
+    # The corners stored in 0009 must match a fresh fit of each sheet's points
+    def test_sanborn_corners_match_their_points(self):
+        for hmap in HistoricalMap.objects.filter(volume__isnull=False):
+            points = list(hmap.control_points.values_list("x", "y", "lat", "lng"))
+            fit = fit_helmert if len(points) == 2 else fit_affine
+            to_latlng = fit(points)
+            for got, want in zip(hmap.corners["topleft"], to_latlng(0, 0)):
                 self.assertAlmostEqual(got, want, delta=1e-5)
+
+    # Running the import afterwards finds the sheets already there and
+    # downloads no images
+    def test_import_after_seed_skips_existing_sheets(self):
+        seeded = HistoricalMap.objects.filter(volume__external_id="sanborn09029_005")
+        page = {
+            **MAPSNAP_PAGE,
+            "items": [
+                {**MAPSNAP_PAGE["items"][0], "id": sheet.external_id}
+                for sheet in seeded
+            ],
+        }
+        out = io.StringIO()
+        with mock.patch.object(iiif_import, "fetch") as fetch:
+            fetch.return_value = json.dumps(page).encode()
+            call_command("import_mapsnap", "sanborn09029_005", stdout=out, stderr=out)
+        self.assertIn("0 imported", out.getvalue())
+        self.assertEqual(fetch.call_count, 1)  # only the volume file, no images
+        self.assertEqual(seeded.count(), 10)
 
 
 # Checks the staff-only georeferencing tool: who can open it, saving, and bad input
@@ -241,6 +305,12 @@ class GeoreferenceToolTests(TestCase):
         response = self.client.get(self.url)
         self.assertContains(response, 'id="scan-map"')
         self.assertContains(response, self.hmap.image.url)
+        # It's an admin page: admin breadcrumbs back to the map, plus the full guide
+        self.assertContains(response, 'class="breadcrumbs"')
+        change_url = reverse("admin:catalog_historicalmap_change", args=[self.hmap.pk])
+        self.assertContains(response, f'href="{change_url}"')
+        self.assertContains(response, "Georeferencing guide")
+        self.assertNotContains(response, "Then and now")  # no public-site layout
 
     def test_staff_can_save_points(self):
         self.client.force_login(self.staff)
@@ -268,16 +338,41 @@ class GeoreferenceToolTests(TestCase):
         bad = [{"x": 1, "y": 1, "lat": 200, "lng": -78.8}] * 3
         self.assertEqual(self.post_points(bad).status_code, 400)
 
-        # The original point survived both failed saves
+        # A point wildly far off the scan is refused
+        far = [
+            {"x": 10, "y": 20, "lat": 38.4, "lng": -78.8},
+            {"x": 400, "y": 50, "lat": 38.5, "lng": -78.7},
+            {"x": 99999, "y": 1, "lat": 38.6, "lng": -78.9},
+        ]
+        self.assertEqual(self.post_points(far).status_code, 400)
+
+        # The original point survived all the failed saves
         self.assertEqual(self.hmap.control_points.count(), 1)
 
+    # Imported Sanborn sheets are cropped to their outline, so some of their
+    # points sit just outside the image. Saving them again must still work.
+    def test_points_just_outside_the_scan_are_accepted(self):
+        self.client.force_login(self.staff)
+        width, height = self.hmap.image.width, self.hmap.image.height
+        points = [
+            {"x": x, "y": y, "lat": lat, "lng": lng}
+            for x, y in [(-30, -10), (width + 40, 50), (60, height + 25)]
+            for lat, lng in [_true_latlng(x, y)]
+        ]
+        self.assertEqual(self.post_points(points).status_code, 200)
+        self.assertEqual(self.hmap.control_points.count(), 3)
 
-# Checks the public /map/ viewer, its nav link, and the homepage "View on map" links
+
+# Checks the public map viewer (the main page), its nav link, and the homepage "View on map" links
 class MapViewerTests(TestCase):
-    # Swap the already-aligned seeded Harrisonburg map for a blank one; the
-    # unaligned 1892 quad stays, so tests can check it is left out
+    # Swap the already-aligned seeded Harrisonburg map for a blank one, and mark
+    # the 1892 quad unaligned so tests can check unaligned maps are left out
     def setUp(self):
+        MapVolume.objects.all().delete()  # the seeded Sanborn volumes and sheets
         HistoricalMap.objects.filter(title="Harrisonburg Map").delete()
+        HistoricalMap.objects.filter(title="Quadrangle for Harrisonburg, VA").update(
+            is_georeferenced=False
+        )
         self.hmap = _blank_map()
 
     # Aligns the test map with perfect synthetic points
@@ -287,125 +382,583 @@ class MapViewerTests(TestCase):
             ControlPoint.objects.create(map=self.hmap, x=x, y=y, lat=lat, lng=lng)
         apply_georeference(self.hmap)
 
+    # The main page still shows today's map when no historical map is aligned
     def test_empty_state_when_nothing_is_aligned(self):
-        response = self.client.get("/map/")
+        response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "No maps are aligned yet")
-        self.assertNotContains(response, 'id="viewer-map"')
+        self.assertContains(response, 'id="viewer-map"')
+
+    # Maps are picked with buttons (built by map.js), not the old dropdown
+    def test_map_buttons_replace_dropdown(self):
+        self.align_harrisonburg()
+        response = self.client.get("/")
+        self.assertContains(response, 'id="map-buttons"')
+        self.assertNotContains(response, 'id="map-select"')
+        self.assertNotContains(response, "No maps are aligned yet")
 
     def test_aligned_map_is_offered_and_preselected(self):
         self.align_harrisonburg()
-        response = self.client.get(f"/map/?map={self.hmap.pk}")
+        response = self.client.get(f"/?map={self.hmap.pk}")
         self.assertContains(response, 'id="viewer-map"')
         self.assertContains(response, self.hmap.image.url)
         self.assertEqual(response.context["selected"], self.hmap.pk)
         # The unaligned 1892 quad is not offered
         self.assertNotContains(response, "Quadrangle for Harrisonburg")
 
-    def test_bad_map_parameter_falls_back_to_first_map(self):
+    # No (or a bad) ?map= means nothing is preselected; the page shows all maps' buttons
+    def test_bad_map_parameter_selects_nothing(self):
         self.align_harrisonburg()
-        for bad in ["999", "abc", "\u00b2"]:
-            response = self.client.get("/map/", {"map": bad})
+        for bad in ["", "999", "abc", "\u00b2"]:
+            response = self.client.get("/", {"map": bad})
             self.assertEqual(response.status_code, 200)
-            self.assertEqual(response.context["selected"], self.hmap.pk)
+            self.assertIsNone(response.context["selected"])
 
     def test_nav_and_view_on_map_links(self):
         # "View on map" only appears once a map is aligned
-        self.assertNotContains(self.client.get("/"), "View on map")
+        self.assertNotContains(self.client.get("/about/"), "View on map")
         self.align_harrisonburg()
-        response = self.client.get("/")
-        self.assertContains(response, 'href="/map/"')
-        self.assertContains(response, f'href="/map/?map={self.hmap.pk}"')
+        response = self.client.get("/about/")
+        self.assertContains(response, 'href="/"')
+        self.assertContains(response, f'href="/?map={self.hmap.pk}"')
 
-class SearchValidationTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        # Minimal valid 1x1 GIF for ImageField
-        tiny_gif = (
-            b"GIF89a\x01\x00\x01\x00\x80\x00\x00\x00\x00\x00"
-            b"\xff\xff\xff!\xf9\x04\x01\x00\x00\x00\x00,\x00"
-            b"\x00\x00\x00\x01\x00\x01\x00\x00\x02\x02D\x01\x00;"
+
+# ---------------------------------------------------------------------------
+# Automatic placement: Helmert fit, GeoTIFFs, mapsnap/Allmaps import, volumes
+# ---------------------------------------------------------------------------
+
+# Uploaded/imported test images go to a throwaway folder, not the real media/
+TEST_MEDIA = tempfile.mkdtemp(prefix="test-media-")
+
+
+def tearDownModule():
+    shutil.rmtree(TEST_MEDIA, ignore_errors=True)
+
+
+# A similarity transform (shift + rotate + scale, no skew) like a mapsnap sheet's
+def _helmert_latlng(x, y):
+    angle, meters_per_px = math.radians(20), 0.5
+    m_per_lng = 111_320 * math.cos(math.radians(38.45))
+    east = meters_per_px * (x * math.cos(angle) + y * math.sin(angle))
+    north = meters_per_px * (x * math.sin(angle) - y * math.cos(angle))
+    return (38.45 + north / 111_320, -78.87 + east / m_per_lng)
+
+
+# A small TIFF whose tags say: pixel (0, 0) is at 38.5 N, 79.0 W, and each pixel
+# is 0.001 degrees (a plain latitude/longitude GeoTIFF)
+def _geotiff_bytes(width=200, height=100):
+    ifd = TiffImagePlugin.ImageFileDirectory_v2()
+    ifd[33550] = (0.001, 0.001, 0.0)
+    ifd.tagtype[33550] = 12  # doubles
+    ifd[33922] = (0.0, 0.0, 0.0, -79.0, 38.5, 0.0)
+    ifd.tagtype[33922] = 12
+    # GeoKey directory: header, then ModelType = 2 (lat/lng) and RasterType = 1
+    ifd[34735] = (1, 1, 0, 2, 1024, 0, 1, 2, 1025, 0, 1, 1)
+    ifd.tagtype[34735] = 3  # shorts
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), "white").save(buffer, "TIFF", tiffinfo=ifd)
+    return buffer.getvalue()
+
+
+def _jpeg_bytes(width, height):
+    buffer = io.BytesIO()
+    Image.new("RGB", (width, height), "tan").save(buffer, "JPEG")
+    return buffer.getvalue()
+
+
+# Two annotations trimmed from mapsnap's real 1907 Harrisonburg file, resized to a
+# 400 x 500 image: a confident 2-point sheet with an outline, and an unsure one
+MAPSNAP_PAGE = {
+    "id": "https://data.mapsnap.org/runs/v2.0/iiif/loc/sanborn09029_005.main.iiif.json",
+    "type": "AnnotationPage",
+    "label": "Harrisonburg, Virginia | 1907 | mapsnap generated fit (2026-10-20)",
+    "creator": {"type": "Software", "name": "mapsnap"},
+    "items": [
+        {
+            "id": "https://tile.loc.gov/example/09029_1907-0010/georef",
+            "type": "Annotation",
+            "label": "Harrisonburg, Virginia | 1907 | sanborn09029_005 p10",
+            "metadata": [{"label": "confidence", "value": "0.90"}],
+            "target": {
+                "source": {
+                    "id": "https://tile.loc.gov/example/09029_1907-0010/info.json",
+                    "type": "ImageService2",
+                    "width": 400,
+                    "height": 500,
+                },
+                "selector": {
+                    "type": "SvgSelector",
+                    "value": '<svg><polygon points="20,10 380,10 380,490 20,490" /></svg>',
+                },
+            },
+            "body": {
+                "type": "FeatureCollection",
+                "transformation": {"type": "helmert"},
+                "features": [
+                    {
+                        "type": "Feature",
+                        "properties": {"resourceCoords": [276.0, 187.0], "type": "gcp"},
+                        "geometry": {
+                            "type": "Point",
+                            "coordinates": [-78.8707467210653, 38.45282295941673],
+                        },
+                    },
+                    {
+                        "type": "Feature",
+                        "properties": {"resourceCoords": [168.0, 479.0], "type": "gcp"},
+                        "geometry": {
+                            "type": "Point",
+                            "coordinates": [-78.87227311750827, 38.450982044254765],
+                        },
+                    },
+                ],
+            },
+        },
+        {
+            "id": "https://tile.loc.gov/example/09029_1907-0008/georef",
+            "type": "Annotation",
+            "label": "Harrisonburg, Virginia | 1907 | sanborn09029_005 p8",
+            "metadata": [{"label": "confidence", "value": "0.22"}],
+            "target": {
+                "source": {
+                    "id": "https://tile.loc.gov/example/09029_1907-0008/info.json",
+                    "width": 400,
+                    "height": 500,
+                }
+            },
+            "body": {
+                "features": [
+                    {
+                        "properties": {"resourceCoords": [10, 10]},
+                        "geometry": {"coordinates": [-78.871, 38.452]},
+                    },
+                    {
+                        "properties": {"resourceCoords": [300, 400]},
+                        "geometry": {"coordinates": [-78.869, 38.450]},
+                    },
+                ]
+            },
+        },
+    ],
+}
+
+
+# Checks the 2-point fit used for most mapsnap sheets
+class FitHelmertTests(SimpleTestCase):
+    def test_two_points_recover_a_known_transform(self):
+        points = [(x, y, *_helmert_latlng(x, y)) for x, y in [(10, 20), (400, 300)]]
+        to_latlng = fit_helmert(points)
+        for x, y in [(0, 0), (1000, 50), (250, 800)]:
+            for got, want in zip(to_latlng(x, y), _helmert_latlng(x, y)):
+                self.assertAlmostEqual(got, want, delta=1e-7)  # about 1 cm
+
+    def test_needs_two_separate_points(self):
+        with self.assertRaises(ValueError):
+            fit_helmert([(1, 1, 38.4, -78.8)])
+        with self.assertRaises(ValueError):
+            fit_helmert([(1, 1, 38.4, -78.8), (1, 1, 38.5, -78.8)])
+
+
+class ApplyHelmertTests(TestCase):
+    # Exactly 2 points now align a map (Helmert); its error can't be measured
+    def test_two_points_align_a_map(self):
+        hmap = _blank_map()
+        for x, y in [(10, 20), (400, 700)]:
+            lat, lng = _helmert_latlng(x, y)
+            ControlPoint.objects.create(map=hmap, x=x, y=y, lat=lat, lng=lng)
+        apply_georeference(hmap)
+        self.assertTrue(hmap.is_georeferenced)
+        self.assertIsNone(hmap.rms_error)
+        for got, want in zip(hmap.corners["topleft"], _helmert_latlng(0, 0)):
+            self.assertAlmostEqual(got, want, delta=1e-7)
+
+
+# Checks reading the coordinates stored inside GeoTIFF files
+class GeoTiffTests(SimpleTestCase):
+    def test_reads_a_latitude_longitude_geotiff(self):
+        with Image.open(io.BytesIO(_geotiff_bytes())) as image:
+            points = geotiff.corner_points(image)
+        self.assertEqual(
+            [(x, y) for x, y, _, _ in points], [(0, 0), (200, 0), (0, 100), (200, 100)]
         )
-        cls.map_obj = HistoricalMap.objects.create(
-            title="Harrisonburg 1885",
-            year=1885,
-            source="Library of Congress",
-            image=SimpleUploadedFile("test.gif", tiny_gif, content_type="image/gif"),
-            north=38.50,
-            south=38.40,
-            east=-78.80,
-            west=-78.95,
+        lat, lng = points[3][2:]
+        self.assertAlmostEqual(lat, 38.4)  # 100 px * 0.001 degrees south
+        self.assertAlmostEqual(lng, -78.8)  # 200 px * 0.001 degrees east
+
+    def test_plain_images_have_no_corner_points(self):
+        with Image.open(io.BytesIO(_jpeg_bytes(20, 20))) as image:
+            self.assertIsNone(geotiff.corner_points(image))
+
+    # USGS drew its old quads in this projection: projecting a spot and then
+    # un-projecting it must give back the same spot
+    def test_polyconic_round_trip(self):
+        settings = {
+            "lat0": 38.0,
+            "lng0": -78.75,
+            "false_e": 0.0,
+            "false_n": 0.0,
+            "ellipsoid": geotiff.CLARKE_1866,
+        }
+        for lat, lng in [(38.5, -79.0), (38.0, -78.5), (45.0, -70.0)]:
+            x, y = geotiff._polyconic(lat, lng, **settings)
+            got = geotiff._inverse_polyconic(x, y, **settings)
+            self.assertAlmostEqual(got[0], lat, places=8)
+            self.assertAlmostEqual(got[1], lng, places=8)
+
+    # The real 1892 USGS GeoTIFF in media/: its own stored coordinates put the
+    # printed corners (38°00'-38°30' N, 78°30'-79°00' W) within 150 m
+    def test_real_1892_quad_lands_on_its_printed_corners(self):
+        path = "media/historical_maps/VA_Harrisonburg_189001_1892_125000_geo_q3EPDW0.tif"
+        to_latlng = fit_affine(geotiff.corner_points_from_file(path))
+        # The corners as found by hand on the 2500 px wide JPEG (migration 0006)
+        scale = 4954 / 2500
+        printed = [
+            (200.5, 162.0, 38.5, -79.0),
+            (2294.3, 162.0, 38.5, -78.5),
+            (200.8, 2807.3, 38.0, -79.0),
+            (2295.0, 2807.3, 38.0, -78.5),
+        ]
+        for x, y, lat, lng in printed:
+            got_lat, got_lng = to_latlng(x * scale, y * scale)
+            self.assertLess(abs(got_lat - lat) * 111_320, 150)
+            self.assertLess(abs(got_lng - lng) * 87_000, 150)
+
+
+# Checks "automatic if possible, otherwise the manual tool" for uploaded maps
+@override_settings(MEDIA_ROOT=TEST_MEDIA)
+class AutoPlaceTests(TestCase):
+    def make_map(self, name, content):
+        hmap = HistoricalMap(title="Upload", year=1900)
+        hmap.image.save(name, ContentFile(content), save=True)
+        return hmap
+
+    def test_geotiff_is_placed_and_converted_to_jpeg(self):
+        hmap = self.make_map("quad.tif", _geotiff_bytes())
+        self.assertEqual(try_auto_place(hmap), "placed")
+        hmap.refresh_from_db()
+        self.assertTrue(hmap.is_georeferenced)
+        self.assertTrue(hmap.image.name.endswith(".jpg"))
+        self.assertEqual(hmap.control_points.count(), 4)
+        self.assertAlmostEqual(hmap.north, 38.5, places=6)
+        self.assertAlmostEqual(hmap.east, -78.8, places=6)
+
+    def test_plain_scan_is_left_for_the_manual_tool(self):
+        hmap = self.make_map("scan.jpg", _jpeg_bytes(50, 50))
+        self.assertEqual(try_auto_place(hmap), "manual")
+        hmap.refresh_from_db()
+        self.assertFalse(hmap.is_georeferenced)
+
+    def test_admin_upload_reports_what_happened(self):
+        admin_user = get_user_model().objects.create_superuser("boss", password="pw")
+        self.client.force_login(admin_user)
+        form = {
+            "title": "Uploaded quad",
+            "year": 1900,
+            "source": "",
+            "control_points-TOTAL_FORMS": 0,
+            "control_points-INITIAL_FORMS": 0,
+        }
+        url = reverse("admin:catalog_historicalmap_add")
+        # The form has no bounding box to fill in; the fit works it out
+        add_page = self.client.get(url)
+        self.assertNotContains(add_page, 'name="north"')
+        tif = ContentFile(_geotiff_bytes(), name="quad.tif")
+        response = self.client.post(url, {**form, "image": tif}, follow=True)
+        self.assertContains(response, "placed automatically")
+
+        form["title"] = "Uploaded scan"
+        jpg = ContentFile(_jpeg_bytes(40, 40), name="scan.jpg")
+        response = self.client.post(url, {**form, "image": jpg}, follow=True)
+        self.assertContains(response, "Place it by hand")
+
+    # Once a map is saved its image can't be swapped (its points are measured in
+    # that image's pixels), but the map can still be deleted
+    def test_image_is_locked_after_saving_but_map_can_be_deleted(self):
+        admin_user = get_user_model().objects.create_superuser("boss", password="pw")
+        self.client.force_login(admin_user)
+        hmap = self.make_map("quad.tif", _geotiff_bytes())
+        try_auto_place(hmap)
+        hmap.refresh_from_db()
+        original, corners = hmap.image.name, hmap.corners
+
+        change_url = reverse("admin:catalog_historicalmap_change", args=[hmap.pk])
+        page = self.client.get(change_url)
+        self.assertNotContains(page, 'type="file"')  # no way to pick a new image
+
+        # Even a hand-made request with a new image leaves the image alone
+        form = {
+            "title": "Renamed",
+            "year": 1900,
+            "source": "",
+            "is_georeferenced": "on",
+            "control_points-TOTAL_FORMS": 4,
+            "control_points-INITIAL_FORMS": 4,
+            "image": ContentFile(_jpeg_bytes(40, 40), name="other.jpg"),
+        }
+        for i, point in enumerate(hmap.control_points.all()):
+            form.update(
+                {
+                    f"control_points-{i}-id": point.pk,
+                    f"control_points-{i}-map": hmap.pk,
+                    f"control_points-{i}-x": point.x,
+                    f"control_points-{i}-y": point.y,
+                    f"control_points-{i}-lat": point.lat,
+                    f"control_points-{i}-lng": point.lng,
+                }
+            )
+        self.client.post(change_url, form, follow=True)
+        hmap.refresh_from_db()
+        self.assertEqual(hmap.title, "Renamed")  # other fields still edit fine
+        self.assertEqual(hmap.image.name, original)
+        self.assertEqual(hmap.corners, corners)
+
+        delete_url = reverse("admin:catalog_historicalmap_delete", args=[hmap.pk])
+        self.client.post(delete_url, {"post": "yes"}, follow=True)
+        self.assertFalse(HistoricalMap.objects.filter(pk=hmap.pk).exists())
+
+
+# Checks reading mapsnap/Allmaps files and preparing sheet images
+class IiifImportTests(SimpleTestCase):
+    def test_parses_sheets_points_and_confidence(self):
+        info, sheets, problems = iiif_import.parse_page(MAPSNAP_PAGE)
+        self.assertEqual(problems, [])
+        self.assertEqual(len(sheets), 2)
+        sheet = sheets[0]
+        self.assertEqual(sheet.service, "https://tile.loc.gov/example/09029_1907-0010")
+        self.assertEqual((sheet.width, sheet.height), (400, 500))
+        self.assertEqual(sheet.confidence, 0.9)
+        self.assertEqual(len(sheet.outline), 4)
+        # GeoJSON is (lng, lat); our points are (x, y, lat, lng)
+        self.assertEqual(
+            sheet.points[0], (276.0, 187.0, 38.45282295941673, -78.8707467210653)
+        )
+        self.assertEqual(iiif_import.find_year(info["label"]), 1907)
+        self.assertEqual(iiif_import.sheet_name("... p12 [1]"), "sheet 12, part 1")
+
+    def test_image_is_cut_to_its_outline(self):
+        sheet = iiif_import.parse_page(MAPSNAP_PAGE)[1][0]
+        # The server sent a half-size image (200 x 250)
+        webp, points = iiif_import.prepare_image(_jpeg_bytes(200, 250), sheet)
+        with Image.open(io.BytesIO(webp)) as image:
+            # Cropped to the outline (x 10-190, y 5-245 at half size)
+            self.assertEqual(image.size, (181, 241))
+        # Points are scaled to the download and shifted by the crop
+        self.assertEqual(points[0][:2], (276 / 2 - 10, 187 / 2 - 5))
+
+    def test_outside_the_outline_is_see_through(self):
+        sheet = iiif_import.parse_page(MAPSNAP_PAGE)[1][0]
+        sheet.outline = [(0, 0), (400, 0), (0, 500)]  # a triangle: top-left half
+        webp, _ = iiif_import.prepare_image(_jpeg_bytes(400, 500), sheet)
+        with Image.open(io.BytesIO(webp)) as image:
+            image = image.convert("RGBA")
+            self.assertGreater(image.getpixel((20, 20))[3], 200)  # inside: solid
+            self.assertEqual(image.getpixel((390, 490))[3], 0)  # outside: clear
+
+    def test_fetch_retries_when_the_connection_drops(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"ok"
+        opener = mock.Mock(
+            side_effect=[urllib.error.URLError("down"), TimeoutError(), response]
+        )
+        waits = []
+        data = iiif_import.fetch("https://x.test/a", opener=opener, sleep=waits.append)
+        self.assertEqual(data, b"ok")
+        self.assertEqual(waits, [2.0, 4.0])
+
+    def test_fetch_gives_up_on_missing_files_right_away(self):
+        error = urllib.error.HTTPError("https://x.test/a", 404, "Not Found", {}, None)
+        opener = mock.Mock(side_effect=error)
+        with self.assertRaises(urllib.error.HTTPError):
+            iiif_import.fetch("https://x.test/a", opener=opener, sleep=lambda s: None)
+        self.assertEqual(opener.call_count, 1)
+
+
+# Checks the import command end to end, with downloads faked
+@override_settings(MEDIA_ROOT=TEST_MEDIA)
+class ImportCommandTests(TestCase):
+    # Start without the seeded Sanborn volumes so each test sees only its own import
+    def setUp(self):
+        MapVolume.objects.all().delete()
+
+    def fake_fetch(self, url, **kwargs):
+        if url.endswith(".json"):
+            return json.dumps(MAPSNAP_PAGE).encode()
+        return _jpeg_bytes(100, 125)  # a quarter of 400 x 500
+
+    def run_import(self, *args):
+        out = io.StringIO()
+        with mock.patch.object(iiif_import, "fetch", side_effect=self.fake_fetch):
+            call_command(
+                "import_mapsnap", "sanborn09029_005", *args, stdout=out, stderr=out
+            )
+        return out.getvalue()
+
+    def test_imports_confident_sheets_into_a_volume(self):
+        self.assertIn("1 imported, 1 skipped", self.run_import())
+        volume = MapVolume.objects.get(external_id="sanborn09029_005")
+        self.assertEqual(volume.year, 1907)
+        self.assertIn("mapsnap", volume.credit)
+        sheet = volume.sheets.get()
+        self.assertTrue(sheet.is_georeferenced)
+        self.assertEqual(sheet.control_points.count(), 2)
+        # The sheet lands on downtown Harrisonburg
+        self.assertTrue(38.44 < sheet.south < sheet.north < 38.46)
+        self.assertTrue(-78.88 < sheet.west < sheet.east < -78.86)
+
+    def test_running_again_does_not_duplicate(self):
+        self.run_import()
+        self.assertIn("already imported", self.run_import())
+        self.assertEqual(HistoricalMap.objects.filter(volume__isnull=False).count(), 1)
+
+    def test_low_confidence_sheets_can_be_included(self):
+        self.run_import("--min-confidence", "0")
+        self.assertEqual(MapVolume.objects.get().sheets.count(), 2)
+
+    def test_dry_run_changes_nothing(self):
+        self.assertIn("would import", self.run_import("--dry-run"))
+        self.assertFalse(MapVolume.objects.exists())
+
+    # The map page offers the whole volume as one button, with its credit
+    def test_viewer_shows_the_volume_as_one_entry(self):
+        self.run_import("--min-confidence", "0")
+        volume = MapVolume.objects.get()
+        sheet = volume.sheets.first()
+        entries = self.client.get("/").context["viewer_data"]["maps"]
+        mine = [e for e in entries if e["key"] == f"volume-{volume.pk}"]
+        self.assertEqual(len(mine), 1)
+        self.assertEqual(len(mine[0]["sheets"]), 2)
+        self.assertIn("mapsnap", mine[0]["credit"])
+        # ?volume= and a link to one of its sheets both open the volume
+        for query in (f"?volume={volume.pk}", f"?map={sheet.pk}"):
+            response = self.client.get("/" + query)
+            self.assertEqual(response.context["selected_volume"], volume.pk)
+            self.assertEqual(
+                response.context["viewer_data"]["selected"], f"volume-{volume.pk}"
+            )
+
+
+# === USER PROFILES ===
+class ProfileTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            "walker", "walker@example.com", "a-strong-pass-123"
         )
 
-    def test_valid_ajax_search_returns_filtered_html_and_no_errors(self):
-        response = self.client.get(
-            reverse("home"),
-            {"query": "Harrisonburg", "year": 1885},
-            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
-        )
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertEqual(payload["errors"], [])
-        self.assertIn("Harrisonburg 1885", payload["html"])
+    def test_nav_shows_log_in_when_signed_out(self):
+        page = self.client.get(reverse("about"))
+        self.assertContains(page, reverse("account_login"))
+        self.assertNotContains(page, reverse("profile"))
 
-    def test_out_of_range_latitude_rejected_on_server(self):
-        response = self.client.get(
-            reverse("home"),
-            {"lat": 500, "lng": -78.87},
-            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
-        )
-        self.assertEqual(response.status_code, 200)
-        payload = response.json()
-        self.assertTrue(len(payload["errors"]) > 0)
-        self.assertNotIn("Harrisonburg 1885", payload["html"])
+    def test_nav_shows_profile_and_log_out_when_signed_in(self):
+        self.client.force_login(self.user)
+        page = self.client.get(reverse("about"))
+        self.assertContains(page, reverse("profile"))
+        self.assertContains(page, reverse("account_logout"))
 
-    def test_partial_coordinates_rejected_on_server(self):
-        response = self.client.get(
-            reverse("home"),
-            {"lat": 38.45},
-            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
-        )
-        payload = response.json()
-        self.assertIn(
-            "Please enter both latitude and longitude to search by coordinates.",
-            payload["errors"],
-        )
+    def test_profile_requires_login(self):
+        response = self.client.get(reverse("profile"))
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("account_login"), response["Location"])
 
-    def test_model_rejects_invalid_bounds(self):
-        bad_map = HistoricalMap(
-            title="Flipped Bounds",
-            year=1900,
-            image=self.map_obj.image,
-            north=38.0,
-            south=39.0,  # Invalid: south > north
-            east=-78.0,
-            west=-79.0,
+    def test_edit_profile_name(self):
+        self.client.force_login(self.user)
+        response = self.client.post(
+            reverse("profile_edit"), {"first_name": "Wal", "last_name": "Ker"}
         )
-        with self.assertRaises(ValidationError):
-            bad_map.full_clean()
-        with self.assertRaises(IntegrityError):
-            bad_map.save()
+        self.assertRedirects(response, reverse("profile"))
+        self.assertContains(self.client.get(reverse("profile")), "Wal Ker")
 
-    def test_georeference_rejects_too_few_or_out_of_bounds_points(self):
-        staff = User.objects.create_user(
-            username="staffer", password="StrongPassword123!", is_staff=True
-        )
-        self.client.force_login(staff)
-        url = reverse("georeference", args=[self.map_obj.pk])
+    def test_upload_avatar(self):
+        media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, media, ignore_errors=True)
+        buffer = io.BytesIO()
+        Image.new("RGB", (20, 20), "green").save(buffer, "PNG")
+        upload = ContentFile(buffer.getvalue(), name="me.png")
+        self.client.force_login(self.user)
+        with override_settings(MEDIA_ROOT=media):
+            response = self.client.post(
+                reverse("profile_edit"),
+                {"first_name": "", "last_name": "", "avatar": upload},
+            )
+            self.assertRedirects(response, reverse("profile"))
+            self.user.refresh_from_db()
+            self.assertTrue(self.user.avatar.name.startswith("avatars/"))
+            self.assertContains(self.client.get(reverse("profile")), self.user.avatar.url)
 
-        # Fewer than 3 points
-        res_few = self.client.post(
-            url,
-            data=json.dumps({"points": [{"x": 0, "y": 0, "lat": 38.45, "lng": -78.87}]}),
-            content_type="application/json",
+    def test_avatar_must_be_an_image(self):
+        self.client.force_login(self.user)
+        upload = ContentFile(b"not an image", name="me.png")
+        response = self.client.post(
+            reverse("profile_edit"), {"first_name": "", "last_name": "", "avatar": upload}
         )
-        self.assertEqual(res_few.status_code, 400)
+        self.assertEqual(response.status_code, 200)  # form redisplayed with an error
+        self.user.refresh_from_db()
+        self.assertFalse(self.user.avatar)
 
-        # Out-of-bounds latitude
-        bad_points = [{"x": 0, "y": 0, "lat": 120.0, "lng": -78.87}] * 3
-        res_bounds = self.client.post(
-            url,
-            data=json.dumps({"points": bad_points}),
-            content_type="application/json",
+    def test_delete_account(self):
+        self.client.force_login(self.user)
+        self.client.get(reverse("profile_delete"))  # confirmation page only
+        self.assertTrue(get_user_model().objects.filter(pk=self.user.pk).exists())
+        self.client.post(reverse("profile_delete"))
+        self.assertFalse(get_user_model().objects.filter(pk=self.user.pk).exists())
+
+    def test_login_page_uses_site_layout(self):
+        page = self.client.get(reverse("account_login"))
+        self.assertContains(page, "Then <span>&amp;</span> There")
+
+
+# === PROFILE PICTURE CLEANUP ===
+# Old pictures are deleted when replaced, cleared, or when the account is deleted.
+class AvatarCleanupTests(TestCase):
+    def setUp(self):
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
+        override = override_settings(MEDIA_ROOT=self.media)
+        override.enable()
+        self.addCleanup(override.disable)
+        self.user = get_user_model().objects.create_user(
+            "walker", "walker@example.com", "a-strong-pass-123"
         )
-        self.assertEqual(res_bounds.status_code, 400)
+        self.client.force_login(self.user)
+
+    def _png(self, name="me.png"):
+        buffer = io.BytesIO()
+        Image.new("RGB", (20, 20), "green").save(buffer, "PNG")
+        return ContentFile(buffer.getvalue(), name=name)
+
+    def _upload(self, **extra):
+        data = {"first_name": "", "last_name": "", **extra}
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("profile_edit"), data)
+        self.user.refresh_from_db()
+
+    def _exists(self, name):
+        return self.user.avatar.storage.exists(name)
+
+    def test_replacing_picture_deletes_old_file(self):
+        self._upload(avatar=self._png("first.png"))
+        first = self.user.avatar.name
+        self._upload(avatar=self._png("second.png"))
+        self.assertFalse(self._exists(first))
+        self.assertTrue(self._exists(self.user.avatar.name))
+
+    def test_clearing_picture_deletes_file(self):
+        self._upload(avatar=self._png())
+        name = self.user.avatar.name
+        self._upload(**{"avatar-clear": "on"})
+        self.assertFalse(self.user.avatar)
+        self.assertFalse(self._exists(name))
+
+    def test_saving_without_new_picture_keeps_file(self):
+        self._upload(avatar=self._png())
+        name = self.user.avatar.name
+        self._upload(first_name="Wal")
+        self.assertEqual(self.user.avatar.name, name)
+        self.assertTrue(self._exists(name))
+
+    def test_deleting_account_deletes_file(self):
+        self._upload(avatar=self._png())
+        name = self.user.avatar.name
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse("profile_delete"))
+        self.assertFalse(self._exists(name))

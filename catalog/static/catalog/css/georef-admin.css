@@ -1,0 +1,225 @@
+/* Georeferencing tool (staff only). Sits inside the Django admin's own page, so
+   it uses the admin's color variables (which also switch for dark mode) instead
+   of the public site's styles. */
+
+.georef-admin {
+    max-width: 1600px;
+}
+
+/* === SUMMARY (which map, where it stands) === */
+.georef-summary {
+    position: relative;
+}
+
+.georef-summary table {
+    width: 100%;
+}
+
+.georef-summary th {
+    white-space: nowrap;
+    width: 8em;
+}
+
+.georef-summary td img {
+    vertical-align: -2px;
+}
+
+/* The admin's "object tools" button row, placed in the summary's corner */
+.georef-summary .object-tools {
+    margin-top: 0;
+    position: absolute;
+    right: 8px;
+    top: 8px;
+}
+
+/* === QUICK STEPS === */
+.georef-quick ol {
+    margin: 0;
+    padding: 10px 10px 10px 32px;
+}
+
+.georef-quick li {
+    line-height: 1.6;
+    list-style: decimal;
+}
+
+/* === STATUS LINE (looks like an admin message) === */
+.georef-status {
+    background: var(--message-info-bg) var(--message-info-icon) 10px 50% no-repeat;
+    background-size: 16px auto;
+    color: var(--body-fg);
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin: 0 0 16px;
+    min-height: 1.4em;
+    padding: 10px 10px 10px 36px;
+}
+
+.georef-status:empty {
+    display: none;
+}
+
+.georef-status.is-success {
+    background-color: var(--message-success-bg);
+    background-image: var(--message-success-icon);
+}
+
+.georef-status.is-warning {
+    background-color: var(--message-warning-bg);
+    background-image: var(--message-warning-icon);
+}
+
+.georef-status.is-error {
+    background-color: var(--message-error-bg);
+    background-image: var(--message-error-icon);
+}
+
+/* === THE TWO MAPS === */
+.georef-panes {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+}
+
+.georef-panes .module {
+    margin-bottom: 0;
+}
+
+.georef-map {
+    border-top: 1px solid var(--hairline-color);
+    cursor: crosshair;
+    height: 62vh;
+    min-height: 340px;
+}
+
+/* Neutral backdrop behind the scan so its edges are easy to see */
+#scan-map {
+    background: var(--darkened-bg);
+}
+
+/* === TOOLBAR === */
+.georef-toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: flex-start;
+    margin: 16px 0;
+}
+
+.georef-toolbar label {
+    font-weight: 600;
+    margin-left: 12px;
+}
+
+.georef-toolbar .button:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+}
+
+/* === LOWER AREA: points table + guide === */
+.georef-lower {
+    align-items: start;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(320px, 2fr) 3fr;
+}
+
+.georef-points table {
+    width: 100%;
+}
+
+.georef-points .help {
+    padding: 8px 10px;
+}
+
+/* "Remove pair" looks like an admin delete link */
+.link-button {
+    background: none;
+    border: 0;
+    color: var(--error-fg);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+}
+
+/* === GUIDE === */
+.georef-guide details {
+    border-bottom: 1px solid var(--hairline-color);
+    padding: 0 12px;
+}
+
+.georef-guide summary {
+    color: var(--link-fg);
+    cursor: pointer;
+    font-weight: 600;
+    padding: 10px 0;
+}
+
+.georef-guide details[open] summary {
+    color: var(--body-loud-color);
+}
+
+.georef-guide p,
+.georef-guide li {
+    line-height: 1.6;
+}
+
+.georef-guide ul,
+.georef-guide ol {
+    margin: 0 0 12px;
+    padding-left: 22px;
+}
+
+.georef-guide ul li { list-style: disc; }
+.georef-guide ol li { list-style: decimal; margin-bottom: 6px; }
+
+.georef-error-table {
+    margin: 0 0 8px;
+    width: 100%;
+}
+
+/* === NUMBERED PINS === */
+/* Filled = finished pair; hollow = scan click waiting for its match */
+.gcp-marker {
+    align-items: center;
+    background: var(--accent);
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+    color: #000;
+    display: flex;
+    font: 700 12px var(--font-family-primary);
+    justify-content: center;
+}
+
+.gcp-marker.gcp-pending {
+    background: #fff;
+    border-color: var(--accent);
+    border-width: 3px;
+}
+
+/* === HELPERS === */
+/* Hidden visually but still read by screen readers */
+.visually-hidden {
+    clip: rect(0 0 0 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+/* === SMALL SCREENS === */
+@media (max-width: 1024px) {
+    .georef-panes,
+    .georef-lower {
+        grid-template-columns: 1fr;
+    }
+
+    .georef-summary .object-tools {
+        position: static;
+        padding: 0 8px 8px;
+    }
+}

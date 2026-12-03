@@ -1,13 +1,16 @@
-// Public map viewer: draws the chosen historical map (rotated into place using its
-// saved corners) over today's map, with a map picker, an opacity slider, and a
-// "Show my location" button that puts a blue dot where the visitor is.
+// Main map page: shows today's map with a button for every historical map (or
+// volume of map sheets, like a year of Sanborn maps) that covers the area on
+// screen. Picking one draws it (each sheet rotated into place using its saved
+// corners) over today's map. Also an opacity slider and a "Show my
+// location" button that puts a blue dot where the visitor is.
 (function () {
     "use strict";
 
     // === DATA FROM THE PAGE ===
     const data = JSON.parse(document.getElementById("viewer-data").textContent);
     const msg = data.messages;
-    const select = document.getElementById("map-select");
+    const buttonsEl = document.getElementById("map-buttons");
+    const emptyEl = document.getElementById("map-buttons-empty");
     const opacityInput = document.getElementById("map-opacity");
     const locateButton = document.getElementById("locate-me");
     const statusEl = document.getElementById("viewer-status");
@@ -16,38 +19,139 @@
     const map = L.map("viewer-map");
     window.addBasemap(map);
 
+    // Fallback view when there are no maps at all: downtown Harrisonburg
+    const DEFAULT_VIEW = [38.4496, -78.8689];
+
     // === HISTORICAL OVERLAY ===
-    let overlay = null;
+    // Each entry in data.maps is one button: { key, title, year, credit, sheets }.
+    // A standalone map has one sheet; a volume has many.
+    let overlay = null;   // a layer group holding one rotated image per sheet
+    let activeKey = null; // key of the entry currently drawn, or null
+    let activeCredit = "";
 
-    // The three corners the rotated-image plugin needs, from a map's saved data
-    function cornersOf(m) {
-        return [m.corners.topleft, m.corners.topright, m.corners.bottomleft];
+    // The three corners the rotated-image plugin needs, from a sheet's saved data
+    function cornersOf(sheet) {
+        return [sheet.corners.topleft, sheet.corners.topright, sheet.corners.bottomleft];
     }
 
-    // Shows the historical map with this id and zooms to it
-    function showMap(id) {
-        const m = data.maps.find(function (item) { return item.id === id; });
-        if (!m) return;
-        if (overlay) {
-            // Reuse the layer: swap the image and move it to the new corners
-            overlay.setUrl(m.imageUrl);
-            overlay.reposition(...cornersOf(m));
+    // The area a sheet covers: its 3 saved corners plus the 4th (bottom-right),
+    // which sits opposite the top-left corner
+    function sheetBounds(sheet) {
+        const c = sheet.corners;
+        const bottomright = [
+            c.topright[0] + c.bottomleft[0] - c.topleft[0],
+            c.topright[1] + c.bottomleft[1] - c.topleft[1],
+        ];
+        return L.latLngBounds([c.topleft, c.topright, c.bottomleft, bottomright]);
+    }
+
+    // The area an entry covers: all of its sheets together
+    function boundsOf(m) {
+        const all = L.latLngBounds([]);
+        m.sheets.forEach(function (sheet) { all.extend(sheetBounds(sheet)); });
+        return all;
+    }
+
+    // The credit text goes into Leaflet's attribution box, which reads HTML, so escape it
+    function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Shows the entry's required credit (and removes the previous one)
+    function setCredit(credit) {
+        if (activeCredit) map.attributionControl.removeAttribution(activeCredit);
+        activeCredit = credit ? escapeHtml(credit) : "";
+        if (activeCredit) map.attributionControl.addAttribution(activeCredit);
+    }
+
+    // Zooms out far enough to see every map (or to the fallback spot if none)
+    function showAllMaps() {
+        if (data.maps.length) {
+            const all = L.latLngBounds([]);
+            data.maps.forEach(function (m) { all.extend(boundsOf(m)); });
+            map.fitBounds(all, { padding: [20, 20] });
         } else {
-            overlay = L.imageOverlay
-                .rotated(m.imageUrl, ...cornersOf(m), { opacity: Number(opacityInput.value) })
-                .addTo(map);
+            map.setView(DEFAULT_VIEW, 14);
         }
-        map.fitBounds(cornersOf(m), { padding: [20, 20] });
-        // Keep ?map=<id> in the address bar so the view can be shared or bookmarked
-        history.replaceState(null, "", "?map=" + id);
     }
 
-    // Picker and opacity slider
-    select.addEventListener("change", function () {
-        showMap(Number(select.value));
-    });
+    // Hides the historical map and drops ?map= from the address bar
+    function hideMap() {
+        if (overlay) map.removeLayer(overlay);
+        overlay = null;
+        activeKey = null;
+        setCredit("");
+        history.replaceState(null, "", location.pathname);
+        renderButtons();
+    }
+
+    // Shows the map or volume with this key ("map-3", "volume-2") and zooms to it
+    function showMap(key) {
+        const m = data.maps.find(function (item) { return item.key === key; });
+        if (!m) return;
+        if (overlay) map.removeLayer(overlay);
+        activeKey = key;
+        const opacity = Number(opacityInput.value);
+        overlay = L.layerGroup(m.sheets.map(function (sheet) {
+            return L.imageOverlay.rotated(sheet.imageUrl, ...cornersOf(sheet), { opacity: opacity });
+        })).addTo(map);
+        setCredit(m.credit);
+        map.fitBounds(boundsOf(m), { padding: [20, 20] });
+        // Keep ?map=<id> or ?volume=<id> in the address bar so the view can be shared
+        const [kind, id] = key.split("-");
+        history.replaceState(null, "", "?" + kind + "=" + id);
+        renderButtons();
+    }
+
+    // === MAP BUTTONS ===
+    // Rebuilds the button row: one button per map that overlaps the view.
+    // The shown map always keeps its button so it can be switched off.
+    function renderButtons() {
+        const view = map.getBounds();
+        const here = data.maps.filter(function (m) {
+            return m.key === activeKey || boundsOf(m).intersects(view);
+        });
+        buttonsEl.replaceChildren();
+        here.forEach(function (m) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "map-choice";
+            button.textContent = m.year + " · " + m.title;
+            // aria-pressed tells screen readers which map is on
+            button.setAttribute("aria-pressed", String(m.key === activeKey));
+            button.addEventListener("click", function () {
+                // Clicking the map that's already on turns it off
+                if (m.key === activeKey) hideMap(); else showMap(m.key);
+            });
+            buttonsEl.appendChild(button);
+        });
+
+        // No maps at all: keep the page's own "none aligned yet" message
+        if (!data.maps.length) return;
+
+        // Nothing here: say so, and offer a way back to the maps
+        emptyEl.replaceChildren();
+        if (!here.length) {
+            emptyEl.append(msg.noneHere + " ");
+            const back = document.createElement("button");
+            back.type = "button";
+            back.className = "link-button";
+            back.textContent = msg.showAll;
+            back.addEventListener("click", showAllMaps);
+            emptyEl.appendChild(back);
+        }
+    }
+
+    // Panning, zooming, and the GPS re-center all end in "moveend"
+    map.on("moveend", renderButtons);
+
+    // Opacity slider
     opacityInput.addEventListener("input", function () {
-        if (overlay) overlay.setOpacity(Number(opacityInput.value));
+        if (!overlay) return;
+        const opacity = Number(opacityInput.value);
+        overlay.eachLayer(function (layer) { layer.setOpacity(opacity); });
     });
 
     // === YOUR LOCATION ===
@@ -86,5 +190,6 @@
     });
 
     // === START ===
-    showMap(data.selected);
+    // A ?map=<id> or ?volume=<id> link opens it; otherwise zoom out to show every button
+    if (data.selected !== null) showMap(data.selected); else showAllMaps();
 })();

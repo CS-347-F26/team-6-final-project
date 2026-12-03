@@ -1,23 +1,25 @@
 import json
 
-import math
+from django.contrib import admin
+from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib.auth import logout
+from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
-from django.shortcuts import get_object_or_404, render
+from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.translation import gettext as _
-from django.template.loader import render_to_string
 
-from .forms import MapSearchForm
+from .forms import MapSearchForm, ProfileForm
 from .georef import apply_georeference
 from .models import ControlPoint, HistoricalMap
 
-MAX_CONTROL_POINTS = 50
-
 
 def home(request):
+    # Only bind the form data if the user has actually submitted a search (request.GET contains data).
+    # Otherwise, display a fresh, unbound form.
     if request.GET:
         form = MapSearchForm(request.GET)
     else:
@@ -31,34 +33,22 @@ def home(request):
         lat = form.cleaned_data.get("lat")
         lng = form.cleaned_data.get("lng")
 
+        # Filter by name/location text in the title or source
         if query:
             maps = maps.filter(Q(title__icontains=query) | Q(source__icontains=query))
 
+        # Filter by exact year
         if year:
             maps = maps.filter(year=year)
 
+        # Filter by coordinates (is the point inside the map's bounding box?)
         if lat is not None and lng is not None:
             maps = maps.filter(
                 south__lte=lat, north__gte=lat, west__lte=lng, east__gte=lng
             )
-    elif form.is_bound:
-        maps = HistoricalMap.objects.none()
-
-    # If JavaScript submitted the search via fetch(), return only the updated results + errors
-    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
-        results_html = render_to_string(
-            "catalog/partials/map_results.html",
-            {"maps": maps, "form": form},
-            request=request,
-        )
-        errors = [
-            str(msg)
-            for field_errors in form.errors.values()
-            for msg in field_errors
-        ]
-        return JsonResponse({"html": results_html, "errors": errors})
 
     return render(request, "catalog/home.html", {"maps": maps, "form": form})
+
 
 def settings(request):
     return render(request, "catalog/settings.html")
@@ -89,45 +79,94 @@ def help_page(request):
     return render(request, "catalog/help.html")
 
 
-# === MAP VIEWER (public) ===
-# Shows every aligned historical map over today's map. ?map=<id> picks which one
-# is shown first (the "View on map" links on the homepage use this).
-def map_view(request):
-    # Only maps the georeference tool has aligned (they have overlay corners)
-    maps = HistoricalMap.objects.filter(is_georeferenced=True, corners__isnull=False)
-    viewer_maps = [
-        {
-            "id": m.pk,
-            "title": m.title,
-            "year": m.year,
-            "imageUrl": m.image.url,
-            "corners": m.corners,
-        }
-        for m in maps
-    ]
-
-    # Start on the requested map if it's one of them, otherwise the oldest
-    ids = [m["id"] for m in viewer_maps]
+# Reads a whole-number query parameter, or None if it's missing or not a number
+def _int_param(request, name):
     try:
-        requested = int(request.GET.get("map", ""))
+        return int(request.GET.get(name, ""))
     except ValueError:
-        requested = None
-    selected = requested if requested in ids else (ids[0] if ids else None)
+        return None
+
+
+# === MAP VIEWER (public) ===
+# The main page. Today's map plus a button for each aligned historical map in view.
+# Sheets that belong to a volume (like a year of Sanborn maps) share one button
+# that lays them all down together. ?map=<id> or ?volume=<id> picks what is shown
+# first (the About page's "View on map" links use ?map=).
+def map_view(request):
+    # Only maps that have been aligned (they have overlay corners)
+    maps = HistoricalMap.objects.filter(
+        is_georeferenced=True, corners__isnull=False
+    ).select_related("volume")
+
+    def sheet(m):
+        return {"imageUrl": m.image.url, "corners": m.corners}
+
+    # One entry per button: a standalone map, or a volume with all its sheets
+    entries, by_volume = [], {}
+    for m in maps:
+        if m.volume is None:
+            entries.append(
+                {
+                    "key": f"map-{m.pk}",
+                    "title": m.title,
+                    "year": m.year,
+                    "credit": "",
+                    "sheets": [sheet(m)],
+                }
+            )
+        elif m.volume_id in by_volume:
+            by_volume[m.volume_id]["sheets"].append(sheet(m))
+        else:
+            by_volume[m.volume_id] = {
+                "key": f"volume-{m.volume_id}",
+                "title": m.volume.title,
+                "year": m.volume.year,
+                "credit": m.volume.credit,
+                "sheets": [sheet(m)],
+            }
+    entries = sorted(
+        entries + list(by_volume.values()), key=lambda e: (e["year"], e["title"])
+    )
+
+    # Start on the requested map or volume if it's offered; otherwise nothing is
+    # picked yet and the page zooms out to show every button
+    keys = {e["key"] for e in entries}
+    requested_map = _int_param(request, "map")
+    requested_volume = _int_param(request, "volume")
+    # A link to one sheet of a volume opens the whole volume
+    sheet_volumes = {m.pk: m.volume_id for m in maps if m.volume_id}
+    if requested_map in sheet_volumes:
+        requested_map, requested_volume = None, sheet_volumes[requested_map]
+    selected = requested_map if f"map-{requested_map}" in keys else None
+    selected_volume = requested_volume if f"volume-{requested_volume}" in keys else None
+    if selected is not None:
+        selected_key = f"map-{selected}"
+    elif selected_volume is not None:
+        selected_key = f"volume-{selected_volume}"
+    else:
+        selected_key = None
 
     # Everything the page script needs, passed safely via json_script
     viewer_data = {
-        "maps": viewer_maps,
-        "selected": selected,
+        "maps": entries,
+        "selected": selected_key,
         "messages": {
             "locating": _("Finding your location…"),
             "located": _("You are here (within about %s m)."),
             "locateError": _("Couldn't get your location:"),
+            "noneHere": _("No historical maps cover this area."),
+            "showAll": _("Show all maps"),
         },
     }
     return render(
         request,
         "catalog/map.html",
-        {"viewer_maps": viewer_maps, "selected": selected, "viewer_data": viewer_data},
+        {
+            "viewer_maps": entries,
+            "selected": selected,
+            "selected_volume": selected_volume,
+            "viewer_data": viewer_data,
+        },
     )
 
 
@@ -142,32 +181,10 @@ def georeference(request, pk):
     if request.method == "POST":
         # Parse and check every point before touching the database
         try:
-            payload = json.loads(request.body)
-            if not isinstance(payload, dict) or not isinstance(
-                payload.get("points"), list
-            ):
-                return JsonResponse(
-                    {"error": "Expected a JSON object with a 'points' list."},
-                    status=400,
-                )
-            raw_points = payload["points"]
-            if not (3 <= len(raw_points) <= MAX_CONTROL_POINTS):
-                return JsonResponse(
-                    {
-                        "error": f"Provide between 3 and {MAX_CONTROL_POINTS} control points."
-                    },
-                    status=400,
-                )
+            raw_points = json.loads(request.body)["points"]
             points = [_clean_point(p, hmap) for p in raw_points]
-        except json.JSONDecodeError:
-            return JsonResponse({"error": "Invalid JSON payload."}, status=400)
-        except (KeyError, TypeError):
-            return JsonResponse(
-                {"error": "Each point must include numeric x, y, lat, and lng fields."},
-                status=400,
-            )
-        except ValueError as error:
-            return JsonResponse({"error": str(error)}, status=400)
+        except (ValueError, KeyError, TypeError) as error:
+            return JsonResponse({"error": str(error) or "Invalid points."}, status=400)
 
         # All-or-nothing: if the fit fails, the old points are kept
         try:
@@ -201,24 +218,73 @@ def georeference(request, pk):
             "savedNoError": _(
                 "Saved. Add a 4th pair to measure how accurate the fit is."
             ),
+            # How good an average error is (see the guide on the page)
+            "qualityGood": _("Excellent fit."),
+            "qualityOk": _("Good fit for an old map."),
+            "qualityCheck": _("Check your pairs: one may be off."),
+            "qualityBad": _("Likely a wrong pair: remove the worst one and fit again."),
+            "cancelled": _("Pair cancelled."),
             "failed": _("Could not save:"),
             "remove": _("Remove pair"),
         },
     }
-    return render(
-        request, "catalog/georeference.html", {"map": hmap, "tool_data": tool_data}
-    )
+    # Admin look: the admin site's header, breadcrumbs, and colors (staff-only page)
+    context = {
+        **admin.site.each_context(request),
+        "is_nav_sidebar_enabled": False,  # the two maps need the full width
+        "title": _("Georeference %(map)s") % {"map": hmap},
+        "opts": HistoricalMap._meta,
+        "map": hmap,
+        "tool_data": tool_data,
+        "change_url": reverse("admin:catalog_historicalmap_change", args=[hmap.pk]),
+        "view_url": reverse("map") + f"?map={hmap.pk}",
+    }
+    return render(request, "catalog/georeference.html", context)
 
 
-# Turns one posted point into clean floats, rejecting anything off the image or
-# off the globe. Raises ValueError with a message the tool can show.
+# Turns one posted point into clean floats, rejecting anything far off the image
+# or off the globe. Raises ValueError with a message the tool can show.
+# A point may sit a little outside the image: imported Sanborn sheets are cropped
+# to their map outline, and some of mapsnap's points fall in the trimmed margin.
+# Those points are still correct, so anything within one image-size of the edges
+# is accepted; only clearly bogus positions are refused.
 def _clean_point(point, hmap):
     x, y = float(point["x"]), float(point["y"])
     lat, lng = float(point["lat"]), float(point["lng"])
-    if not all(math.isfinite(v) for v in (x, y, lat, lng)):
-        raise ValueError("Point coordinates must be finite numbers.")
-    if not (0 <= x <= hmap.image.width and 0 <= y <= hmap.image.height):
-        raise ValueError("A point is outside the scanned image.")
+    width, height = hmap.image.width, hmap.image.height
+    if not (-width <= x <= 2 * width and -height <= y <= 2 * height):
+        raise ValueError("A point is far outside the scanned image.")
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):
         raise ValueError("A point has an impossible latitude or longitude.")
     return {"x": x, "y": y, "lat": lat, "lng": lng}
+
+
+# === USER PROFILE ===
+# The signed-in user's own page: their details and favorite maps.
+@login_required
+def profile(request):
+    favorites = request.user.favorite_maps.select_related("volume")
+    return render(request, "catalog/profile.html", {"favorites": favorites})
+
+
+# Edit first/last name and upload (or clear) a profile picture
+@login_required
+def profile_edit(request):
+    form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("Your profile was updated."))
+        return redirect("profile")
+    return render(request, "catalog/profile_edit.html", {"form": form})
+
+
+# Permanently delete the signed-in user's account (GET asks, POST deletes)
+@login_required
+def profile_delete(request):
+    if request.method == "POST":
+        user = request.user
+        logout(request)
+        user.delete()
+        messages.success(request, _("Your account was deleted."))
+        return redirect("map")
+    return render(request, "catalog/profile_delete.html")

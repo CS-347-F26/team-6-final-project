@@ -1,0 +1,2954 @@
+{
+ "volumes": [
+  {
+   "external_id": "sanborn09029_001",
+   "title": "Harrisonburg Sanborn map",
+   "year": 1886,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291886:09029_1886-0001/georef",
+     "title": "Harrisonburg Sanborn map, sheet 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_1.webp",
+     "confidence": 0.87,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45080321759398,
+       -78.87070459897005
+      ],
+      "topright": [
+       38.450198698987826,
+       -78.8669606868769
+      ],
+      "bottomleft": [
+       38.447608297150424,
+       -78.8715456831356
+      ]
+     },
+     "bounds": [
+      38.45080321759398,
+      38.44700377854427,
+      -78.8669606868769,
+      -78.8715456831356
+     ],
+     "points": [
+      [
+       983.0,
+       12.0,
+       38.450403073332666,
+       -78.86837083999609
+      ],
+      [
+       983.0,
+       1647.0,
+       38.44735541001574,
+       -78.8691731577386
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291886:09029_1886-0002__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 2, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_2_part_1.webp",
+     "confidence": 0.55,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.452355029561275,
+       -78.87021409591992
+      ],
+      "topright": [
+       38.45181846850137,
+       -78.86656336965268
+      ],
+      "bottomleft": [
+       38.45055761117881,
+       -78.87064483436389
+      ]
+     },
+     "bounds": [
+      38.452355029561275,
+      38.450021050118906,
+      -78.86656336965268,
+      -78.87064483436389
+     ],
+     "points": [
+      [
+       959.0,
+       340.25,
+       38.451381,
+       -78.868074
+      ],
+      [
+       1393.0,
+       340.25,
+       38.4512285,
+       -78.8670364
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn09029_002",
+   "title": "Harrisonburg Sanborn map",
+   "year": 1891,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291891:09029_1891-0002/georef",
+     "title": "Harrisonburg Sanborn map, sheet 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_2.webp",
+     "confidence": 0.75,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44973122062365,
+       -78.87079136077722
+      ],
+      "topright": [
+       38.44917515245611,
+       -78.86727451029246
+      ],
+      "bottomleft": [
+       38.44656105772865,
+       -78.87160859158769
+      ]
+     },
+     "bounds": [
+      38.44973122062365,
+      38.446004989561104,
+      -78.86727451029246,
+      -78.87160859158769
+     ],
+     "points": [
+      [
+       959.0,
+       1173.0,
+       38.447322999562836,
+       -78.86916640723386
+      ],
+      [
+       959.0,
+       6.0,
+       38.44937946432018,
+       -78.86863627474035
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291891:09029_1891-0003/georef",
+     "title": "Harrisonburg Sanborn map, sheet 3",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_3_WJm2rgh.webp",
+     "confidence": 0.75,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45273461875601,
+       -78.8700431019541
+      ],
+      "topright": [
+       38.45219737256157,
+       -78.866552527104
+      ],
+      "bottomleft": [
+       38.44961618489481,
+       -78.87082567634602
+      ]
+     },
+     "bounds": [
+      38.45273461875601,
+      38.44907893870037,
+      -78.866552527104,
+      -78.87082567634602
+     ],
+     "points": [
+      [
+       1447.0,
+       567.0,
+       38.45125221966937,
+       -78.86707374220406
+      ],
+      [
+       977.0,
+       1732.0,
+       38.449384589329156,
+       -78.8686277361238
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291891:09029_1891-0004__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 4, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_4_part_1.webp",
+     "confidence": 0.6,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45582626036843,
+       -78.86931410765193
+      ],
+      "topright": [
+       38.45525332733938,
+       -78.86590924017213
+      ],
+      "bottomleft": [
+       38.45269334671953,
+       -78.87017370603283
+      ]
+     },
+     "bounds": [
+      38.45582626036843,
+      38.45212041369047,
+      -78.86590924017213,
+      -78.87017370603283
+     ],
+     "points": [
+      [
+       1045.0,
+       1195.0,
+       38.453382692805405,
+       -78.86758149264371
+      ],
+      [
+       1045.0,
+       1781.0,
+       38.4523739634657,
+       -78.86785826443008
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn09029_003",
+   "title": "Harrisonburg Sanborn map",
+   "year": 1897,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291897:09029_1897-0002/georef",
+     "title": "Harrisonburg Sanborn map, sheet 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_2_KgwnJ3s.webp",
+     "confidence": 0.89,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44975064517269,
+       -78.87095531136957
+      ],
+      "topright": [
+       38.44919360475338,
+       -78.86739376509001
+      ],
+      "bottomleft": [
+       38.4465503174661,
+       -78.87177138906313
+      ]
+     },
+     "bounds": [
+      38.44975064517269,
+      38.44599327704679,
+      -78.86739376509001,
+      -78.87177138906313
+     ],
+     "points": [
+      [
+       1017.0,
+       1158.0,
+       38.447307587711556,
+       -78.8691545081589
+      ],
+      [
+       1017.0,
+       3.0,
+       38.449380710819305,
+       -78.86862586556997
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291897:09029_1897-0003/georef",
+     "title": "Harrisonburg Sanborn map, sheet 3",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_3_RC9027L.webp",
+     "confidence": 0.8,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45273867953373,
+       -78.87005427842793
+      ],
+      "topright": [
+       38.45219345935373,
+       -78.86656277740593
+      ],
+      "bottomleft": [
+       38.44963003484941,
+       -78.87084577582408
+      ]
+     },
+     "bounds": [
+      38.45273867953373,
+      38.44908481466941,
+      -78.86656277740593,
+      -78.87084577582408
+     ],
+     "points": [
+      [
+       970.0,
+       -9.0,
+       38.452414608520925,
+       -78.86787367318925
+      ],
+      [
+       1425.0,
+       1723.0,
+       38.44921155218804,
+       -78.86762764346408
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291897:09029_1897-0005__2/georef",
+     "title": "Harrisonburg Sanborn map, sheet 5, part 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_5_part_2.webp",
+     "confidence": 0.7,
+     "rms_error": 7.909761734481435e-10,
+     "corners": {
+      "topleft": [
+       38.44966303927196,
+       -78.87130154530207
+      ],
+      "topright": [
+       38.450626989881144,
+       -78.87103396547339
+      ],
+      "bottomleft": [
+       38.44953850219285,
+       -78.87058026907907
+      ]
+     },
+     "bounds": [
+      38.450626989881144,
+      38.44953850219285,
+      -78.87031268925038,
+      -78.87130154530207
+     ],
+     "points": [
+      [
+       0.0,
+       -1.0,
+       38.449663417804125,
+       -78.87130373763102
+      ],
+      [
+       557.0,
+       -1.0,
+       38.45062736841331,
+       -78.87103615780234
+      ],
+      [
+       557.0,
+       549.5,
+       38.450418986461784,
+       -78.86982928071794
+      ],
+      [
+       0.0,
+       549.5,
+       38.4494550358526,
+       -78.87009686054662
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn09029_004",
+   "title": "Harrisonburg Sanborn map",
+   "year": 1902,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291902:09029_1902-0002/georef",
+     "title": "Harrisonburg Sanborn map, sheet 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_2_pPKtMZV.webp",
+     "confidence": 0.78,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45275489195051,
+       -78.87011720594741
+      ],
+      "topright": [
+       38.45219453549766,
+       -78.86658297931388
+      ],
+      "bottomleft": [
+       38.44962455582049,
+       -78.87092644990899
+      ]
+     },
+     "bounds": [
+      38.45275489195051,
+      38.44906419936764,
+      -78.86658297931388,
+      -78.87092644990899
+     ],
+     "points": [
+      [
+       1453.0,
+       1737.0,
+       38.44921467070552,
+       -78.86766609275602
+      ],
+      [
+       1007.0,
+       7.0,
+       38.45238735192066,
+       -78.86787919740927
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291902:09029_1902-0003/georef",
+     "title": "Harrisonburg Sanborn map, sheet 3",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_3_ZiYrHQU.webp",
+     "confidence": 0.92,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44988933258306,
+       -78.8707819056784
+      ],
+      "topright": [
+       38.44935126408552,
+       -78.86731061735367
+      ],
+      "bottomleft": [
+       38.446516613245706,
+       -78.87163425207132
+      ]
+     },
+     "bounds": [
+      38.44988933258306,
+      38.44597854474817,
+      -78.86731061735367,
+      -78.87163425207132
+     ],
+     "points": [
+      [
+       951.0,
+       1245.0,
+       38.447320864040236,
+       -78.86916962468578
+      ],
+      [
+       951.0,
+       93.0,
+       38.44938535536682,
+       -78.86864789086822
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291902:09029_1902-0004__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 4, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_4_part_1_VMr1d9N.webp",
+     "confidence": 0.88,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45233857779729,
+       -78.87346072308263
+      ],
+      "topright": [
+       38.45176590779826,
+       -78.86998180788568
+      ],
+      "bottomleft": [
+       38.448963375862085,
+       -78.87436662787859
+      ]
+     },
+     "bounds": [
+      38.45233857779729,
+      38.44839070586306,
+      -78.86998180788568,
+      -78.87436662787859
+     ],
+     "points": [
+      [
+       663.0,
+       42.0,
+       38.4520143598603,
+       -78.87196741054993
+      ],
+      [
+       44.0,
+       1186.0,
+       38.45020181653096,
+       -78.87392935139367
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291902:09029_1902-0005__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 5, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_5_part_1.webp",
+     "confidence": 0.61,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45594157003148,
+       -78.86955940670276
+      ],
+      "topright": [
+       38.45544948547376,
+       -78.86593994757287
+      ],
+      "bottomleft": [
+       38.45263588863758,
+       -78.87029223293676
+      ]
+     },
+     "bounds": [
+      38.45594157003148,
+      38.45214380407986,
+      -78.86593994757287,
+      -78.87029223293676
+     ],
+     "points": [
+      [
+       1057.0,
+       1209.0,
+       38.453437124407756,
+       -78.86761392732944
+      ],
+      [
+       1057.0,
+       1790.0,
+       38.45239218377127,
+       -78.86784557697142
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn09029_005",
+   "title": "Harrisonburg Sanborn map",
+   "year": 1907,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0010/georef",
+     "title": "Harrisonburg Sanborn map, sheet 10",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_10.webp",
+     "confidence": 0.9,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45448162638956,
+       -78.87290849944992
+      ],
+      "topright": [
+       38.45391897552355,
+       -78.86942612096782
+      ],
+      "bottomleft": [
+       38.45119468495095,
+       -78.87377443737061
+      ]
+     },
+     "bounds": [
+      38.45448162638956,
+      38.45063203408495,
+      -78.86942612096782,
+      -78.87377443737061
+     ],
+     "points": [
+      [
+       1088.0,
+       700.0,
+       38.45282295941673,
+       -78.8707467210653
+      ],
+      [
+       652.0,
+       1816.0,
+       38.450982044254765,
+       -78.87227311750827
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0011/georef",
+     "title": "Harrisonburg Sanborn map, sheet 11",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_11.webp",
+     "confidence": 0.92,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.451279871085795,
+       -78.87376025822553
+      ],
+      "topright": [
+       38.450686777386785,
+       -78.87024672390277
+      ],
+      "bottomleft": [
+       38.4479614474795,
+       -78.87467356018722
+      ]
+     },
+     "bounds": [
+      38.451279871085795,
+      38.44736835378049,
+      -78.87024672390277,
+      -78.87467356018722
+     ],
+     "points": [
+      [
+       665.0,
+       16.0,
+       38.45099498893062,
+       -78.87224993767514
+      ],
+      [
+       11.0,
+       1773.0,
+       38.44810560767478,
+       -78.8746076045001
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0012__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 12, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_12_part_1.webp",
+     "confidence": 0.75,
+     "rms_error": 0.011538256685970909,
+     "corners": {
+      "topleft": [
+       38.44839080456532,
+       -78.87436918353201
+      ],
+      "topright": [
+       38.44781117968418,
+       -78.87349416664267
+      ],
+      "bottomleft": [
+       38.446809868596866,
+       -78.87607593613768
+      ]
+     },
+     "bounds": [
+      38.44839080456532,
+      38.446230243715725,
+      -78.87349416664267,
+      -78.87607593613768
+     ],
+     "points": [
+      [
+       -81.0,
+       0.0,
+       38.448487870862,
+       -78.87451555538853
+      ],
+      [
+       484.70000000000005,
+       0.0,
+       38.447810416147895,
+       -78.87349282165418
+      ],
+      [
+       484.70000000000005,
+       1228.0,
+       38.44607231384045,
+       -78.87536924741009
+      ],
+      [
+       -81.0,
+       1228.0,
+       38.44674976855456,
+       -78.87639198114444
+      ],
+      [
+       246.825,
+       89.0,
+       38.4479691,
+       -78.8740591
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0012__2/georef",
+     "title": "Harrisonburg Sanborn map, sheet 12, part 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_12_part_2.webp",
+     "confidence": 0.94,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45135262318097,
+       -78.87730594516356
+      ],
+      "topright": [
+       38.45080364552046,
+       -78.87380674537403
+      ],
+      "bottomleft": [
+       38.44793387025082,
+       -78.87818042434785
+      ]
+     },
+     "bounds": [
+      38.45135262318097,
+      38.44738489259031,
+      -78.87380674537403,
+      -78.87818042434785
+     ],
+     "points": [
+      [
+       707.0,
+       919.0,
+       38.449429,
+       -78.876095
+      ],
+      [
+       568.0,
+       1512.0,
+       38.448404,
+       -78.876692
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0013__5/georef",
+     "title": "Harrisonburg Sanborn map, sheet 13, part 5",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_13_part_5.webp",
+     "confidence": 0.9,
+     "rms_error": 0.0,
+     "corners": {
+      "topleft": [
+       38.4583536939894,
+       -78.8648727186051
+      ],
+      "topright": [
+       38.457233926126726,
+       -78.86159635909509
+      ],
+      "bottomleft": [
+       38.45696295479511,
+       -78.86563703802064
+      ]
+     },
+     "bounds": [
+      38.4583536939894,
+      38.455843186932434,
+      -78.86159635909509,
+      -78.86563703802064
+     ],
+     "points": [
+      [
+       -66.0,
+       -34.5,
+       38.45846134773754,
+       -78.86498309647304
+      ],
+      [
+       1547.0,
+       -34.5,
+       38.45726914604612,
+       -78.86149480083631
+      ],
+      [
+       1547.0,
+       815.0,
+       38.455819535069985,
+       -78.86229147487741
+      ],
+      [
+       -66.0,
+       815.0,
+       38.4570117367614,
+       -78.86577977051414
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0003/georef",
+     "title": "Harrisonburg Sanborn map, sheet 3",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_3.webp",
+     "confidence": 0.86,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.452698433995984,
+       -78.86989372601059
+      ],
+      "topright": [
+       38.45530693929635,
+       -78.86919202283038
+      ],
+      "bottomleft": [
+       38.45199502102039,
+       -78.8656299688982
+      ]
+     },
+     "bounds": [
+      38.45530693929635,
+      38.45199502102039,
+      -78.86492826571799,
+      -78.86989372601059
+     ],
+     "points": [
+      [
+       583.0,
+       891.0,
+       38.453415,
+       -78.867547
+      ],
+      [
+       17.0,
+       891.0,
+       38.452389,
+       -78.867823
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0004/georef",
+     "title": "Harrisonburg Sanborn map, sheet 4",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_4.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45069068350964,
+       -78.87028600197912
+      ],
+      "topright": [
+       38.452697836949234,
+       -78.86976603753452
+      ],
+      "bottomleft": [
+       38.45003121175144,
+       -78.86613523065989
+      ]
+     },
+     "bounds": [
+      38.452697836949234,
+      38.45003121175144,
+      -78.86561526621529,
+      -78.87028600197912
+     ],
+     "points": [
+      [
+       1109.0,
+       849.0,
+       38.45237395830433,
+       -78.8678217212704
+      ],
+      [
+       21.0,
+       849.0,
+       38.450418915383764,
+       -78.86832818619048
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0005/georef",
+     "title": "Harrisonburg Sanborn map, sheet 5",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_5.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44861382441692,
+       -78.87082985864338
+      ],
+      "topright": [
+       38.45071120096215,
+       -78.8703237217087
+      ],
+      "bottomleft": [
+       38.44803277310031,
+       -78.86690417836765
+      ]
+     },
+     "bounds": [
+      38.45071120096215,
+      38.44803277310031,
+      -78.86639804143297,
+      -78.87082985864338
+     ],
+     "points": [
+      [
+       379.0,
+       864.0,
+       38.44900485751462,
+       -78.86866418784967
+      ],
+      [
+       21.0,
+       1313.0,
+       38.448202057488004,
+       -78.86778151038543
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0006/georef",
+     "title": "Harrisonburg Sanborn map, sheet 6",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_6.webp",
+     "confidence": 0.98,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.4487582647826,
+       -78.87128132070296
+      ],
+      "topright": [
+       38.44819801490412,
+       -78.86768257582122
+      ],
+      "bottomleft": [
+       38.44564518575524,
+       -78.87207144228354
+      ]
+     },
+     "bounds": [
+      38.4487582647826,
+      38.445084935876764,
+      -78.86768257582122,
+      -78.87207144228354
+     ],
+     "points": [
+      [
+       1062.0,
+       918.0,
+       38.44673,
+       -78.869264
+      ],
+      [
+       1062.0,
+       589.0,
+       38.447321,
+       -78.869114
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291907:09029_1907-0009/georef",
+     "title": "Harrisonburg Sanborn map, sheet 9",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_9.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44839353312274,
+       -78.86686385033492
+      ],
+      "topright": [
+       38.4513396362943,
+       -78.86619174545176
+      ],
+      "bottomleft": [
+       38.44778814833169,
+       -78.86253728883867
+      ]
+     },
+     "bounds": [
+      38.4513396362943,
+      38.44778814833169,
+      -78.86186518395549,
+      -78.86686385033492
+     ],
+     "points": [
+      [
+       374.0,
+       47.0,
+       38.44906171143663,
+       -78.86659823443009
+      ],
+      [
+       940.0,
+       1740.0,
+       38.44954332362017,
+       -78.86241140116198
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn09029_006",
+   "title": "Harrisonburg Sanborn map",
+   "year": 1912,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0010/georef",
+     "title": "Harrisonburg Sanborn map, sheet 10",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_10_NTdSUDT.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45425638404155,
+       -78.8731199138376
+      ],
+      "topright": [
+       38.453682554177256,
+       -78.86949902673425
+      ],
+      "bottomleft": [
+       38.45118828983567,
+       -78.87391273390358
+      ]
+     },
+     "bounds": [
+      38.45425638404155,
+      38.450614459971376,
+      -78.86949902673425,
+      -78.87391273390358
+     ],
+     "points": [
+      [
+       1123.0,
+       7.0,
+       38.45382755241529,
+       -78.87049814042777
+      ],
+      [
+       697.0,
+       1651.0,
+       38.450975850047705,
+       -78.87227162551032
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0011/georef",
+     "title": "Harrisonburg Sanborn map, sheet 11",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_11_N7BC6jq.webp",
+     "confidence": 0.89,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45128560294957,
+       -78.87386267778811
+      ],
+      "topright": [
+       38.45075038656715,
+       -78.87026308050989
+      ],
+      "bottomleft": [
+       38.44791474301783,
+       -78.87467984988918
+      ]
+     },
+     "bounds": [
+      38.45128560294957,
+      38.447379526635416,
+      -78.87026308050989,
+      -78.87467984988918
+     ],
+     "points": [
+      [
+       652.0,
+       577.0,
+       38.4500094,
+       -78.8726013
+      ],
+      [
+       0.0,
+       1763.0,
+       38.448075,
+       -78.874641
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0012__2/georef",
+     "title": "Harrisonburg Sanborn map, sheet 12, part 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_12_part_2_QKQXStV.webp",
+     "confidence": 0.91,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.451385520718034,
+       -78.87728479542805
+      ],
+      "topright": [
+       38.45082308011947,
+       -78.87376707328114
+      ],
+      "bottomleft": [
+       38.44801262464388,
+       -78.87816404116401
+      ]
+     },
+     "bounds": [
+      38.451385520718034,
+      38.447450184045316,
+      -78.87376707328114,
+      -78.87816404116401
+     ],
+     "points": [
+      [
+       1446.0,
+       917.0,
+       38.44915615605511,
+       -78.87432880666424
+      ],
+      [
+       1446.0,
+       1507.0,
+       38.44807109134205,
+       -78.87461166107221
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0013__4/georef",
+     "title": "Harrisonburg Sanborn map, sheet 13, part 4",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_13_part_4.webp",
+     "confidence": 0.77,
+     "rms_error": 8.759486148493248e-10,
+     "corners": {
+      "topleft": [
+       38.45892647436812,
+       -78.8646249964808
+      ],
+      "topright": [
+       38.45776698354619,
+       -78.86121632230606
+      ],
+      "bottomleft": [
+       38.456942055951,
+       -78.86571043926094
+      ]
+     },
+     "bounds": [
+      38.45892647436812,
+      38.45578256512907,
+      -78.86121632230606,
+      -78.86571043926094
+     ],
+     "points": [
+      [
+       -37.0,
+       -199.0,
+       38.45929902487854,
+       -78.86451766336299
+      ],
+      [
+       1576.0,
+       -199.0,
+       38.458093184326785,
+       -78.86097273013034
+      ],
+      [
+       1576.0,
+       1145.0,
+       38.455763875721885,
+       -78.86224682191768
+      ],
+      [
+       -37.0,
+       1145.0,
+       38.45696971627364,
+       -78.86579175515034
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0015/georef",
+     "title": "Harrisonburg Sanborn map, sheet 15",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_15.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.4452905256271,
+       -78.86866213462734
+      ],
+      "topright": [
+       38.448106319437684,
+       -78.86795581901025
+      ],
+      "bottomleft": [
+       38.444647645217735,
+       -78.8644838027689
+      ]
+     },
+     "bounds": [
+      38.448106319437684,
+      38.444647645217735,
+      -78.86377748715181,
+      -78.86866213462734
+     ],
+     "points": [
+      [
+       710.0,
+       -16.0,
+       38.44658271637625,
+       -78.86837644663044
+      ],
+      [
+       1325.0,
+       1733.0,
+       38.447074484766745,
+       -78.86405046258253
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0016__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 16, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_16_part_1.webp",
+     "confidence": 0.78,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44530519189765,
+       -78.86867221921811
+      ],
+      "topright": [
+       38.44475079993713,
+       -78.8650465719105
+      ],
+      "bottomleft": [
+       38.44233827947693,
+       -78.86941178362511
+      ]
+     },
+     "bounds": [
+      38.44530519189765,
+      38.44178388751641,
+      -78.8650465719105,
+      -78.86941178362511
+     ],
+     "points": [
+      [
+       179.0,
+       1006.0,
+       38.443412791616225,
+       -78.86871261555854
+      ],
+      [
+       470.0,
+       6.0,
+       38.445127469649044,
+       -78.86758399439275
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0016__4/georef",
+     "title": "Harrisonburg Sanborn map, sheet 16, part 4",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_16_part_4.webp",
+     "confidence": 0.82,
+     "rms_error": 0.0009069538778129427,
+     "corners": {
+      "topleft": [
+       38.45823268120443,
+       -78.87049977658029
+      ],
+      "topright": [
+       38.45789516987442,
+       -78.86841190550064
+      ],
+      "bottomleft": [
+       38.45633224785819,
+       -78.8710004733862
+      ]
+     },
+     "bounds": [
+      38.45823268120443,
+      38.45599473652818,
+      -78.86841190550064,
+      -78.8710004733862
+     ],
+     "points": [
+      [
+       -29.600000000000023,
+       -91.5,
+       38.45859217688118,
+       -78.87055018209614
+      ],
+      [
+       444.0,
+       -91.5,
+       38.45823216406903,
+       -78.86832312024987
+      ],
+      [
+       444.0,
+       589.0,
+       38.45572587091814,
+       -78.8689834424638
+      ],
+      [
+       -29.600000000000023,
+       589.0,
+       38.45608588373029,
+       -78.87121050431007
+      ],
+      [
+       234.17499999999995,
+       494.07500000000005,
+       38.456235,
+       -78.869878
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0017__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 17, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_17_part_1.webp",
+     "confidence": 0.99,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45423904102735,
+       -78.87368163560164
+      ],
+      "topright": [
+       38.45710408051974,
+       -78.87291392094879
+      ],
+      "bottomleft": [
+       38.453515831996505,
+       -78.86928049815675
+      ]
+     },
+     "bounds": [
+      38.45710408051974,
+      38.453515831996505,
+      -78.8685127835039,
+      -78.87368163560164
+     ],
+     "points": [
+      [
+       703.0,
+       884.0,
+       38.4551913,
+       -78.8712578
+      ],
+      [
+       703.0,
+       1338.0,
+       38.455016,
+       -78.870191
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0018__2/georef",
+     "title": "Harrisonburg Sanborn map, sheet 18, part 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_18_part_2.webp",
+     "confidence": 0.88,
+     "rms_error": 1.2388337644431164e-09,
+     "corners": {
+      "topleft": [
+       38.45362835624712,
+       -78.8633860358459
+      ],
+      "topright": [
+       38.45619712746155,
+       -78.86272065029273
+      ],
+      "bottomleft": [
+       38.452946499962415,
+       -78.85909577924936
+      ]
+     },
+     "bounds": [
+      38.45619712746155,
+      38.452946499962415,
+      -78.8584303936962,
+      -78.8633860358459
+     ],
+     "points": [
+      [
+       -187.0,
+       -57.0,
+       38.45330530833875,
+       -78.86360922795389
+      ],
+      [
+       1426.0,
+       -57.0,
+       38.45627550759959,
+       -78.86283986100244
+      ],
+      [
+       1426.0,
+       1856.0,
+       38.45556077276527,
+       -78.85834273175905
+      ],
+      [
+       -187.0,
+       1856.0,
+       38.45259057350442,
+       -78.8591120987105
+      ],
+      [
+       96.0,
+       -5.0,
+       38.453807,
+       -78.863352
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0003/georef",
+     "title": "Harrisonburg Sanborn map, sheet 3",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_3_js0SMsC.webp",
+     "confidence": 0.62,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.452649413569375,
+       -78.86976997925436
+      ],
+      "topright": [
+       38.455247334540765,
+       -78.86912021807214
+      ],
+      "bottomleft": [
+       38.451997393929595,
+       -78.86551912305654
+      ]
+     },
+     "bounds": [
+      38.455247334540765,
+      38.451997393929595,
+      -78.86486936187431,
+      -78.86976997925436
+     ],
+     "points": [
+      [
+       569.0,
+       840.0,
+       38.453390450739526,
+       -78.86754407705304
+      ],
+      [
+       14.0,
+       840.0,
+       38.452373633998256,
+       -78.867798391197
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0004/georef",
+     "title": "Harrisonburg Sanborn map, sheet 4",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_4_qynGp6P.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45069162073337,
+       -78.87028678051783
+      ],
+      "topright": [
+       38.452698631760434,
+       -78.86976710437517
+      ],
+      "bottomleft": [
+       38.45002285837439,
+       -78.86607549751312
+      ]
+     },
+     "bounds": [
+      38.452698631760434,
+      38.45002285837439,
+      -78.86555582137046,
+      -78.87028678051783
+     ],
+     "points": [
+      [
+       22.0,
+       846.0,
+       38.450421216788804,
+       -78.8683232210788
+      ],
+      [
+       1096.0,
+       846.0,
+       38.45236313556634,
+       -78.86782039929751
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0005/georef",
+     "title": "Harrisonburg Sanborn map, sheet 5",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_5_XcQZCtW.webp",
+     "confidence": 0.98,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.448589928649035,
+       -78.87085166286926
+      ],
+      "topright": [
+       38.45075798305082,
+       -78.87026117580064
+      ],
+      "bottomleft": [
+       38.44793961896821,
+       -78.8669586537731
+      ]
+     },
+     "bounds": [
+      38.45075798305082,
+      38.44793961896821,
+      -78.86636816670449,
+      -78.87085166286926
+     ],
+     "points": [
+      [
+       411.0,
+       836.0,
+       38.449016,
+       -78.868692
+      ],
+      [
+       1171.0,
+       830.0,
+       38.45041,
+       -78.868327
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0006/georef",
+     "title": "Harrisonburg Sanborn map, sheet 6",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_6_giZcC4l.webp",
+     "confidence": 0.98,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44877131343125,
+       -78.87130885704342
+      ],
+      "topright": [
+       38.44819366263602,
+       -78.86765755373547
+      ],
+      "bottomleft": [
+       38.445684420692196,
+       -78.87210503412774
+      ]
+     },
+     "bounds": [
+      38.44877131343125,
+      38.44510676989697,
+      -78.86765755373547,
+      -78.87210503412774
+     ],
+     "points": [
+      [
+       1455.0,
+       1622.0,
+       38.44528826769779,
+       -78.86869200087534
+      ],
+      [
+       1059.0,
+       10.0,
+       38.44836423862388,
+       -78.86885535764982
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0007__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 7, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_7_part_1.webp",
+     "confidence": 0.88,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44589752769413,
+       -78.87212457762811
+      ],
+      "topright": [
+       38.445310836013654,
+       -78.86836825725005
+      ],
+      "bottomleft": [
+       38.442678336296325,
+       -78.87294424176214
+      ]
+     },
+     "bounds": [
+      38.44589752769413,
+      38.44209164461585,
+      -78.86836825725005,
+      -78.87294424176214
+     ],
+     "points": [
+      [
+       1658.0,
+       1036.0,
+       38.443372,
+       -78.8687
+      ],
+      [
+       1021.0,
+       18.0,
+       38.445488,
+       -78.869724
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0008__2/georef",
+     "title": "Harrisonburg Sanborn map, sheet 8, part 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_8_part_2.webp",
+     "confidence": 0.91,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.448063820681334,
+       -78.8628040327255
+      ],
+      "topright": [
+       38.449581881781064,
+       -78.86243981028065
+      ],
+      "bottomleft": [
+       38.447477479141675,
+       -78.85881962538316
+      ]
+     },
+     "bounds": [
+      38.449581881781064,
+      38.447477479141675,
+      -78.8584554029383,
+      -78.8628040327255
+     ],
+     "points": [
+      [
+       312.20000000000005,
+       654.0,
+       38.44841090640997,
+       -78.86113567777109
+      ],
+      [
+       260.20000000000005,
+       1.0,
+       38.448540528713835,
+       -78.86268723436744
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291912:09029_1912-0009/georef",
+     "title": "Harrisonburg Sanborn map, sheet 9",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_9_5Q7B8VP.webp",
+     "confidence": 0.98,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44845218573325,
+       -78.86685930776731
+      ],
+      "topright": [
+       38.451329876920965,
+       -78.86617078532316
+      ],
+      "bottomleft": [
+       38.44782935000881,
+       -78.86261498961801
+      ]
+     },
+     "bounds": [
+      38.451329876920965,
+      38.44782935000881,
+      -78.86192646717386,
+      -78.86685930776731
+     ],
+     "points": [
+      [
+       907.0,
+       905.0,
+       38.44980641299372,
+       -78.86433862293846
+      ],
+      [
+       907.0,
+       40.0,
+       38.45010406653054,
+       -78.86636698492694
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn09029_007",
+   "title": "Harrisonburg Sanborn map",
+   "year": 1918,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0010/georef",
+     "title": "Harrisonburg Sanborn map, sheet 10",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_10_rhYwMr4.webp",
+     "confidence": 0.96,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.448755474035224,
+       -78.87112180777906
+      ],
+      "topright": [
+       38.44820872325591,
+       -78.86776610880128
+      ],
+      "bottomleft": [
+       38.44576944316186,
+       -78.87191498735521
+      ]
+     },
+     "bounds": [
+      38.448755474035224,
+      38.44522269238254,
+      -78.86776610880128,
+      -78.87191498735521
+     ],
+     "points": [
+      [
+       1411.0,
+       1634.0,
+       38.44532333505495,
+       -78.8686867285111
+      ],
+      [
+       1009.0,
+       16.0,
+       38.448353223568795,
+       -78.86883540501216
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0011__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 11, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_11_part_1.webp",
+     "confidence": 0.91,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44815340891206,
+       -78.87470953400396
+      ],
+      "topright": [
+       38.44767850959167,
+       -78.87107623478161
+      ],
+      "bottomleft": [
+       38.44487493014039,
+       -78.87540817786524
+      ]
+     },
+     "bounds": [
+      38.44815340891206,
+      38.44440003081999,
+      -78.87107623478161,
+      -78.87540817786524
+     ],
+     "points": [
+      [
+       25.0,
+       55.0,
+       38.448044849689204,
+       -78.87467247293566
+      ],
+      [
+       1532.0,
+       7.0,
+       38.447671484794625,
+       -78.87112347999623
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0013/georef",
+     "title": "Harrisonburg Sanborn map, sheet 13",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_13.webp",
+     "confidence": 0.95,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45989561355494,
+       -78.87387082426308
+      ],
+      "topright": [
+       38.458766184073454,
+       -78.86693981823625
+      ],
+      "bottomleft": [
+       38.453451119999265,
+       -78.8755833758657
+      ]
+     },
+     "bounds": [
+      38.45989561355494,
+      38.45232169051778,
+      -78.86693981823625,
+      -78.8755833758657
+     ],
+     "points": [
+      [
+       528.0,
+       817.0,
+       38.45658817722786,
+       -78.87223952028252
+      ],
+      [
+       1498.0,
+       436.0,
+       38.45722744938362,
+       -78.86745806627022
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0014__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 14, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_14_part_1.webp",
+     "confidence": 0.87,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.4543063571215,
+       -78.86828920257516
+      ],
+      "topright": [
+       38.460079183945176,
+       -78.86701625233965
+      ],
+      "bottomleft": [
+       38.45313965856518,
+       -78.8596610301507
+      ]
+     },
+     "bounds": [
+      38.460079183945176,
+      38.45313965856518,
+      -78.8583880799152,
+      -78.86828920257516
+     ],
+     "points": [
+      [
+       44.0,
+       1073.0,
+       38.453797248972144,
+       -78.86331662467396
+      ],
+      [
+       1461.0,
+       1678.0,
+       38.45852697127239,
+       -78.85940665192241
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0015/georef",
+     "title": "Harrisonburg Sanborn map, sheet 15",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_15_zQYfyrR.webp",
+     "confidence": 0.95,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44702631929797,
+       -78.86720789501042
+      ],
+      "topright": [
+       38.45253708061336,
+       -78.86574139791918
+      ],
+      "bottomleft": [
+       38.445627869759456,
+       -78.85863970961235
+      ]
+     },
+     "bounds": [
+      38.45253708061336,
+      38.445627869759456,
+      -78.8571732125211,
+      -78.86720789501042
+     ],
+     "points": [
+      [
+       1146.0,
+       850.0,
+       38.45051594028387,
+       -78.86220019660179
+      ],
+      [
+       1146.0,
+       1607.0,
+       38.449947702870745,
+       -78.85871865266924
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0016__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 16, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_16_part_1_VmRsz6t.webp",
+     "confidence": 0.95,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44465886730141,
+       -78.86881275634316
+      ],
+      "topright": [
+       38.44824249429737,
+       -78.86792565955787
+      ],
+      "bottomleft": [
+       38.44349604335245,
+       -78.8611544566073
+      ]
+     },
+     "bounds": [
+      38.44824249429737,
+      38.44349604335245,
+      -78.86026735982199,
+      -78.86881275634316
+     ],
+     "points": [
+      [
+       691.325,
+       872.0,
+       38.446538,
+       -78.864191
+      ],
+      [
+       533.25,
+       200.0,
+       38.446438,
+       -78.867419
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0017__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 17, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_17_part_1_eZeYLf4.webp",
+     "confidence": 0.94,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44671800197338,
+       -78.87161730454089
+      ],
+      "topright": [
+       38.44411810707467,
+       -78.86518996467322
+      ],
+      "bottomleft": [
+       38.44059951450893,
+       -78.87565175888665
+      ]
+     },
+     "bounds": [
+      38.44671800197338,
+      38.437999619610224,
+      -78.86518996467322,
+      -78.87565175888665
+     ],
+     "points": [
+      [
+       268.0,
+       1133.0,
+       38.442540179171274,
+       -78.87294784657085
+      ],
+      [
+       866.0,
+       970.0,
+       38.44206095179127,
+       -78.87008582515872
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0002__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 2, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_2_part_1_94pKHp7.webp",
+     "confidence": 0.8,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45815416113799,
+       -78.8671648425493
+      ],
+      "topright": [
+       38.457234618128766,
+       -78.86408767204907
+      ],
+      "bottomleft": [
+       38.45494975381583,
+       -78.86872637144546
+      ]
+     },
+     "bounds": [
+      38.45815416113799,
+      38.45403021080661,
+      -78.86408767204907,
+      -78.86872637144546
+     ],
+     "points": [
+      [
+       73.0,
+       1018.0,
+       38.456374367292476,
+       -78.86785040726065
+      ],
+      [
+       1316.0,
+       913.0,
+       38.45574585400345,
+       -78.86506211639889
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0003/georef",
+     "title": "Harrisonburg Sanborn map, sheet 3",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_3_UCxUYxz.webp",
+     "confidence": 0.93,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45284137855303,
+       -78.87076807777679
+      ],
+      "topright": [
+       38.45539034730304,
+       -78.87008239027679
+      ],
+      "bottomleft": [
+       38.45218094768289,
+       -78.86676485787969
+      ]
+     },
+     "bounds": [
+      38.45539034730304,
+      38.45218094768289,
+      -78.86607917037969,
+      -78.87076807777679
+     ],
+     "points": [
+      [
+       594.0,
+       1291.0,
+       38.453415,
+       -78.867547
+      ],
+      [
+       18.0,
+       1291.0,
+       38.452389,
+       -78.867823
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0004/georef",
+     "title": "Harrisonburg Sanborn map, sheet 4",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_4_6PtQPii.webp",
+     "confidence": 0.83,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.452173707845596,
+       -78.86678775656303
+      ],
+      "topright": [
+       38.454233084296675,
+       -78.86630341825457
+      ],
+      "bottomleft": [
+       38.4515555057351,
+       -78.86250173879735
+      ]
+     },
+     "bounds": [
+      38.454233084296675,
+      38.4515555057351,
+      -78.8620174004889,
+      -78.86678775656303
+     ],
+     "points": [
+      [
+       604.0,
+       1264.0,
+       38.452849,
+       -78.863593
+      ],
+      [
+       1.0,
+       1264.0,
+       38.451752,
+       -78.863851
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0005/georef",
+     "title": "Harrisonburg Sanborn map, sheet 5",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_5_zJ7HBe3.webp",
+     "confidence": 0.96,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45091104252712,
+       -78.87462016023939
+      ],
+      "topright": [
+       38.453371106747916,
+       -78.87396398571164
+      ],
+      "bottomleft": [
+       38.450221049552866,
+       -78.87040208998177
+      ]
+     },
+     "bounds": [
+      38.453371106747916,
+      38.450221049552866,
+      -78.86974591545402,
+      -78.87462016023939
+     ],
+     "points": [
+      [
+       1377.0,
+       1420.0,
+       38.452837,
+       -78.870733
+      ],
+      [
+       1377.0,
+       1847.0,
+       38.452678,
+       -78.869761
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0006/georef",
+     "title": "Harrisonburg Sanborn map, sheet 6",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_6_y3cVh2E.webp",
+     "confidence": 0.96,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45069043019216,
+       -78.87028029672803
+      ],
+      "topright": [
+       38.45269385447293,
+       -78.8697720796206
+      ],
+      "bottomleft": [
+       38.450031349678746,
+       -78.86604397000687
+      ]
+     },
+     "bounds": [
+      38.45269385447293,
+      38.450031349678746,
+      -78.86553575289945,
+      -78.87028029672803
+     ],
+     "points": [
+      [
+       557.0,
+       0.0,
+       38.451685,
+       -78.870028
+      ],
+      [
+       557.0,
+       857.0,
+       38.451381,
+       -78.868074
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0007/georef",
+     "title": "Harrisonburg Sanborn map, sheet 7",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_7.webp",
+     "confidence": 0.98,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.451571947921835,
+       -78.87726430666143
+      ],
+      "topright": [
+       38.45094246395869,
+       -78.87373085748808
+      ],
+      "bottomleft": [
+       38.44813398496586,
+       -78.87826288206011
+      ]
+     },
+     "bounds": [
+      38.451571947921835,
+      38.447504501002705,
+      -78.87373085748808,
+      -78.87826288206011
+     ],
+     "points": [
+      [
+       742.0,
+       1023.0,
+       38.449429,
+       -78.876095
+      ],
+      [
+       1507.0,
+       1602.0,
+       38.448075,
+       -78.874641
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0008/georef",
+     "title": "Harrisonburg Sanborn map, sheet 8",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_8.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.451298390207704,
+       -78.87377459828754
+      ],
+      "topright": [
+       38.4507169605616,
+       -78.87025503541547
+      ],
+      "bottomleft": [
+       38.448065785977086,
+       -78.87464528649973
+      ]
+     },
+     "bounds": [
+      38.451298390207704,
+      38.44748435633098,
+      -78.87025503541547,
+      -78.87464528649973
+     ],
+     "points": [
+      [
+       14.0,
+       1193.0,
+       38.449141,
+       -78.874322
+      ],
+      [
+       1524.0,
+       584.0,
+       38.449665,
+       -78.870548
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291918:09029_1918-0009/georef",
+     "title": "Harrisonburg Sanborn map, sheet 9",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_9_ZpmqJFu.webp",
+     "confidence": 0.98,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.448646168810676,
+       -78.87082231020045
+      ],
+      "topright": [
+       38.45072237847762,
+       -78.87029454387432
+      ],
+      "bottomleft": [
+       38.448029051673196,
+       -78.86686411494183
+      ]
+     },
+     "bounds": [
+      38.45072237847762,
+      38.448029051673196,
+      -78.86633634861569,
+      -78.87082231020045
+     ],
+     "points": [
+      [
+       843.0,
+       -6.0,
+       38.45016763122303,
+       -78.87044991385405
+      ],
+      [
+       18.0,
+       857.0,
+       38.44837112738508,
+       -78.86884187005123
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn09029_008",
+   "title": "Harrisonburg Sanborn map",
+   "year": 1924,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0010/georef",
+     "title": "Harrisonburg Sanborn map, sheet 10",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_10_3GvOD6e.webp",
+     "confidence": 0.96,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45160651514013,
+       -78.87722035141236
+      ],
+      "topright": [
+       38.45095432282142,
+       -78.87366703145061
+      ],
+      "bottomleft": [
+       38.44816195731702,
+       -78.87825113372526
+      ]
+     },
+     "bounds": [
+      38.45160651514013,
+      38.4475097649983,
+      -78.87366703145061,
+      -78.87825113372526
+     ],
+     "points": [
+      [
+       1489.0,
+       1011.0,
+       38.449141,
+       -78.874322
+      ],
+      [
+       1489.0,
+       1599.0,
+       38.448075,
+       -78.874641
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0011__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 11, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_11_part_1_liPFXIx.webp",
+     "confidence": 0.84,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44817178284341,
+       -78.87467512626168
+      ],
+      "topright": [
+       38.447665467305534,
+       -78.87110206071182
+      ],
+      "bottomleft": [
+       38.44488545108102,
+       -78.8754343583297
+      ]
+     },
+     "bounds": [
+      38.44817178284341,
+      38.44437913554314,
+      -78.87110206071182,
+      -78.8754343583297
+     ],
+     "points": [
+      [
+       24.0,
+       56.0,
+       38.44806312243339,
+       -78.87464324076615
+      ],
+      [
+       1539.0,
+       30.0,
+       38.44761633262917,
+       -78.87114903028866
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0013__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 13, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_13_part_1.webp",
+     "confidence": 0.94,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44678774156044,
+       -78.87159876047778
+      ],
+      "topright": [
+       38.444173629356165,
+       -78.86512919457536
+      ],
+      "bottomleft": [
+       38.44063587747141,
+       -78.87565074872923
+      ]
+     },
+     "bounds": [
+      38.44678774156044,
+      38.43802176526713,
+      -78.86512919457536,
+      -78.87565074872923
+     ],
+     "points": [
+      [
+       336.0,
+       855.0,
+       38.44339749639387,
+       -78.87204108211378
+      ],
+      [
+       1447.0,
+       1141.0,
+       38.44056502995942,
+       -78.86798568676689
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0014__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 14, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_14_part_1_sSGmJwN.webp",
+     "confidence": 0.95,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.4446274127215,
+       -78.86882287743033
+      ],
+      "topright": [
+       38.448243406838515,
+       -78.86792251028794
+      ],
+      "bottomleft": [
+       38.443446721103996,
+       -78.86109225067221
+      ]
+     },
+     "bounds": [
+      38.448243406838515,
+      38.443446721103996,
+      -78.86019188352982,
+      -78.86882287743033
+     ],
+     "points": [
+      [
+       531.95,
+       863.0,
+       38.445949,
+       -78.864337
+      ],
+      [
+       990.9,
+       863.0,
+       38.4476169,
+       -78.8639217
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0015/georef",
+     "title": "Harrisonburg Sanborn map, sheet 15",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_15_4XbyZUp.webp",
+     "confidence": 0.96,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44700097657817,
+       -78.86723134050202
+      ],
+      "topright": [
+       38.45267796376146,
+       -78.86581087213187
+      ],
+      "bottomleft": [
+       38.44567173892237,
+       -78.85856991319432
+      ]
+     },
+     "bounds": [
+      38.45267796376146,
+      38.44567173892237,
+      -78.85714944482419,
+      -78.86723134050202
+     ],
+     "points": [
+      [
+       1135.0,
+       858.0,
+       38.4505195,
+       -78.862211
+      ],
+      [
+       300.0,
+       8.0,
+       38.448087,
+       -78.866921
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0016__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 16, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_16_part_1_djDxrKV.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45990240082664,
+       -78.87380182940717
+      ],
+      "topright": [
+       38.45882451634953,
+       -78.86680174304443
+      ],
+      "bottomleft": [
+       38.45313911129923,
+       -78.87550007837419
+      ]
+     },
+     "bounds": [
+      38.45990240082664,
+      38.45206122682212,
+      -78.86680174304443,
+      -78.87550007837419
+     ],
+     "points": [
+      [
+       506.0,
+       820.0,
+       38.456601541373786,
+       -78.87222137285914
+      ],
+      [
+       347.0,
+       1489.0,
+       38.454312162932695,
+       -78.87355330264528
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0016__2/georef",
+     "title": "Harrisonburg Sanborn map, sheet 16, part 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_16_part_2.webp",
+     "confidence": 0.68,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.451699996615254,
+       -78.87864380395854
+      ],
+      "topright": [
+       38.45148798952311,
+       -78.8770512176633
+      ],
+      "bottomleft": [
+       38.449844960114184,
+       -78.8790464394394
+      ]
+     },
+     "bounds": [
+      38.451699996615254,
+      38.44963295302204,
+      -78.8770512176633,
+      -78.8790464394394
+     ],
+     "points": [
+      [
+       343.07500000000005,
+       208.5999999999999,
+       38.4507622312188,
+       -78.87726378662195
+      ],
+      [
+       263.125,
+       500.0999999999999,
+       38.4497858428698,
+       -78.87784474333867
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0002/georef",
+     "title": "Harrisonburg Sanborn map, sheet 2",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_2_VxQg1j9.webp",
+     "confidence": 0.96,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.451260710042654,
+       -78.8738020099805
+      ],
+      "topright": [
+       38.45069023645936,
+       -78.87027295420911
+      ],
+      "bottomleft": [
+       38.44804474300506,
+       -78.87464960869437
+      ]
+     },
+     "bounds": [
+      38.451260710042654,
+      38.44747426942177,
+      -78.87027295420911,
+      -78.87464960869437
+     ],
+     "points": [
+      [
+       16.0,
+       1164.0,
+       38.449141,
+       -78.874322
+      ],
+      [
+       1520.0,
+       565.0,
+       38.449665,
+       -78.870548
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0003/georef",
+     "title": "Harrisonburg Sanborn map, sheet 3",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_3_REBwTB2.webp",
+     "confidence": 0.99,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44864654707121,
+       -78.87082260652934
+      ],
+      "topright": [
+       38.45074039750395,
+       -78.87026975579566
+      ],
+      "bottomleft": [
+       38.44801646918258,
+       -78.8669318481067
+      ]
+     },
+     "bounds": [
+      38.45074039750395,
+      38.44801646918258,
+      -78.86637899737302,
+      -78.87082260652934
+     ],
+     "points": [
+      [
+       30.0,
+       1314.0,
+       38.448211,
+       -78.867785
+      ],
+      [
+       1135.0,
+       2.0,
+       38.450691,
+       -78.870278
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0004/georef",
+     "title": "Harrisonburg Sanborn map, sheet 4",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_4_kvVzdDn.webp",
+     "confidence": 0.98,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.44876098998327,
+       -78.87107907216439
+      ],
+      "topright": [
+       38.44820428333905,
+       -78.86773124318813
+      ],
+      "bottomleft": [
+       38.445727411260464,
+       -78.87190150142747
+      ]
+     },
+     "bounds": [
+      38.44876098998327,
+      38.445170704616245,
+      -78.86773124318813,
+      -78.87190150142747
+     ],
+     "points": [
+      [
+       1397.0,
+       922.0,
+       38.44658,
+       -78.868334
+      ],
+      [
+       121.0,
+       38.0,
+       38.448647,
+       -78.870821
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0005__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 5, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_5_part_1_YUhQMbT.webp",
+     "confidence": 0.94,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45126564339876,
+       -78.87444731428253
+      ],
+      "topright": [
+       38.45335469055149,
+       -78.87389813279279
+      ],
+      "bottomleft": [
+       38.450597214947365,
+       -78.8703012842637
+      ]
+     },
+     "bounds": [
+      38.45335469055149,
+      38.450597214947365,
+      -78.86975210277396,
+      -78.87444731428253
+     ],
+     "points": [
+      [
+       1153.0,
+       1372.0,
+       38.452830711965554,
+       -78.87075268912633
+      ],
+      [
+       1084.0,
+       41.0,
+       38.45319928718073,
+       -78.87384087334968
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0006/georef",
+     "title": "Harrisonburg Sanborn map, sheet 6",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_6_wY0GPnD.webp",
+     "confidence": 0.97,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.450689490758364,
+       -78.87027979986975
+      ],
+      "topright": [
+       38.45269517822421,
+       -78.8697868873137
+      ],
+      "bottomleft": [
+       38.45009055821081,
+       -78.86630607587567
+      ]
+     },
+     "bounds": [
+      38.45269517822421,
+      38.45009055821081,
+      -78.86581316331961,
+      -78.87027979986975
+     ],
+     "points": [
+      [
+       551.0,
+       1306.0,
+       38.4512285,
+       -78.8670364
+      ],
+      [
+       554.0,
+       3.0,
+       38.451685,
+       -78.870028
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0007/georef",
+     "title": "Harrisonburg Sanborn map, sheet 7",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_7_sdcGVy5.webp",
+     "confidence": 0.93,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.452837258076705,
+       -78.87076004505948
+      ],
+      "topright": [
+       38.455463781775094,
+       -78.87007732154065
+      ],
+      "bottomleft": [
+       38.45219949186169,
+       -78.86675926092725
+      ]
+     },
+     "bounds": [
+      38.455463781775094,
+      38.45219949186169,
+      -78.86607653740842,
+      -78.87076004505948
+     ],
+     "points": [
+      [
+       557.0,
+       434.0,
+       38.4536821,
+       -78.8695
+      ],
+      [
+       0.0,
+       434.0,
+       38.452678,
+       -78.869761
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0008__1/georef",
+     "title": "Harrisonburg Sanborn map, sheet 8, part 1",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_8_part_1.webp",
+     "confidence": 0.91,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.458260959839265,
+       -78.86714278066884
+      ],
+      "topright": [
+       38.45725528427108,
+       -78.86372782839612
+      ],
+      "bottomleft": [
+       38.4549558124215,
+       -78.86873003620869
+      ]
+     },
+     "bounds": [
+      38.458260959839265,
+      38.45395013685332,
+      -78.86372782839612,
+      -78.86873003620869
+     ],
+     "points": [
+      [
+       87.0,
+       964.0,
+       38.456538,
+       -78.867751
+      ],
+      [
+       1319.0,
+       964.0,
+       38.4557371,
+       -78.8650314
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884hm:g3884hm_g090291924:09029_1924-0009/georef",
+     "title": "Harrisonburg Sanborn map, sheet 9",
+     "image": "historical_maps/sanborn_fire_insurance_map_of_harrisonburg_virginia_sheet_9_fuWpGAS.webp",
+     "confidence": 0.6,
+     "rms_error": null,
+     "corners": {
+      "topleft": [
+       38.45219724658264,
+       -78.86682083332656
+      ],
+      "topright": [
+       38.454760985218996,
+       -78.86617588446296
+      ],
+      "bottomleft": [
+       38.45153990609345,
+       -78.86256006636674
+      ]
+     },
+     "bounds": [
+      38.454760985218996,
+      38.45153990609345,
+      -78.86191511750313,
+      -78.86682083332656
+     ],
+     "points": [
+      [
+       610.0,
+       1273.0,
+       38.452849,
+       -78.863593
+      ],
+      [
+       1138.0,
+       1273.0,
+       38.453807,
+       -78.863352
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

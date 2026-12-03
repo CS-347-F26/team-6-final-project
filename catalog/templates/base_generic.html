@@ -9,20 +9,37 @@
     <title>{% block title %}{% trans "Then & There | History Maps" %}{% endblock %}</title>
     
     <!-- Base CSS used globally -->
-    <link rel="stylesheet" href="{% static 'catalog/css/base.css' %}">
-    <link rel="stylesheet" href="{% static 'catalog/css/base.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'catalog/css/base.css' %}?v=4">
     {% block extra_css %}{% endblock %}
 </head>
 <body>
     <header class="site-header">
-        <a class="brand" href="{% url 'home' %}">Then <span>&amp;</span> There</a>
+        <a class="brand" href="{% url 'map' %}">Then <span>&amp;</span> There</a>
         <nav aria-label="{% trans 'Main navigation' %}">
-            <a class="header-link" href="{% url 'home' %}">{% trans "Home" %}</a>
             <a class="header-link" href="{% url 'map' %}">{% trans "Map" %}</a>
+            <a class="header-link" href="{% url 'about' %}">{% trans "About" %}</a>
             <a class="header-link" href="{% url 'help' %}">{% trans "Help" %}</a>
             <a class="header-link" href="{% url 'settings' %}">{% trans "Settings" %}</a>
+            {% if user.is_authenticated %}
+                <a class="header-link" href="{% url 'profile' %}">{% trans "Profile" %}</a>
+                <!-- allauth only logs out on POST, so this is a tiny form styled like a link -->
+                <form class="header-form" action="{% url 'account_logout' %}" method="post">
+                    {% csrf_token %}
+                    <button class="header-link header-link-button" type="submit">{% trans "Log out" %}</button>
+                </form>
+            {% else %}
+                <a class="header-link" href="{% url 'account_login' %}?next={{ request.path|urlencode }}">{% trans "Log in" %}</a>
+            {% endif %}
         </nav>
     </header>
+
+    {% if messages %}
+    <ul class="flash-messages" role="status">
+        {% for message in messages %}
+            <li class="flash flash-{{ message.tags }}">{{ message }}</li>
+        {% endfor %}
+    </ul>
+    {% endif %}
  
     <!-- The main tag needs to exist outside of any other wrappers so flex-grow can work -->
     <main class="{% block main_class %}{% endblock %}">

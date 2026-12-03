@@ -223,3 +223,6 @@ __marimo__/
 
 
 staticfiles/
+
+# Exclude avatars from commit
+media/avatars/
