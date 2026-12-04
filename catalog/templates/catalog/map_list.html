@@ -1,0 +1,26 @@
+{% extends "base_generic.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Maps" %} | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/css/home.css' %}">
+{% endblock %}
+
+{% block content %}
+    <section class="intro">
+        <p class="eyebrow">{% trans "Catalog" %}</p>
+        <h1>{% trans "Browse historical maps" %}</h1>
+        <p>
+            {% trans "Search the collection by place name, year, or coordinates, or inspect individual map records." %}
+        </p>
+    </section>
+
+    <section class="maps" id="maps">
+        <div class="maps-inner">
+            {% url 'map_list' as search_action %}
+            {% include "catalog/partials/map_search.html" %}
+        </div>
+    </section>
+    <script src="{% static 'catalog/js/search_validation.js' %}" defer></script>
+{% endblock %}
