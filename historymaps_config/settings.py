@@ -26,12 +26,16 @@ env.read_env(str(BASE_DIR / ".env"))
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = "django-insecure-iqrv5_)c*!*d114w4-@le^s4-em_ch4==p2zsg(=c*%$l$rn9j"
+SECRET_KEY = env.str(
+    "SECRET_KEY",
+    default="django-insecure-iqrv5_)c*!*d114w4-@le^s4-em_ch4==p2zsg(=c*%$l$rn9j",
+)
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = env.bool("DEBUG", default=True)
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["127.0.0.1", "localhost"])
+CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
 AUTH_USER_MODEL = "catalog.User"
 
