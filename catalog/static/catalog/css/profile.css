@@ -107,3 +107,11 @@
     font-size: .86rem;
     margin-top: 10px;
 }
+
+.map-preview {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    display: block;
+    height: auto;
+    max-width: 100%;
+}

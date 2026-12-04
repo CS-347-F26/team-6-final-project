@@ -1,0 +1,57 @@
+{% extends "base_generic.html" %}
+{% load i18n static %}
+
+{% block title %}{{ map.title }} ({{ map.year }}) | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=2">
+{% endblock %}
+
+{% block main_class %}account-page{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">{% trans "Historical map" %}</p>
+    <h1>{{ map.title }}</h1>
+
+    <section class="card" aria-labelledby="map-details-heading">
+        <h2 id="map-details-heading">{% trans "Details" %}</h2>
+        <dl class="details">
+            <dt>{% trans "Year" %}</dt><dd>{{ map.year }}</dd>
+            {% if map.source %}
+                <dt>{% trans "Source" %}</dt><dd>{{ map.source }}</dd>
+            {% endif %}
+            {% if map.volume %}
+                <dt>{% trans "Volume" %}</dt><dd>{{ map.volume }}</dd>
+            {% endif %}
+            <dt>{% trans "Status" %}</dt>
+            <dd>
+                {% if map.is_georeferenced %}
+                    {% trans "Map alignment available" %}
+                {% else %}
+                    {% trans "Map alignment in progress" %}
+                {% endif %}
+            </dd>
+            {% if map.rms_error is not None %}
+                <dt>{% trans "Average error" %}</dt><dd>&plusmn; {{ map.rms_error|floatformat:1 }} m</dd>
+            {% endif %}
+            {% if map.north is not None and map.south is not None and map.east is not None and map.west is not None %}
+                <dt>{% trans "Coverage" %}</dt>
+                <dd>{{ map.south|floatformat:4 }}&deg; to {{ map.north|floatformat:4 }}&deg; N, {{ map.west|floatformat:4 }}&deg; to {{ map.east|floatformat:4 }}&deg; E</dd>
+            {% endif %}
+        </dl>
+
+        {% if map.image %}
+            <p><img class="map-preview" src="{{ map.image.url }}" alt="{{ map.title }} ({{ map.year }})"></p>
+        {% endif %}
+
+        <p class="actions">
+            {% if map.is_georeferenced and map.corners %}
+                <a class="button" href="{% url 'map' %}?map={{ map.pk }}">{% trans "View on map" %}</a>
+            {% endif %}
+            {% if user.is_staff %}
+                <a class="header-link" href="{% url 'georeference' map.pk %}">{% trans "Georeference" %}</a>
+            {% endif %}
+            <a class="header-link" href="{% url 'map_list' %}">{% trans "All maps" %}</a>
+        </p>
+    </section>
+{% endblock %}

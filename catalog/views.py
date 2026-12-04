@@ -1,11 +1,11 @@
 import json
 import math
 
-from django.contrib import admin
-from django.contrib import messages
+from django.contrib import admin, messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
@@ -13,18 +13,28 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils.translation import gettext as _
+from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import MapSearchForm, ProfileForm
 from .georef import apply_georeference
 from .models import ControlPoint, HistoricalMap
 
 MAX_CONTROL_POINTS = 50
+MAPS_PER_PAGE = 12
 
 
+@require_GET
 def home(request):
-    # Only bind the form data if the user has actually submitted a search (request.GET contains data).
-    # Otherwise, display a fresh, unbound form.
-    if request.GET:
+    """Render the About page and user guide."""
+    return render(request, "catalog/home.html")
+
+
+@require_GET
+def map_list(request):
+    """Filter, paginate (12 per page), and render the historical maps catalog."""
+    # Only bind the form data if any search filter was provided.
+    search_keys = {"query", "year", "lat", "lng"}
+    if any(k in request.GET for k in search_keys):
         form = MapSearchForm(request.GET)
     else:
         form = MapSearchForm()
@@ -53,11 +63,29 @@ def home(request):
     elif form.is_bound:
         maps = HistoricalMap.objects.none()
 
+    paginator = Paginator(maps, MAPS_PER_PAGE)
+    page_obj = paginator.get_page(request.GET.get("page"))
+    page_range = list(
+        paginator.get_elided_page_range(page_obj.number, on_each_side=2, on_ends=1)
+    )
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+
+    context = {
+        "maps": page_obj,
+        "page_obj": page_obj,
+        "page_range": page_range,
+        "ellipsis": paginator.ELLIPSIS,
+        "is_paginated": page_obj.has_other_pages(),
+        "querystring": query_params.urlencode(),
+        "form": form,
+    }
+
     # Return only the updated map list + validation errors for dynamic fetch() searches
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         results_html = render_to_string(
             "catalog/partials/map_results.html",
-            {"maps": maps, "form": form},
+            context,
             request=request,
         )
         errors = [
@@ -74,36 +102,19 @@ def home(request):
             }
         )
 
-    return render(request, "catalog/home.html", {"maps": maps, "form": form})
+    return render(request, "catalog/map_list.html", context)
 
 
+@require_GET
+def map_detail(request, pk):
+    """Render metadata, alignment status, and viewer links for a single map."""
+    hmap = get_object_or_404(HistoricalMap.objects.select_related("volume"), pk=pk)
+    return render(request, "catalog/map_detail.html", {"map": hmap})
+
+
+@require_GET
 def settings(request):
     return render(request, "catalog/settings.html")
-
-
-def index(request):
-    """View function for home page of site."""
-
-    # Generate total count of Historical Maps
-    num_maps = HistoricalMap.objects.count()
-
-    # Count maps based on their georeferenced status
-    num_georeferenced = HistoricalMap.objects.filter(is_georeferenced=True).count()
-    num_pending = HistoricalMap.objects.filter(is_georeferenced=False).count()
-
-    context = {
-        "num_maps": num_maps,
-        "num_georeferenced": num_georeferenced,
-        "num_pending": num_pending,
-    }
-
-    # Render the HTML template with the data in the context variable
-    return render(request, "index.html", context=context)
-
-
-def help_page(request):
-    """View function for the Help/Tooltips page."""
-    return render(request, "catalog/help.html")
 
 
 # Reads a whole-number query parameter, or None if it's missing or not a number
@@ -119,6 +130,7 @@ def _int_param(request, name):
 # Sheets that belong to a volume (like a year of Sanborn maps) share one button
 # that lays them all down together. ?map=<id> or ?volume=<id> picks what is shown
 # first (the About page's "View on map" links use ?map=).
+@require_GET
 def map_view(request):
     # Only maps that have been aligned (they have overlay corners)
     maps = HistoricalMap.objects.filter(
@@ -202,6 +214,7 @@ def map_view(request):
 # POST: receives the points as JSON, replaces the map's control points, fits the
 # alignment, and answers with the overlay corners and error (or a 400 + message).
 @staff_member_required
+@require_http_methods(["GET", "POST"])
 def georeference(request, pk):
     hmap = get_object_or_404(HistoricalMap, pk=pk)
 
@@ -313,6 +326,7 @@ def _clean_point(point, hmap):
 # === USER PROFILE ===
 # The signed-in user's own page: their details and favorite maps.
 @login_required
+@require_GET
 def profile(request):
     favorites = request.user.favorite_maps.select_related("volume")
     return render(request, "catalog/profile.html", {"favorites": favorites})
@@ -320,6 +334,7 @@ def profile(request):
 
 # Edit first/last name and upload (or clear) a profile picture
 @login_required
+@require_http_methods(["GET", "POST"])
 def profile_edit(request):
     form = ProfileForm(request.POST or None, request.FILES or None, instance=request.user)
     if request.method == "POST" and form.is_valid():
@@ -331,6 +346,7 @@ def profile_edit(request):
 
 # Permanently delete the signed-in user's account (GET asks, POST deletes)
 @login_required
+@require_http_methods(["GET", "POST"])
 def profile_delete(request):
     if request.method == "POST":
         user = request.user

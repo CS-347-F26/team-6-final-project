@@ -2,6 +2,7 @@ from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import F, Q
+from django.urls import reverse
 
 YEAR_VALIDATORS = [MinValueValidator(1000), MaxValueValidator(9999)]
 LAT_VALIDATORS = [MinValueValidator(-90.0), MaxValueValidator(90.0)]
@@ -130,6 +131,10 @@ class HistoricalMap(models.Model):
     # How the map shows up in the admin list, like "Downtown Harrisonburg (1885)"
     def __str__(self):
         return f"{self.title} ({self.year})"
+
+    def get_absolute_url(self):
+        """Return the canonical RESTful URL for this historical map."""
+        return reverse("map_detail", args=[self.pk])
 
 
 # === CONTROL POINT ===

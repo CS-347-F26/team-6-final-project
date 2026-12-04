@@ -154,6 +154,18 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // Paginate inside #map-results without full page reload
+    if (resultsContainer) {
+        resultsContainer.addEventListener("click", (event) => {
+            const link = event.target.closest("a.page-link");
+            if (!link) return;
+            event.preventDefault();
+            runSearch(link.href, true);
+            const target = container || resultsContainer;
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+    }
+
     // Keep inputs and results synced on browser Back/Forward
     window.addEventListener("popstate", () => {
         const params = new URLSearchParams(window.location.search);

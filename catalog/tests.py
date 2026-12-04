@@ -6,16 +6,17 @@ import tempfile
 import urllib.error
 from unittest import mock
 
+from django.conf import settings as django_settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.core.files.base import ContentFile
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
-from django.test import SimpleTestCase, TestCase, override_settings
-from django.urls import reverse
+from django.test import Client, SimpleTestCase, TestCase, override_settings
+from django.urls import resolve, reverse
 from PIL import Image, TiffImagePlugin
 
-from . import geotiff, iiif_import
+from . import geotiff, iiif_import, views
 from .autoplace import try_auto_place
 from .forms import MapSearchForm, ProfileForm
 from .georef import apply_georeference, fit_affine, fit_helmert
@@ -112,8 +113,9 @@ class HomePageTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "History, right where you are.")
-        self.assertContains(response, "Historical maps")
+        self.assertContains(response, 'href="/maps/"')
         self.assertContains(response, 'href="/settings/"')
+        self.assertNotContains(response, 'class="search-form"')
         self.assertNotContains(response, ">Explore maps</a>")
 
     def test_settings_page_loads(self):
@@ -125,7 +127,7 @@ class HomePageTests(TestCase):
         self.assertContains(response, 'action="/i18n/setlang/"')
 
     def test_selecting_spanish_translates_settings_and_homepage(self):
-        # The homepage only shows the empty-state text when there are no maps
+        # The maps page only shows the empty-state text when there are no maps
         HistoricalMap.objects.all().delete()
         response = self.client.post(
             "/i18n/setlang/",
@@ -140,21 +142,23 @@ class HomePageTests(TestCase):
         homepage = self.client.get("/about/")
         self.assertEqual(homepage.status_code, 200)
         self.assertContains(homepage, "Historia, justo donde estás.")
-        self.assertContains(homepage, "Estamos agregando mapas")
+        maps_page = self.client.get("/maps/")
+        self.assertEqual(maps_page.status_code, 200)
+        self.assertContains(maps_page, "Estamos agregando mapas")
 
-    def test_homepage_shows_empty_state_without_maps(self):
+    def test_maps_page_shows_empty_state_without_maps(self):
         # Migration 0002 seeds two maps; remove them to see the empty state
         HistoricalMap.objects.all().delete()
-        response = self.client.get("/about/")
+        response = self.client.get("/maps/")
 
         self.assertContains(response, "Maps are being added")
 
     def test_map_search_fields_have_visible_labels(self):
-        response = self.client.get("/about/")
+        response = self.client.get("/maps/")
 
         self.assertContains(
             response,
-            '<form class="search-form" method="GET" action="/about/" aria-label="Search historical maps">',
+            '<form class="search-form" method="GET" action="/maps/" aria-label="Search historical maps">',
         )
         for field_id, label in (
             ("id_query", "Search by place:"),
@@ -167,7 +171,7 @@ class HomePageTests(TestCase):
 
     def test_map_search_field_labels_are_translated(self):
         self.client.post("/i18n/setlang/", {"language": "es", "next": "/"})
-        response = self.client.get("/about/")
+        response = self.client.get("/maps/")
 
         self.assertContains(
             response, '<label for="id_query">Buscar por lugar:</label>'
@@ -176,7 +180,7 @@ class HomePageTests(TestCase):
         self.assertContains(response, '<label for="id_lat">Latitud:</label>')
         self.assertContains(response, '<label for="id_lng">Longitud:</label>')
 
-    def test_homepage_lists_historical_maps(self):
+    def test_maps_page_lists_historical_maps(self):
         HistoricalMap.objects.create(
             title="Downtown Harrisonburg",
             year=1885,
@@ -187,7 +191,7 @@ class HomePageTests(TestCase):
             west=-78.9,
         )
 
-        response = self.client.get("/about/")
+        response = self.client.get("/maps/")
 
         self.assertContains(response, "Downtown Harrisonburg")
         self.assertContains(response, "1885")
@@ -419,9 +423,9 @@ class MapViewerTests(TestCase):
 
     def test_nav_and_view_on_map_links(self):
         # "View on map" only appears once a map is aligned
-        self.assertNotContains(self.client.get("/about/"), "View on map")
+        self.assertNotContains(self.client.get(reverse("map_list")), "View on map")
         self.align_harrisonburg()
-        response = self.client.get("/about/")
+        response = self.client.get(reverse("map_list"))
         self.assertContains(response, 'href="/"')
         self.assertContains(response, f'href="/?map={self.hmap.pk}"')
 
@@ -1055,8 +1059,8 @@ class MapSearchFormTests(SimpleTestCase):
 
 
 class MapSearchValidationViewTests(TestCase):
-    def test_about_page_loads_client_validation_hooks(self):
-        response = self.client.get(reverse("about"))
+    def test_maps_page_loads_client_validation_hooks(self):
+        response = self.client.get(reverse("map_list"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "catalog/js/search_validation.js")
         self.assertContains(response, 'id="map-results"')
@@ -1067,7 +1071,7 @@ class MapSearchValidationViewTests(TestCase):
         self.assertNotContains(response, 'class="search-errors"')
 
     def test_invalid_year_shows_error_message_and_hides_results(self):
-        response = self.client.get(reverse("about"), {"year": "10000"})
+        response = self.client.get(reverse("map_list"), {"year": "10000"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'class="search-errors"')
         self.assertContains(response, "Please enter a valid 4-digit year.")
@@ -1075,33 +1079,33 @@ class MapSearchValidationViewTests(TestCase):
         self.assertNotContains(response, "Harrisonburg Map")
 
     def test_partial_coordinates_shows_error_message(self):
-        response = self.client.get(reverse("about"), {"lat": "38.45"})
+        response = self.client.get(reverse("map_list"), {"lat": "38.45"})
         self.assertEqual(response.status_code, 200)
         self.assertContains(
             response, "Both latitude and longitude must be provided together."
         )
 
     def test_invalid_coordinates_show_error_messages(self):
-        res_lat = self.client.get(reverse("about"), {"lat": "91", "lng": "-78.87"})
+        res_lat = self.client.get(reverse("map_list"), {"lat": "91", "lng": "-78.87"})
         self.assertContains(res_lat, "Latitude must be between -90 and 90 degrees.")
 
-        res_lng = self.client.get(reverse("about"), {"lat": "38.45", "lng": "-181"})
+        res_lng = self.client.get(reverse("map_list"), {"lat": "38.45", "lng": "-181"})
         self.assertContains(res_lng, "Longitude must be between -180 and 180 degrees.")
 
     def test_valid_search_and_no_results_state(self):
         res_hit = self.client.get(
-            reverse("about"), {"query": "Harrisonburg", "year": "1877"}
+            reverse("map_list"), {"query": "Harrisonburg", "year": "1877"}
         )
         self.assertContains(res_hit, "Harrisonburg Map")
         self.assertNotContains(res_hit, 'class="search-errors"')
 
-        res_miss = self.client.get(reverse("about"), {"query": "NoSuchPlace"})
+        res_miss = self.client.get(reverse("map_list"), {"query": "NoSuchPlace"})
         self.assertContains(res_miss, "No matching maps found")
         self.assertNotContains(res_miss, 'class="search-errors"')
 
     def test_ajax_search_returns_filtered_partial_and_no_errors(self):
         response = self.client.get(
-            reverse("about"),
+            reverse("map_list"),
             {"year": "1886"},
             HTTP_X_REQUESTED_WITH="XMLHttpRequest",
         )
@@ -1115,7 +1119,7 @@ class MapSearchValidationViewTests(TestCase):
 
     def test_ajax_invalid_input_returns_errors_and_invalid_fields(self):
         res_year = self.client.get(
-            reverse("about"),
+            reverse("map_list"),
             {"year": "10000"},
             HTTP_X_REQUESTED_WITH="XMLHttpRequest",
         )
@@ -1126,7 +1130,7 @@ class MapSearchValidationViewTests(TestCase):
         self.assertIn("Invalid search input", payload_year["html"])
 
         res_pair = self.client.get(
-            reverse("about"),
+            reverse("map_list"),
             {"lat": "38.45"},
             HTTP_X_REQUESTED_WITH="XMLHttpRequest",
         )
@@ -1208,3 +1212,268 @@ class MapSearchValidationViewTests(TestCase):
         with self.assertRaises(IntegrityError):
             with transaction.atomic():
                 bad_year.save()
+
+
+# === URL ROUTING (B80) ===
+class UrlRoutingTests(TestCase):
+    def setUp(self):
+        self.hmap = _blank_map("Routing Test Map")
+        self.user = get_user_model().objects.create_user(
+            "router", "router@example.com", "a-strong-pass-123"
+        )
+
+    def test_named_urls_reverse_and_resolve(self):
+        expected = [
+            ("map", [], "/", views.map_view),
+            ("about", [], "/about/", views.home),
+            ("map_list", [], "/maps/", views.map_list),
+            ("map_detail", [self.hmap.pk], f"/maps/{self.hmap.pk}/", views.map_detail),
+            (
+                "georeference",
+                [self.hmap.pk],
+                f"/maps/{self.hmap.pk}/georeference/",
+                views.georeference,
+            ),
+            ("settings", [], "/settings/", views.settings),
+            ("profile", [], "/profile/", views.profile),
+            ("profile_edit", [], "/profile/edit/", views.profile_edit),
+            ("profile_delete", [], "/profile/delete/", views.profile_delete),
+        ]
+        for name, args, expected_path, expected_view in expected:
+            url = reverse(name, args=args)
+            self.assertEqual(url, expected_path)
+            self.assertEqual(resolve(url).func, expected_view)
+
+    def test_historical_map_get_absolute_url(self):
+        self.assertEqual(self.hmap.get_absolute_url(), f"/maps/{self.hmap.pk}/")
+
+    def test_map_list_and_search(self):
+        response = self.client.get(reverse("map_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Routing Test Map")
+        self.assertContains(response, 'action="/maps/"')
+
+        filtered = self.client.get(reverse("map_list"), {"query": "Routing Test"})
+        self.assertContains(filtered, "Routing Test Map")
+        self.assertNotContains(filtered, "Harrisonburg Map")
+
+        ajax = self.client.get(
+            reverse("map_list"),
+            {"query": "Routing Test"},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(ajax.status_code, 200)
+        self.assertIn("Routing Test Map", ajax.json()["html"])
+
+    def test_map_detail_page_and_404(self):
+        response = self.client.get(self.hmap.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Routing Test Map")
+        self.assertContains(response, str(self.hmap.year))
+        self.assertContains(response, reverse("map_list"))
+
+        missing = self.client.get(reverse("map_detail", args=[999999]))
+        self.assertEqual(missing.status_code, 404)
+
+    def test_read_only_routes_reject_post(self):
+        self.client.force_login(self.user)
+        for url in (
+            reverse("map"),
+            reverse("about"),
+            reverse("map_list"),
+            self.hmap.get_absolute_url(),
+            reverse("settings"),
+            reverse("profile"),
+        ):
+            self.assertEqual(self.client.post(url).status_code, 405)
+
+
+# === CSRF PROTECTION & BASIC SECURITY (B190) ===
+class CsrfSecurityTests(TestCase):
+    def setUp(self):
+        self.hmap = _blank_map("Security Test Map")
+        User = get_user_model()
+        self.user = User.objects.create_user(
+            "secuser", "secuser@example.com", "a-strong-pass-123"
+        )
+        self.staff = User.objects.create_user(
+            "secstaff", "secstaff@example.com", "a-strong-pass-123", is_staff=True
+        )
+
+    def test_security_middleware_enabled(self):
+        self.assertIn(
+            "django.middleware.csrf.CsrfViewMiddleware", django_settings.MIDDLEWARE
+        )
+        self.assertIn(
+            "django.middleware.security.SecurityMiddleware", django_settings.MIDDLEWARE
+        )
+        self.assertIn(
+            "django.middleware.clickjacking.XFrameOptionsMiddleware",
+            django_settings.MIDDLEWARE,
+        )
+
+    def test_security_headers_present(self):
+        response = self.client.get(reverse("about"))
+        self.assertEqual(response.headers.get("X-Content-Type-Options"), "nosniff")
+        self.assertEqual(response.headers.get("X-Frame-Options"), "DENY")
+
+    def test_post_forms_include_csrf_token(self):
+        for url in (
+            reverse("settings"),
+            reverse("account_login"),
+            reverse("account_signup"),
+        ):
+            response = self.client.get(url)
+            self.assertContains(response, 'name="csrfmiddlewaretoken"')
+
+        self.client.force_login(self.user)
+        for url in (
+            reverse("about"),
+            reverse("profile_edit"),
+            reverse("profile_delete"),
+        ):
+            response = self.client.get(url)
+            self.assertContains(response, 'name="csrfmiddlewaretoken"')
+
+        self.client.force_login(self.staff)
+        georef = self.client.get(reverse("georeference", args=[self.hmap.pk]))
+        self.assertContains(georef, 'name="csrfmiddlewaretoken"')
+
+    def test_csrf_enforcement_on_post_views(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+
+        # Settings language POST without CSRF token is rejected with 403
+        blocked_lang = csrf_client.post("/i18n/setlang/", {"language": "es"})
+        self.assertEqual(blocked_lang.status_code, 403)
+
+        csrf_client.get(reverse("settings"))
+        token = csrf_client.cookies["csrftoken"].value
+        ok_lang = csrf_client.post(
+            "/i18n/setlang/",
+            {"language": "es", "next": "/settings/", "csrfmiddlewaretoken": token},
+        )
+        self.assertEqual(ok_lang.status_code, 302)
+
+        # Profile edit POST without CSRF token is rejected with 403
+        csrf_client.force_login(self.user)
+        blocked_edit = csrf_client.post(reverse("profile_edit"), {"first_name": "Sec"})
+        self.assertEqual(blocked_edit.status_code, 403)
+
+        csrf_client.get(reverse("profile_edit"))
+        token = csrf_client.cookies["csrftoken"].value
+        ok_edit = csrf_client.post(
+            reverse("profile_edit"),
+            {"first_name": "Sec", "last_name": "User", "csrfmiddlewaretoken": token},
+        )
+        self.assertEqual(ok_edit.status_code, 302)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.first_name, "Sec")
+
+        # Profile delete POST without CSRF token is rejected with 403
+        blocked_delete = csrf_client.post(reverse("profile_delete"))
+        self.assertEqual(blocked_delete.status_code, 403)
+        self.assertTrue(get_user_model().objects.filter(pk=self.user.pk).exists())
+
+        csrf_client.get(reverse("profile_delete"))
+        token = csrf_client.cookies["csrftoken"].value
+        ok_delete = csrf_client.post(
+            reverse("profile_delete"), {"csrfmiddlewaretoken": token}
+        )
+        self.assertEqual(ok_delete.status_code, 302)
+        self.assertFalse(get_user_model().objects.filter(pk=self.user.pk).exists())
+
+    def test_csrf_enforcement_on_georeference_ajax_post(self):
+        csrf_client = Client(enforce_csrf_checks=True)
+        csrf_client.force_login(self.staff)
+        url = reverse("georeference", args=[self.hmap.pk])
+        points = [
+            {"x": x, "y": y, "lat": lat, "lng": lng}
+            for x, y in [(10, 20), (400, 50), (60, 700)]
+            for lat, lng in [_true_latlng(x, y)]
+        ]
+        payload = json.dumps({"points": points})
+
+        blocked = csrf_client.post(url, data=payload, content_type="application/json")
+        self.assertEqual(blocked.status_code, 403)
+
+        csrf_client.get(url)
+        token = csrf_client.cookies["csrftoken"].value
+        allowed = csrf_client.post(
+            url,
+            data=payload,
+            content_type="application/json",
+            HTTP_X_CSRFTOKEN=token,
+        )
+        self.assertEqual(allowed.status_code, 200)
+        self.assertIn("corners", allowed.json())
+
+
+# === MAP CATALOG PAGINATION (I40) ===
+class MapPaginationTests(TestCase):
+    def setUp(self):
+        HistoricalMap.objects.all().delete()
+
+    def _create_maps(self, count, prefix="Town Map", year=1900):
+        for i in range(1, count + 1):
+            HistoricalMap.objects.create(
+                title=f"{prefix} {i:02d}",
+                year=year,
+                image="historical_maps/HarrisonburgMap_6dzXitZ.jpg",
+            )
+
+    def test_twelve_or_fewer_maps_do_not_show_pagination(self):
+        self._create_maps(12)
+        response = self.client.get(reverse("map_list"))
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.context["is_paginated"])
+        self.assertEqual(len(response.context["page_obj"]), 12)
+        self.assertNotContains(response, 'class="pagination"')
+
+    def test_over_twelve_maps_are_paginated(self):
+        self._create_maps(15)
+        page1 = self.client.get(reverse("map_list"))
+        self.assertEqual(page1.status_code, 200)
+        self.assertTrue(page1.context["is_paginated"])
+        self.assertEqual(len(page1.context["page_obj"]), 12)
+        self.assertContains(page1, 'class="pagination"')
+        self.assertContains(page1, "Town Map 01")
+        self.assertContains(page1, "Town Map 12")
+        self.assertNotContains(page1, "Town Map 13")
+
+        page2 = self.client.get(reverse("map_list"), {"page": 2})
+        self.assertEqual(page2.status_code, 200)
+        self.assertEqual(len(page2.context["page_obj"]), 3)
+        self.assertContains(page2, "Town Map 13")
+        self.assertContains(page2, "Town Map 15")
+        self.assertNotContains(page2, "Town Map 01")
+
+    def test_pagination_preserves_search_filters_and_handles_ajax(self):
+        self._create_maps(14, prefix="Valley", year=1910)
+        self._create_maps(5, prefix="Coastal", year=1920)
+
+        page1 = self.client.get(reverse("map_list"), {"query": "Valley"})
+        self.assertTrue(page1.context["is_paginated"])
+        self.assertContains(page1, "query=Valley&amp;page=2")
+        self.assertNotContains(page1, "Coastal")
+
+        page2 = self.client.get(
+            reverse("map_list"),
+            {"query": "Valley", "page": 2},
+            HTTP_X_REQUESTED_WITH="XMLHttpRequest",
+        )
+        self.assertEqual(page2.status_code, 200)
+        html = page2.json()["html"]
+        self.assertIn("Valley 13", html)
+        self.assertIn("Valley 14", html)
+        self.assertNotIn("Valley 01", html)
+        self.assertIn("query=Valley&amp;page=1", html)
+
+    def test_invalid_page_number_falls_back_gracefully(self):
+        self._create_maps(14)
+        bad = self.client.get(reverse("map_list"), {"page": "not-a-number"})
+        self.assertEqual(bad.status_code, 200)
+        self.assertEqual(bad.context["page_obj"].number, 1)
+
+        too_high = self.client.get(reverse("map_list"), {"page": 999})
+        self.assertEqual(too_high.status_code, 200)
+        self.assertEqual(too_high.context["page_obj"].number, 2)
