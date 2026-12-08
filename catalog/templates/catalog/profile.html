@@ -4,7 +4,7 @@
 {% block title %}{% trans "Profile" %} | Then &amp; There{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=3">
 {% endblock %}
 
 {% block main_class %}account-page{% endblock %}
@@ -26,11 +26,26 @@
             <dt>{% trans "Username" %}</dt><dd>{{ user.username }}</dd>
             <dt>{% trans "Email" %}</dt><dd>{{ user.email|default:"—" }}</dd>
             <dt>{% trans "Member since" %}</dt><dd>{{ user.date_joined|date }}</dd>
+            <dt>{% trans "Connected accounts" %}</dt>
+            <dd>
+                {% with accounts=user.socialaccount_set.all %}
+                    {% if accounts %}
+                        {% for account in accounts %}{{ account.get_provider.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+                    {% else %}
+                        —
+                    {% endif %}
+                {% endwith %}
+            </dd>
         </dl>
         <p class="actions">
             <a class="button" href="{% url 'profile_edit' %}">{% trans "Edit profile" %}</a>
             <a class="header-link" href="{% url 'account_email' %}">{% trans "Manage email" %}</a>
-            <a class="header-link" href="{% url 'account_change_password' %}">{% trans "Change password" %}</a>
+            <a class="header-link" href="{% url 'socialaccount_connections' %}">{% trans "Connected accounts" %}</a>
+            {% if user.has_usable_password %}
+                <a class="header-link" href="{% url 'account_change_password' %}">{% trans "Change password" %}</a>
+            {% else %}
+                <a class="header-link" href="{% url 'account_set_password' %}">{% trans "Set password" %}</a>
+            {% endif %}
         </p>
     </section>
 

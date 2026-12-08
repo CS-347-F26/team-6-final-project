@@ -1,0 +1,9 @@
+{% load i18n allauth socialaccount %}
+{% get_providers as socialaccount_providers %}
+{% if socialaccount_providers %}
+    <section class="card social-auth-card" aria-labelledby="social-auth-heading">
+        <h2 id="social-auth-heading" class="social-auth-heading">{% trans "Or continue with" %}</h2>
+        {% include "socialaccount/snippets/provider_list.html" with process="login" %}
+        {% include "socialaccount/snippets/login_extra.html" %}
+    </section>
+{% endif %}

@@ -7,7 +7,7 @@
     --green: #245c49;
     --green-dark: #193f33;
     --line: #dedfd5;
-    --gold: #c38b43;
+    --gold: #97742e;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -50,7 +50,7 @@ select:focus-visible {
 .brand {
     color: var(--green-dark);
     display: inline-block;
-    font-size: 1.15rem;
+    font-size: 2rem;
     font-weight: 700;
     letter-spacing: .02em;
     padding: 8px 0;
