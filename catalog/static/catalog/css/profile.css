@@ -17,7 +17,7 @@
 .account-page h2 { font-size: 1.2rem; margin: 0 0 12px; }
 
 .card,
-.account-page form:not(.header-form) {
+.account-page form:not(.header-form):not(.social-login-form) {
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: 4px;
@@ -31,7 +31,7 @@
 
 .account-page label { color: var(--muted); display: block; font-size: .86rem; margin-bottom: 6px; }
 
-.account-page input:not([type="checkbox"]):not([type="hidden"]),
+.account-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
 .account-page textarea {
     background: var(--white);
     border: 1px solid var(--line);
@@ -44,7 +44,22 @@
     width: 100%;
 }
 
-.account-page button:not(.header-link-button) {
+.account-page input[type="radio"],
+.account-page input[type="checkbox"] {
+    accent-color: var(--green);
+    margin-right: 8px;
+}
+
+.account-page input[type="radio"] + label,
+.account-page input[type="checkbox"] + label {
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-block;
+    font-size: .95rem;
+    margin-bottom: 0;
+}
+
+.account-page button:not(.header-link-button):not(.social-btn) {
     background: var(--green);
     border: 0;
     border-radius: 4px;
@@ -55,7 +70,7 @@
     padding: 12px 20px;
 }
 
-.account-page button:not(.header-link-button):hover { background: var(--green-dark); }
+.account-page button:not(.header-link-button):not(.social-btn):hover { background: var(--green-dark); }
 .account-page button.danger { background: #9b2c2c; }
 
 .details {
@@ -115,3 +130,52 @@
     height: auto;
     max-width: 100%;
 }
+
+/* Third-party OAuth / social sign-in buttons */
+.social-auth-heading {
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    margin: 0 0 14px;
+    text-align: center;
+    text-transform: uppercase;
+}
+
+.social-provider-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.social-login-form { margin: 0; }
+
+.account-page button.social-btn {
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    font-family: Arial, sans-serif;
+    font-size: .95rem;
+    font-weight: 700;
+    gap: 10px;
+    justify-content: center;
+    min-height: 44px;
+    padding: 10px 16px;
+    transition: background .15s ease, border-color .15s ease;
+    width: 100%;
+}
+
+.account-page button.social-btn:hover {
+    background: var(--paper);
+    border-color: var(--green);
+}
+
+.social-icon { flex: none; }

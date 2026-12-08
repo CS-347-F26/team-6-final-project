@@ -5,7 +5,10 @@ import shutil
 import tempfile
 import urllib.error
 from unittest import mock
+from urllib.parse import parse_qs, urlparse
 
+from allauth.account.models import EmailAddress
+from allauth.socialaccount.models import SocialAccount
 from django.conf import settings as django_settings
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
@@ -1477,3 +1480,178 @@ class MapPaginationTests(TestCase):
         too_high = self.client.get(reverse("map_list"), {"page": 999})
         self.assertEqual(too_high.status_code, 200)
         self.assertEqual(too_high.context["page_obj"].number, 2)
+
+
+# === THIRD-PARTY OAUTH / SOCIAL SIGN IN (S81) ===
+TEST_SOCIAL_PROVIDERS = {
+    "google": {
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {"access_type": "online"},
+        "OAUTH_PKCE_ENABLED": True,
+        "APP": {"client_id": "test-google-id", "secret": "test-google-secret", "key": ""},
+    },
+}
+
+
+@override_settings(SOCIALACCOUNT_PROVIDERS=TEST_SOCIAL_PROVIDERS)
+class SocialAuthTests(TestCase):
+    def _fake_session(self, responses_by_url):
+        """Return a mock requests.Session whose .get(url) looks up canned JSON."""
+        sess = mock.MagicMock()
+        sess.__enter__.return_value = sess
+        sess.__exit__.return_value = False
+
+        def fake_get(url, **kwargs):
+            resp = mock.MagicMock()
+            resp.ok = True
+            resp.status_code = 200
+            resp.json.return_value = responses_by_url[url]
+            return resp
+
+        sess.get.side_effect = fake_get
+        return sess
+
+    def _run_oauth_flow(self, provider_id, responses_by_url):
+        """Start OAuth via POST, extract state, and complete the provider callback."""
+        login_url = reverse(f"{provider_id}_login")
+        start = self.client.post(login_url)
+        self.assertEqual(start.status_code, 302)
+        state = parse_qs(urlparse(start["Location"]).query)["state"][0]
+
+        callback_url = reverse(f"{provider_id}_callback")
+        with (
+            mock.patch(
+                "allauth.socialaccount.providers.oauth2.client.OAuth2Client.get_access_token",
+                return_value={"access_token": "fake-access-token"},
+            ),
+            mock.patch(
+                "allauth.socialaccount.adapter.DefaultSocialAccountAdapter.get_requests_session",
+                return_value=self._fake_session(responses_by_url),
+            ),
+        ):
+            return self.client.get(
+                callback_url, {"code": "fake-auth-code", "state": state}
+            )
+
+    def test_login_and_signup_pages_render_google_sign_in(self):
+        for url_name in ("account_login", "account_signup"):
+            page = self.client.get(reverse(url_name))
+            self.assertEqual(page.status_code, 200)
+            self.assertContains(page, "Or continue with")
+            self.assertContains(page, "Continue with Google")
+            self.assertContains(page, reverse("google_login"))
+
+    @override_settings(SOCIALACCOUNT_PROVIDERS={"google": {}})
+    def test_unconfigured_provider_is_hidden_cleanly(self):
+        page = self.client.get(reverse("account_login"))
+        self.assertEqual(page.status_code, 200)
+        self.assertNotContains(page, "Or continue with")
+        self.assertNotContains(page, "Continue with Google")
+
+    def test_provider_get_renders_confirmation_and_post_redirects_to_oauth(self):
+        login_url = reverse("google_login")
+        get_resp = self.client.get(login_url)
+        self.assertEqual(get_resp.status_code, 200)
+        post_resp = self.client.post(login_url)
+        self.assertEqual(post_resp.status_code, 302)
+        self.assertEqual(urlparse(post_resp["Location"]).netloc, "accounts.google.com")
+
+    def test_google_registration_and_repeat_sign_in(self):
+        google_userinfo = {
+            "https://www.googleapis.com/oauth2/v2/userinfo": {
+                "id": "google-uid-101",
+                "email": "ada@example.com",
+                "verified_email": True,
+                "given_name": "Ada",
+                "family_name": "Lovelace",
+                "name": "Ada Lovelace",
+            }
+        }
+        response = self._run_oauth_flow("google", google_userinfo)
+        self.assertRedirects(response, "/")
+
+        User = get_user_model()
+        user = User.objects.get(email="ada@example.com")
+        self.assertEqual(user.first_name, "Ada")
+        self.assertEqual(user.last_name, "Lovelace")
+        self.assertTrue(
+            EmailAddress.objects.filter(
+                user=user, email="ada@example.com", verified=True
+            ).exists()
+        )
+        self.assertTrue(
+            SocialAccount.objects.filter(
+                user=user, provider="google", uid="google-uid-101"
+            ).exists()
+        )
+
+        # Profile shows connected Google provider and "Set password" (no usable password yet)
+        profile_page = self.client.get(reverse("profile"))
+        self.assertContains(profile_page, "Google")
+        self.assertContains(profile_page, reverse("socialaccount_connections"))
+        self.assertContains(profile_page, reverse("account_set_password"))
+
+        # Log out and sign in again with Google -> reuses same user, no duplicate
+        self.client.post(reverse("account_logout"))
+        repeat_resp = self._run_oauth_flow("google", google_userinfo)
+        self.assertRedirects(repeat_resp, "/")
+        self.assertEqual(User.objects.filter(email="ada@example.com").count(), 1)
+
+    def test_verified_social_login_auto_connects_existing_local_user(self):
+        user = get_user_model().objects.create_user(
+            "localwalker", "shared@example.com", "a-strong-pass-123"
+        )
+        EmailAddress.objects.create(
+            user=user, email="shared@example.com", verified=True, primary=True
+        )
+
+        google_userinfo = {
+            "https://www.googleapis.com/oauth2/v2/userinfo": {
+                "id": "google-uid-shared",
+                "email": "shared@example.com",
+                "verified_email": True,
+                "given_name": "Local",
+                "family_name": "Walker",
+            }
+        }
+        response = self._run_oauth_flow("google", google_userinfo)
+        self.assertRedirects(response, "/")
+        self.assertEqual(int(self.client.session["_auth_user_id"]), user.pk)
+        self.assertTrue(
+            SocialAccount.objects.filter(
+                user=user, provider="google", uid="google-uid-shared"
+            ).exists()
+        )
+
+    def test_connected_accounts_page_lists_and_disconnects_provider(self):
+        user = get_user_model().objects.create_user(
+            "linkeduser", "linked@example.com", "a-strong-pass-123"
+        )
+        EmailAddress.objects.create(
+            user=user, email="linked@example.com", verified=True, primary=True
+        )
+        social = SocialAccount.objects.create(
+            user=user, provider="google", uid="google-uid-remove"
+        )
+        self.client.force_login(user)
+
+        page = self.client.get(reverse("socialaccount_connections"))
+        self.assertEqual(page.status_code, 200)
+        self.assertContains(page, "Google")
+
+        remove = self.client.post(
+            reverse("socialaccount_connections"), {"account": social.pk}
+        )
+        self.assertRedirects(remove, reverse("socialaccount_connections"))
+        self.assertFalse(SocialAccount.objects.filter(pk=social.pk).exists())
+
+    def test_oauth_cancel_shows_graceful_error_page(self):
+        start = self.client.post(reverse("google_login"))
+        state = parse_qs(urlparse(start["Location"]).query)["state"][0]
+        resp = self.client.get(
+            reverse("google_callback"),
+            {"error": "access_denied", "state": state},
+            follow=True,
+        )
+        self.assertRedirects(resp, reverse("socialaccount_login_cancelled"))
+        self.assertContains(resp, "Then <span>&amp;</span> There")

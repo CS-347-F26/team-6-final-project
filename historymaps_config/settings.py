@@ -51,6 +51,8 @@ INSTALLED_APPS = [
     "catalog.apps.CatalogConfig",
     "allauth",
     "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
 ]
 
 MIDDLEWARE = [
@@ -189,6 +191,35 @@ AUTHENTICATION_BACKENDS = [
 ACCOUNT_LOGIN_METHODS = {"username", "email"}
 ACCOUNT_SIGNUP_FIELDS = ["email*", "username*", "password1*", "password2*"]
 ACCOUNT_EMAIL_VERIFICATION = "mandatory"
+
+# Third-party OAuth / social sign-in (Google).
+# Verified emails from Google can sign into and link with matching accounts.
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_STORE_TOKENS = False
+
+_google_client_id = env.str("GOOGLE_CLIENT_ID", default="").strip()
+_google_client_secret = env.str("GOOGLE_CLIENT_SECRET", default="").strip()
+
+SOCIALACCOUNT_PROVIDERS = {
+    "google": {
+        "SCOPE": ["profile", "email"],
+        "AUTH_PARAMS": {"access_type": "online"},
+        "OAUTH_PKCE_ENABLED": True,
+        **(
+            {
+                "APP": {
+                    "client_id": _google_client_id,
+                    "secret": _google_client_secret,
+                    "key": "",
+                }
+            }
+            if _google_client_id and _google_client_secret
+            else {}
+        ),
+    }
+}
 
 # Redirect to home URL after login (Default redirects to /accounts/profile/)
 LOGIN_REDIRECT_URL = "/"
