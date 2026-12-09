@@ -71,6 +71,10 @@
     max-width: 680px;
 }
 
+.intro > p:not(.eyebrow) {
+    color: var(--ink);
+}
+
 .intro .eyebrow { margin-bottom: 14px; }
 
 .steps {
@@ -145,7 +149,7 @@
 }
 
 .maps-inner { margin: 0 auto; max-width: 1104px; }
-.maps-subtitle { color: var(--muted); font-family: Arial, sans-serif; margin: 0 0 24px; }
+.maps-subtitle { color: var(--ink); font-family: Arial, sans-serif; margin: 0 0 24px; }
 
 .search-container {
     background: var(--white);
@@ -265,7 +269,7 @@
 }
 
 .pagination-summary {
-    color: var(--muted);
+    color: var(--ink);
     font-size: .9rem;
     margin: 0;
 }
