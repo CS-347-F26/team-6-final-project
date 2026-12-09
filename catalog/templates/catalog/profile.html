@@ -53,12 +53,12 @@
         <h2 id="favorites-heading">{% trans "Favorite maps" %}</h2>
         {% if favorites %}
             <ul class="favorites">
-                {% for m in favorites %}
-                    <li><a href="{% url 'map' %}?map={{ m.pk }}">{{ m }}</a></li>
+                {% for f in favorites %}
+                    <li><a href="{{ f.url }}">{{ f.label }}</a></li>
                 {% endfor %}
             </ul>
         {% else %}
-            <p class="muted">{% trans "You haven't saved any maps yet." %}</p>
+            <p class="muted">{% trans "You haven't saved any maps yet." %} {% trans "Tap the star next to a map on the map page to save it here." %}</p>
         {% endif %}
     </section>
 

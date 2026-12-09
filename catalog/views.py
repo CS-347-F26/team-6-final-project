@@ -17,7 +17,7 @@ from django.views.decorators.http import require_GET, require_http_methods
 
 from .forms import MapSearchForm, ProfileForm
 from .georef import apply_georeference
-from .models import ControlPoint, HistoricalMap
+from .models import ControlPoint, HistoricalMap, MapVolume
 
 MAX_CONTROL_POINTS = 50
 MAPS_PER_PAGE = 12
@@ -167,6 +167,17 @@ def map_view(request):
         entries + list(by_volume.values()), key=lambda e: (e["year"], e["title"])
     )
 
+    # Signed-in visitors get a star on each button: where to save it, and whether it's on
+    signed_in = request.user.is_authenticated
+    if signed_in:
+        fav_maps = set(request.user.favorite_maps.values_list("pk", flat=True))
+        fav_volumes = set(request.user.favorite_volumes.values_list("pk", flat=True))
+        for e in entries:
+            kind, pk = e["key"].split("-")
+            pk = int(pk)
+            e["favoriteUrl"] = reverse("favorite", args=[kind, pk])
+            e["favorite"] = pk in (fav_maps if kind == "map" else fav_volumes)
+
     # Start on the requested map or volume if it's offered; otherwise nothing is
     # picked yet and the page zooms out to show every button
     keys = {e["key"] for e in entries}
@@ -195,7 +206,11 @@ def map_view(request):
             "locateError": _("Couldn't get your location:"),
             "noneHere": _("No historical maps cover this area."),
             "showAll": _("Show all maps"),
+            "favorite": _("Add %s to favorites"),
+            "unfavorite": _("Remove %s from favorites"),
+            "favoriteError": _("Couldn't update your favorites. Please try again."),
         },
+        "signedIn": signed_in,
     }
     return render(
         request,
@@ -328,8 +343,41 @@ def _clean_point(point, hmap):
 @login_required
 @require_GET
 def profile(request):
-    favorites = request.user.favorite_maps.select_related("volume")
+    map_url = reverse("map")
+    favorites = [
+        {"label": str(m), "year": m.year, "url": f"{map_url}?map={m.pk}"}
+        for m in request.user.favorite_maps.all()
+    ] + [
+        {"label": str(v), "year": v.year, "url": f"{map_url}?volume={v.pk}"}
+        for v in request.user.favorite_volumes.all()
+    ]
+    favorites.sort(key=lambda f: (f["year"], f["label"]))
     return render(request, "catalog/profile.html", {"favorites": favorites})
+
+
+# Star or un-star a map or volume (the star buttons on the map page).
+# POST {"favorite": true|false}; answers {"favorite": <new state>}.
+@require_http_methods(["POST"])
+def favorite(request, kind, pk):
+    if not request.user.is_authenticated:
+        return JsonResponse({"error": "Sign in to save favorites."}, status=403)
+    if kind == "map":
+        item, favorites = get_object_or_404(HistoricalMap, pk=pk), request.user.favorite_maps
+    elif kind == "volume":
+        item, favorites = get_object_or_404(MapVolume, pk=pk), request.user.favorite_volumes
+    else:
+        return JsonResponse({"error": "Unknown kind."}, status=404)
+    try:
+        wanted = json.loads(request.body)["favorite"]
+    except (json.JSONDecodeError, KeyError, TypeError):
+        return JsonResponse({"error": "Expected {\"favorite\": true|false}."}, status=400)
+    if not isinstance(wanted, bool):
+        return JsonResponse({"error": "'favorite' must be true or false."}, status=400)
+    if wanted:
+        favorites.add(item)
+    else:
+        favorites.remove(item)
+    return JsonResponse({"favorite": wanted})
 
 
 # Edit first/last name and upload (or clear) a profile picture

@@ -16,4 +16,6 @@ urlpatterns = [
     path("profile/", views.profile, name="profile"),
     path("profile/edit/", views.profile_edit, name="profile_edit"),
     path("profile/delete/", views.profile_delete, name="profile_delete"),
+    # Star/un-star a map or volume from the map page (kind is "map" or "volume")
+    path("favorites/<slug:kind>/<int:pk>/", views.favorite, name="favorite"),
 ]
