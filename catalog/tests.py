@@ -917,6 +917,98 @@ class ProfileTests(TestCase):
         self.assertContains(page, "Then <span>&amp;</span> There")
 
 
+# === FAVORITES ===
+# The star buttons on the map page save maps and volumes to the user's profile.
+class FavoriteTests(TestCase):
+    def setUp(self):
+        self.user = get_user_model().objects.create_user(
+            "starry", "starry@example.com", "a-strong-pass-123"
+        )
+        self.hmap = _blank_map("Favorite Test Map")
+        self.volume = MapVolume.objects.create(title="Favorite Test Atlas", year=1901)
+
+    def post(self, kind, pk, favorite):
+        return self.client.post(
+            reverse("favorite", args=[kind, pk]),
+            json.dumps({"favorite": favorite}),
+            content_type="application/json",
+        )
+
+    def test_signed_out_cannot_favorite(self):
+        response = self.post("map", self.hmap.pk, True)
+        self.assertEqual(response.status_code, 403)
+
+    def test_get_not_allowed(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("favorite", args=["map", self.hmap.pk]))
+        self.assertEqual(response.status_code, 405)
+
+    def test_favorite_and_unfavorite_map(self):
+        self.client.force_login(self.user)
+        response = self.post("map", self.hmap.pk, True)
+        self.assertEqual(response.json(), {"favorite": True})
+        self.assertIn(self.hmap, self.user.favorite_maps.all())
+        # Saving twice is harmless
+        self.post("map", self.hmap.pk, True)
+        self.assertEqual(self.user.favorite_maps.count(), 1)
+        response = self.post("map", self.hmap.pk, False)
+        self.assertEqual(response.json(), {"favorite": False})
+        self.assertFalse(self.user.favorite_maps.exists())
+
+    def test_favorite_volume(self):
+        self.client.force_login(self.user)
+        self.post("volume", self.volume.pk, True)
+        self.assertIn(self.volume, self.user.favorite_volumes.all())
+
+    def test_bad_requests(self):
+        self.client.force_login(self.user)
+        self.assertEqual(self.post("sheet", self.hmap.pk, True).status_code, 404)
+        self.assertEqual(self.post("map", 999999, True).status_code, 404)
+        self.assertEqual(self.post("map", self.hmap.pk, "yes").status_code, 400)
+        response = self.client.post(
+            reverse("favorite", args=["map", self.hmap.pk]),
+            "not json",
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_favorites_listed_on_profile(self):
+        self.user.favorite_maps.add(self.hmap)
+        self.user.favorite_volumes.add(self.volume)
+        self.client.force_login(self.user)
+        page = self.client.get(reverse("profile"))
+        self.assertContains(page, "Favorite Test Map (1877)")
+        self.assertContains(page, f"?map={self.hmap.pk}")
+        self.assertContains(page, "Favorite Test Atlas (1901)")
+        self.assertContains(page, f"?volume={self.volume.pk}")
+        self.assertNotContains(page, "You haven&#x27;t saved any maps yet.")
+
+    def test_map_page_marks_favorites_when_signed_in(self):
+        self.hmap.corners = {
+            "topleft": [38.46, -78.88],
+            "topright": [38.46, -78.87],
+            "bottomleft": [38.45, -78.88],
+        }
+        self.hmap.is_georeferenced = True
+        self.hmap.save()
+        self.user.favorite_maps.add(self.hmap)
+
+        # Signed out: no star data
+        data = self.client.get(reverse("map")).context["viewer_data"]
+        self.assertFalse(data["signedIn"])
+        entry = next(e for e in data["maps"] if e["key"] == f"map-{self.hmap.pk}")
+        self.assertNotIn("favoriteUrl", entry)
+
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("map"))
+        self.assertContains(response, 'name="csrfmiddlewaretoken"')
+        data = response.context["viewer_data"]
+        self.assertTrue(data["signedIn"])
+        entry = next(e for e in data["maps"] if e["key"] == f"map-{self.hmap.pk}")
+        self.assertTrue(entry["favorite"])
+        self.assertEqual(entry["favoriteUrl"], reverse("favorite", args=["map", self.hmap.pk]))
+
+
 # === PROFILE PICTURE CLEANUP ===
 # Old pictures are deleted when replaced, cleared, or when the account is deleted.
 class AvatarCleanupTests(TestCase):

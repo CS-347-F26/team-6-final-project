@@ -25,6 +25,10 @@ class User(AbstractUser):
     favorite_maps = models.ManyToManyField(
         "HistoricalMap", blank=True, related_name="favorited_by"
     )
+    # Volumes (sets of sheets shown as one button on the map page) the user has starred
+    favorite_volumes = models.ManyToManyField(
+        "MapVolume", blank=True, related_name="favorited_by"
+    )
 
 
 # === MAP VOLUME ===
