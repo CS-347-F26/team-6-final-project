@@ -152,3 +152,51 @@ class ProfileForm(forms.ModelForm):
         if avatar and getattr(avatar, "size", 0) > self.MAX_AVATAR_BYTES:
             raise ValidationError(_("Profile pictures must be 2 MB or smaller."))
         return avatar
+
+
+# The public "Add a map" form for map makers (/maps/new/). Same fields staff fill
+# in on the admin's "Basic information" and "Map file" sections; placement on
+# the map happens afterwards (automatically for GeoTIFFs, or with the tool).
+class HistoricalMapForm(forms.ModelForm):
+    class Meta:
+        from .models import HistoricalMap
+
+        model = HistoricalMap
+        fields = ["title", "year", "source", "volume", "image"]
+        labels = {
+            "title": _("Title"),
+            "year": _("Year the map shows"),
+            "source": _("Source"),
+            "volume": _("Volume (optional)"),
+            "image": _("Map image"),
+        }
+        help_texts = {
+            "source": _("Where the map came from, e.g. a library or archive."),
+            "volume": _("Only for a sheet that belongs to a set, like a Sanborn atlas."),
+            "image": _(
+                "A scan of the map (JPEG, PNG, WebP, or GeoTIFF). "
+                "GeoTIFFs that store their own coordinates are placed automatically."
+            ),
+        }
+        widgets = {
+            "year": forms.NumberInput(attrs={"min": "1000", "max": "9999"}),
+            "image": forms.ClearableFileInput(
+                attrs={"accept": "image/*,.tif,.tiff"}
+            ),
+        }
+
+    MAX_IMAGE_BYTES = 50 * 1024 * 1024
+
+    def clean_image(self):
+        image = self.cleaned_data.get("image")
+        if image and getattr(image, "size", 0) > self.MAX_IMAGE_BYTES:
+            raise ValidationError(_("Map images must be 50 MB or smaller."))
+        return image
+
+
+# Editing an existing map (/maps/<id>/edit/). The image can't be swapped: the
+# map's placement points are measured in that image's pixels (same rule as the
+# admin). To use a different image, delete the map and add it again.
+class HistoricalMapEditForm(HistoricalMapForm):
+    class Meta(HistoricalMapForm.Meta):
+        fields = ["title", "year", "source", "volume"]

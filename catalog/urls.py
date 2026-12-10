@@ -9,7 +9,10 @@ urlpatterns = [
     path("about/", views.home, name="about"),
     # RESTful historical map resource routes
     path("maps/", views.map_list, name="map_list"),
+    path("maps/new/", views.map_create, name="map_create"),
     path("maps/<int:pk>/", views.map_detail, name="map_detail"),
+    path("maps/<int:pk>/edit/", views.map_update, name="map_update"),
+    path("maps/<int:pk>/delete/", views.map_delete, name="map_delete"),
     path("maps/<int:pk>/georeference/", views.georeference, name="georeference"),
     # User preferences and profile management (auth lives under /accounts/)
     path("settings/", views.settings, name="settings"),

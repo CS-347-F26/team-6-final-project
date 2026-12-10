@@ -1009,6 +1009,147 @@ class FavoriteTests(TestCase):
         self.assertEqual(entry["favoriteUrl"], reverse("favorite", args=["map", self.hmap.pk]))
 
 
+# === MAP MAKER ROLE ===
+# Members of the "Map makers" group (created by a migration) can add maps
+# through /maps/new/ without being staff; everyone else can't see or use it.
+class MapMakerTests(TestCase):
+    def setUp(self):
+        from django.contrib.auth.models import Group
+
+        User = get_user_model()
+        self.reader = User.objects.create_user(
+            "reader", "reader@example.com", "a-strong-pass-123"
+        )
+        self.maker = User.objects.create_user(
+            "maker", "maker@example.com", "a-strong-pass-123"
+        )
+        self.maker.groups.add(Group.objects.get(name="Map makers"))
+        self.media = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.media, ignore_errors=True)
+
+    def png(self):
+        buffer = io.BytesIO()
+        Image.new("RGB", (40, 30), "white").save(buffer, "PNG")
+        return ContentFile(buffer.getvalue(), name="new-map.png")
+
+    def test_role_exists_and_grants_add_permission(self):
+        self.assertFalse(self.maker.is_staff)
+        self.assertTrue(self.maker.has_perm("catalog.add_historicalmap"))
+        self.assertFalse(self.reader.has_perm("catalog.add_historicalmap"))
+
+    def test_nav_link_only_for_map_makers(self):
+        url = reverse("map_create")
+        self.assertNotContains(self.client.get(reverse("about")), url)
+        self.client.force_login(self.reader)
+        self.assertNotContains(self.client.get(reverse("about")), url)
+        self.client.force_login(self.maker)
+        self.assertContains(self.client.get(reverse("about")), url)
+
+    def test_form_access(self):
+        url = reverse("map_create")
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("account_login"), response["Location"])
+        self.client.force_login(self.reader)
+        self.assertEqual(self.client.get(url).status_code, 403)
+        self.assertEqual(
+            self.client.post(url, {"title": "Nope", "year": 1900}).status_code, 403
+        )
+        self.client.force_login(self.maker)
+        response = self.client.get(url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'name="image"')
+
+    def test_map_maker_adds_a_map(self):
+        self.client.force_login(self.maker)
+        with override_settings(MEDIA_ROOT=self.media):
+            response = self.client.post(
+                reverse("map_create"),
+                {"title": "Maker Map", "year": 1910, "source": "Archive", "image": self.png()},
+            )
+        hmap = HistoricalMap.objects.get(title="Maker Map")
+        self.assertRedirects(response, reverse("map_detail", args=[hmap.pk]))
+        self.assertFalse(hmap.is_georeferenced)  # a plain PNG can't place itself
+
+    def test_invalid_form_is_redisplayed(self):
+        self.client.force_login(self.maker)
+        response = self.client.post(reverse("map_create"), {"title": "", "year": 12})
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(HistoricalMap.objects.filter(year=12).exists())
+
+    # --- Edit and delete ---
+    def test_role_grants_edit_and_delete(self):
+        self.assertTrue(self.maker.has_perm("catalog.change_historicalmap"))
+        self.assertTrue(self.maker.has_perm("catalog.delete_historicalmap"))
+        self.assertFalse(self.reader.has_perm("catalog.change_historicalmap"))
+        self.assertFalse(self.reader.has_perm("catalog.delete_historicalmap"))
+
+    def test_edit_and_delete_buttons_only_for_map_makers(self):
+        hmap = _blank_map("Button Map")
+        detail = reverse("map_detail", args=[hmap.pk])
+        edit, delete = reverse("map_update", args=[hmap.pk]), reverse("map_delete", args=[hmap.pk])
+        page = self.client.get(detail)
+        self.assertNotContains(page, edit)
+        self.assertNotContains(page, delete)
+        self.client.force_login(self.reader)
+        self.assertNotContains(self.client.get(detail), edit)
+        self.client.force_login(self.maker)
+        page = self.client.get(detail)
+        self.assertContains(page, edit)
+        self.assertContains(page, delete)
+
+    def test_edit_and_delete_access(self):
+        hmap = _blank_map("Guarded Map")
+        for name in ("map_update", "map_delete"):
+            url = reverse(name, args=[hmap.pk])
+            self.client.logout()
+            self.assertEqual(self.client.get(url).status_code, 302)
+            self.client.force_login(self.reader)
+            self.assertEqual(self.client.get(url).status_code, 403)
+            self.assertEqual(self.client.post(url, {"title": "x", "year": 1900}).status_code, 403)
+        self.assertTrue(HistoricalMap.objects.filter(pk=hmap.pk, title="Guarded Map").exists())
+
+    def test_map_maker_edits_a_map(self):
+        hmap = _blank_map("Old Title")
+        old_image = hmap.image.name
+        self.client.force_login(self.maker)
+        url = reverse("map_update", args=[hmap.pk])
+        page = self.client.get(url)
+        self.assertContains(page, 'value="Old Title"')
+        self.assertNotContains(page, 'name="image"')  # the image can't be swapped
+        response = self.client.post(
+            url, {"title": "New Title", "year": 1880, "source": "Library", "image": self.png()}
+        )
+        self.assertRedirects(response, reverse("map_detail", args=[hmap.pk]))
+        hmap.refresh_from_db()
+        self.assertEqual((hmap.title, hmap.year, hmap.source), ("New Title", 1880, "Library"))
+        self.assertEqual(hmap.image.name, old_image)
+
+    def test_edit_rejects_bad_year(self):
+        hmap = _blank_map("Steady Map")
+        self.client.force_login(self.maker)
+        response = self.client.post(
+            reverse("map_update", args=[hmap.pk]), {"title": "Steady Map", "year": 12}
+        )
+        self.assertEqual(response.status_code, 200)
+        hmap.refresh_from_db()
+        self.assertEqual(hmap.year, 1877)
+
+    def test_map_maker_deletes_a_map(self):
+        hmap = _blank_map("Doomed Map")
+        ControlPoint.objects.create(map=hmap, x=1, y=1, lat=38.4, lng=-78.8)
+        self.reader.favorite_maps.add(hmap)
+        self.client.force_login(self.maker)
+        url = reverse("map_delete", args=[hmap.pk])
+        self.assertContains(self.client.get(url), "Doomed Map")  # asks first
+        self.assertTrue(HistoricalMap.objects.filter(pk=hmap.pk).exists())
+        response = self.client.post(url)
+        self.assertRedirects(response, reverse("map_list"))
+        self.assertFalse(HistoricalMap.objects.filter(pk=hmap.pk).exists())
+        self.assertFalse(ControlPoint.objects.filter(map_id=hmap.pk).exists())
+        self.assertFalse(self.reader.favorite_maps.exists())
+
+
 # === PROFILE PICTURE CLEANUP ===
 # Old pictures are deleted when replaced, cleared, or when the account is deleted.
 class AvatarCleanupTests(TestCase):

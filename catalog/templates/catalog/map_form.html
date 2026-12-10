@@ -1,0 +1,28 @@
+{% extends "base_generic.html" %}
+{% load i18n static %}
+
+{# Add and edit form for map makers (and admins). "map" is set when editing. #}
+
+{% block title %}{% if map %}{% trans "Edit map" %}{% else %}{% trans "Add a map" %}{% endif %} | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=4">
+{% endblock %}
+
+{% block main_class %}account-page{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">{% trans "Map makers" %}</p>
+    <h1>{% if map %}{% trans "Edit map" %}{% else %}{% trans "Add a map" %}{% endif %}</h1>
+    <form method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_div }}
+        {% if map %}
+            <p class="helptext">{% trans "The image can't be changed, because the map's placement is tied to it. To use a different image, delete this map and add it again." %}</p>
+        {% endif %}
+        <p class="actions">
+            <button type="submit">{% if map %}{% trans "Save changes" %}{% else %}{% trans "Add map" %}{% endif %}</button>
+            <a class="header-link" href="{% if map %}{% url 'map_detail' map.pk %}{% else %}{% url 'map_list' %}{% endif %}">{% trans "Cancel" %}</a>
+        </p>
+    </form>
+{% endblock %}

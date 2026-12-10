@@ -32,6 +32,7 @@
 .account-page label { color: var(--muted); display: block; font-size: .86rem; margin-bottom: 6px; }
 
 .account-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.account-page select,
 .account-page textarea {
     background: var(--white);
     border: 1px solid var(--line);
@@ -179,3 +180,9 @@
 }
 
 .social-icon { flex: none; }
+
+/* Help text under form fields (e.g. on the Add map form) */
+.account-page .helptext { color: var(--muted); display: block; font-family: Arial, sans-serif; font-size: .82rem; margin-top: 4px; }
+
+/* Edit / Delete row on a map's page (map makers and admins only) */
+.map-manage { border-top: 1px solid var(--line); gap: 16px; margin-top: 16px; padding-top: 16px; }
