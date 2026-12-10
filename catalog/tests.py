@@ -442,6 +442,26 @@ class MapViewerTests(TestCase):
         self.assertContains(response, 'href="/"')
         self.assertContains(response, f'href="/?map={self.hmap.pk}"')
 
+    # The side panel: a title card with how many maps and which years, plus a filter box
+    def test_title_card_and_filter(self):
+        self.align_harrisonburg()
+        response = self.client.get("/")
+        self.assertContains(response, 'class="title-card"')
+        self.assertContains(response, 'id="map-filter"')
+        stats = response.context["viewer_stats"]
+        self.assertEqual(stats["count"], len(response.context["viewer_maps"]))
+        self.assertEqual(stats["first"], self.hmap.year)
+        # The list's section names are passed to the page script
+        messages = response.context["viewer_data"]["messages"]
+        self.assertIn("elsewhere", messages)
+        self.assertIn("decade", messages)
+
+    # With no maps there is nothing to filter or count
+    def test_no_filter_or_stats_without_maps(self):
+        response = self.client.get("/")
+        self.assertIsNone(response.context["viewer_stats"])
+        self.assertNotContains(response, 'id="map-filter"')
+
     # The background-map switcher gets its (translatable) names from the page data
     def test_basemap_names_are_passed_to_the_page(self):
         response = self.client.get("/")

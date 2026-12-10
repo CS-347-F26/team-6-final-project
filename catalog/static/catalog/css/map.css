@@ -41,83 +41,192 @@
 }
 
 /* === MAP VIEWER (main page) === */
-.map-viewer {
+/* Side panel on the left, map filling the rest; stacked on small screens */
+.viewer-layout {
+    align-items: start;
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(280px, 340px) 1fr;
     margin: 0 auto;
-    max-width: 1280px;
-    padding: 20px 24px 36px;
+    max-width: 1480px;
+    padding: 8px 24px 28px;
 }
 
-.map-viewer h1 {
-    font-size: 1.8rem;
+.viewer-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    /* Scrolls on its own so a long list never pushes the map down */
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    padding-right: 4px;
+    position: sticky;
+    top: 12px;
+}
+
+/* Title card */
+.title-card {
+    background: var(--hero-bg);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--gold);
+    border-radius: 6px;
+    padding: 20px 20px 18px;
+}
+
+.title-card .eyebrow { margin-bottom: 8px; }
+
+.title-card h1 {
+    color: var(--accent-strong);
+    font-size: 2.1rem;
     font-weight: 400;
-    margin: 0 0 16px;
+    line-height: 1.1;
+    margin: 0 0 10px;
 }
 
-/* Slider and location button on one wrapping row */
+.viewer-intro {
+    color: var(--hero-desc);
+    font-family: Arial, sans-serif;
+    font-size: .95rem;
+    line-height: 1.5;
+    margin: 0 0 12px;
+}
+
+.title-card-stats {
+    color: var(--ink);
+    font-family: Arial, sans-serif;
+    font-size: .85rem;
+    font-weight: 700;
+    letter-spacing: .04em;
+    margin: 0 0 10px;
+}
+
+.title-card-link {
+    color: var(--accent);
+    font-family: Arial, sans-serif;
+    font-size: .9rem;
+}
+
+/* Slider and location button */
 .viewer-controls {
     align-items: flex-end;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 6px;
     display: flex;
     flex-wrap: wrap;
     font-family: Arial, sans-serif;
-    gap: 16px 24px;
-    margin-bottom: 16px;
+    gap: 12px 16px;
+    padding: 14px 16px;
 }
 
 .viewer-control {
     display: flex;
+    flex: 1 1 140px;
     flex-direction: column;
     gap: 6px;
 }
 
 .viewer-control label { font-size: .85rem; font-weight: 700; }
+.viewer-controls .button { border: 0; cursor: pointer; padding: 10px 14px; }
 
-/* One-line how-to under the heading */
-.viewer-intro {
-    color: var(--muted);
-    font-family: Arial, sans-serif;
-    line-height: 1.5;
-    margin: 0 0 16px;
-    max-width: 70ch;
-}
+.viewer-panel .georef-status { font-size: .9rem; margin: -8px 0 0; }
+.viewer-panel .georef-status:empty { display: none; }
 
-.viewer-intro a { color: var(--accent); }
-
-/* === MAP BUTTONS (maps in view) === */
+/* === MAP LIST === */
 .viewer-choices {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 6px;
     font-family: Arial, sans-serif;
-    margin-bottom: 16px;
+    padding: 14px 16px 16px;
 }
 
 .viewer-choices-label {
-    font-size: .85rem;
+    font-size: 1rem;
+    margin: 0 0 10px;
+}
+
+.map-filter {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--ink);
+    font: inherit;
+    margin-bottom: 12px;
+    padding: 9px 10px;
+    width: 100%;
+}
+
+.map-filter:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* "On this part of the map" and "Other places" */
+.map-section-label {
+    color: var(--muted);
+    font-size: .72rem;
     font-weight: 700;
-    margin: 0 0 8px;
+    letter-spacing: .12em;
+    margin: 4px 0 6px;
+    text-transform: uppercase;
 }
 
-.map-buttons {
+.map-elsewhere { margin-top: 14px; }
+.map-elsewhere summary { cursor: pointer; }
+
+.map-decade {
+    border-bottom: 1px solid var(--line);
+    color: var(--gold);
+    font-size: .8rem;
+    margin: 10px 0 6px;
+    padding-bottom: 3px;
+}
+
+.map-decade-list {
     display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
+    flex-direction: column;
+    gap: 6px;
 }
 
-/* Outlined when off, filled green when its map is showing */
+/* One map: year on the left, title and sheet count on the right */
 .map-choice {
+    align-items: center;
     background: var(--white);
-    border: 2px solid var(--accent);
-    border-radius: 999px;
-    color: var(--accent);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    color: var(--ink);
+    column-gap: 12px;
     cursor: pointer;
-    font: 700 .9rem Arial, sans-serif;
-    padding: 8px 16px;
+    display: grid;
+    font: inherit;
+    grid-template-columns: auto 1fr;
+    padding: 8px 10px;
+    text-align: left;
+    width: 100%;
 }
 
-.map-choice:hover { background: var(--paper); }
+.map-choice:hover { background: var(--paper); border-color: var(--accent); }
 
+.map-choice-year {
+    color: var(--accent);
+    font-size: 1.05rem;
+    font-weight: 700;
+    grid-row: span 2;
+}
+
+.map-choice-title { font-size: .92rem; font-weight: 700; line-height: 1.3; }
+.map-choice-meta { color: var(--muted); font-size: .78rem; }
+
+/* The map that's showing */
 .map-choice[aria-pressed="true"] {
     background: var(--green);
     border-color: var(--green);
     color: white;
 }
+
+.map-choice[aria-pressed="true"] .map-choice-year,
+.map-choice[aria-pressed="true"] .map-choice-meta { color: rgb(255 255 255 / 85%); }
 
 .map-choice:focus-visible,
 .link-button:focus-visible {
@@ -128,15 +237,16 @@
 /* "No maps here" line; empty (and collapsed) when there are buttons */
 .map-buttons-empty {
     color: var(--muted);
-    margin: 0;
+    font-size: .9rem;
+    margin: 8px 0 0;
 }
 
 .map-buttons-empty:empty { display: none; }
 
-/* Taller map than the tool's panes; it's the whole point of the page */
+/* The map fills the screen height next to the panel */
 .viewer-map {
-    height: 80vh;
-    min-height: 600px;
+    height: calc(100vh - 120px);
+    min-height: 480px;
 }
 
 /* Shown when no map is aligned yet */
@@ -146,6 +256,15 @@
     border-radius: 4px;
     font-family: Arial, sans-serif;
     padding: 24px;
+}
+
+/* Small screens: panel above, map below */
+@media (max-width: 900px) {
+    .viewer-layout { grid-template-columns: 1fr; padding: 8px 16px 24px; }
+    .viewer-panel { max-height: none; overflow: visible; position: static; }
+    .viewer-map { height: 70vh; min-height: 360px; }
+    /* Keep the list short so the map is reachable */
+    .map-buttons { max-height: 40vh; overflow-y: auto; }
 }
 
 

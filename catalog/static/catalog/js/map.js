@@ -1,6 +1,7 @@
-// Main map page: shows today's map with a button for every historical map (or
-// volume of map sheets, like a year of Sanborn maps) that covers the area on
-// screen. Picking one draws it (each sheet rotated into place using its saved
+// Main map page: shows today's map with a list (in the side panel) of every
+// historical map or volume of map sheets, like a year of Sanborn maps. Maps that
+// cover the area on screen are listed first; the rest are under "Other places".
+// Both lists are grouped by decade and can be filtered. Picking one draws it (each sheet rotated into place using its saved
 // corners) over today's map. Also an opacity slider and a "Show my
 // location" button that puts a blue dot where the visitor is.
 (function () {
@@ -14,6 +15,7 @@
     const opacityInput = document.getElementById("map-opacity");
     const locateButton = document.getElementById("locate-me");
     const statusEl = document.getElementById("viewer-status");
+    const filterInput = document.getElementById("map-filter");  // missing when there are no maps
 
     // === BASE MAP ===
     const map = L.map("viewer-map");
@@ -105,35 +107,114 @@
         renderButtons();
     }
 
-    // === MAP BUTTONS ===
-    // Rebuilds the button row: one button per map that overlaps the view.
-    // The shown map always keeps its button so it can be switched off.
+    // === MAP LIST ===
+    // The side panel lists every map as a button, in two sections: maps that
+    // overlap the view, then "Other places" (collapsed). Each section is grouped
+    // by decade. The filter box narrows both by title or year.
+    let othersOpen = false;  // remembers whether "Other places" was left open
+
+    // Does this entry match what's typed in the filter box?
+    function matchesFilter(m) {
+        const text = filterInput ? filterInput.value.trim().toLowerCase() : "";
+        return !text || (m.year + " " + m.title).toLowerCase().includes(text);
+    }
+
+    // One row: the year, the title, and how many sheets it has
+    function choiceButton(m) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "map-choice";
+        button.dataset.key = m.key;
+        // aria-pressed tells screen readers which map is on
+        button.setAttribute("aria-pressed", String(m.key === activeKey));
+
+        const year = document.createElement("span");
+        year.className = "map-choice-year";
+        year.textContent = m.year;
+        const title = document.createElement("span");
+        title.className = "map-choice-title";
+        title.textContent = m.title;
+        const meta = document.createElement("span");
+        meta.className = "map-choice-meta";
+        meta.textContent = m.sheets.length > 1
+            ? msg.sheets.replace("%s", m.sheets.length)
+            : msg.single;
+        button.append(year, title, meta);
+
+        button.addEventListener("click", function () {
+            // Clicking the map that's already on turns it off
+            if (m.key === activeKey) hideMap(); else showMap(m.key);
+        });
+        return button;
+    }
+
+    // A list of entries grouped under decade headings ("1870s", "1900s", ...)
+    function decadeGroups(list) {
+        const wrap = document.createElement("div");
+        let current = null;
+        let group = null;
+        list.forEach(function (m) {
+            const decade = Math.floor(m.year / 10) * 10;
+            if (decade !== current) {
+                current = decade;
+                const heading = document.createElement("h4");
+                heading.className = "map-decade";
+                heading.textContent = msg.decade.replace("%s", decade);
+                group = document.createElement("div");
+                group.className = "map-decade-list";
+                wrap.append(heading, group);
+            }
+            group.appendChild(choiceButton(m));
+        });
+        return wrap;
+    }
+
+    // Rebuilds the list (after moving the map, filtering, or switching maps).
+    // The shown map always counts as "here" so it can be switched off.
     function renderButtons() {
         const view = map.getBounds();
-        const here = data.maps.filter(function (m) {
+        const shown = data.maps.filter(matchesFilter);
+        const here = shown.filter(function (m) {
             return m.key === activeKey || boundsOf(m).intersects(view);
         });
+        const elsewhere = shown.filter(function (m) { return here.indexOf(m) === -1; });
+
+        // Rebuilding the list would drop keyboard focus: note which row had it
+        const focused = buttonsEl.contains(document.activeElement)
+            ? document.activeElement.dataset.key : null;
+
         buttonsEl.replaceChildren();
-        here.forEach(function (m) {
-            const button = document.createElement("button");
-            button.type = "button";
-            button.className = "map-choice";
-            button.textContent = m.year + " · " + m.title;
-            // aria-pressed tells screen readers which map is on
-            button.setAttribute("aria-pressed", String(m.key === activeKey));
-            button.addEventListener("click", function () {
-                // Clicking the map that's already on turns it off
-                if (m.key === activeKey) hideMap(); else showMap(m.key);
-            });
-            buttonsEl.appendChild(button);
-        });
+        if (here.length) {
+            const heading = document.createElement("h3");
+            heading.className = "map-section-label";
+            heading.textContent = msg.inView;
+            buttonsEl.append(heading, decadeGroups(here));
+        }
+        if (elsewhere.length) {
+            const details = document.createElement("details");
+            details.className = "map-elsewhere";
+            // Open it when nothing is here, or if the visitor left it open
+            details.open = othersOpen || !here.length;
+            details.addEventListener("toggle", function () { othersOpen = details.open; });
+            const summary = document.createElement("summary");
+            summary.className = "map-section-label";
+            summary.textContent = msg.elsewhere + " (" + elsewhere.length + ")";
+            details.append(summary, decadeGroups(elsewhere));
+            buttonsEl.appendChild(details);
+        }
+        if (focused) {
+            const again = buttonsEl.querySelector('[data-key="' + focused + '"]');
+            if (again) again.focus({ preventScroll: true });
+        }
 
         // No maps at all: keep the page's own "none aligned yet" message
         if (!data.maps.length) return;
 
-        // Nothing here: say so, and offer a way back to the maps
+        // Say why the list is empty or short
         emptyEl.replaceChildren();
-        if (!here.length) {
+        if (!shown.length) {
+            emptyEl.textContent = msg.noMatch;
+        } else if (!here.length) {
             emptyEl.append(msg.noneHere + " ");
             const back = document.createElement("button");
             back.type = "button";
@@ -143,6 +224,8 @@
             emptyEl.appendChild(back);
         }
     }
+
+    if (filterInput) filterInput.addEventListener("input", renderButtons);
 
     // Panning, zooming, and the GPS re-center all end in "moveend"
     map.on("moveend", renderButtons);

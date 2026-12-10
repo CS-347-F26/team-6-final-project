@@ -7,36 +7,58 @@
     <!-- Leaflet map library (pinned version + integrity hash) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="">
-    <link rel="stylesheet" href="{% static 'catalog/css/map.css' %}?v=6">
+    <link rel="stylesheet" href="{% static 'catalog/css/map.css' %}?v=7">
 {% endblock %}
 
 {% block content %}
-<section class="map-viewer">
-    <h1>{% trans "Then and now" %}</h1>
-    <!-- One-line how-to; the full intro lives on the About page -->
-    <p class="viewer-intro">
-        {% trans "Move the map or show your location. Historical maps that cover what you see appear as buttons; pick one to lay it over today's map." %}
-        <a href="{% url 'about' %}">{% trans "About this project" %}</a>
-    </p>
+<section class="map-viewer viewer-layout">
 
-    <!-- Buttons for the historical maps in view (filled in by map.js as the map moves) -->
-    <div class="viewer-choices">
-        <h2 id="map-buttons-label" class="viewer-choices-label">{% trans "Historical maps here" %}</h2>
-        <div id="map-buttons" class="map-buttons" role="group" aria-labelledby="map-buttons-label"></div>
-        <!-- Shown when no map covers the view (read aloud by screen readers) -->
-        <p id="map-buttons-empty" class="map-buttons-empty" aria-live="polite">{% if not viewer_maps %}{% trans "No maps are aligned yet" %}. {% trans "Historical maps appear here once they've been matched to today's map." %}{% endif %}</p>
-    </div>
+    <!-- Left: title card, controls, and the list of maps (stacks above the map on small screens) -->
+    <aside class="viewer-panel" aria-label="{% trans 'Map controls' %}">
 
-    <!-- Controls: how see-through, where am I -->
-    <div class="viewer-controls">
-        <div class="viewer-control">
-            <label for="map-opacity">{% trans "Historical map opacity" %}</label>
-            <input type="range" id="map-opacity" min="0" max="1" step="0.05" value="0.75">
+        <!-- Title card -->
+        <header class="title-card">
+            <p class="eyebrow">Then &amp; There</p>
+            <h1>{% trans "Then and now" %}</h1>
+            <p class="viewer-intro">
+                {% trans "Lay historical maps over today's streets and see how the places around you have changed." %}
+            </p>
+            {% if viewer_stats %}
+                <p class="title-card-stats">
+                    {% blocktrans count counter=viewer_stats.count %}{{ counter }} map{% plural %}{{ counter }} maps{% endblocktrans %}
+                    <span aria-hidden="true">·</span>
+                    {% if viewer_stats.first == viewer_stats.last %}{{ viewer_stats.first }}{% else %}{{ viewer_stats.first }}–{{ viewer_stats.last }}{% endif %}
+                </p>
+            {% endif %}
+            <a class="title-card-link" href="{% url 'about' %}">{% trans "About this project" %}</a>
+        </header>
+
+        <!-- Controls: how see-through, where am I -->
+        <div class="viewer-controls">
+            <div class="viewer-control">
+                <label for="map-opacity">{% trans "Historical map opacity" %}</label>
+                <input type="range" id="map-opacity" min="0" max="1" step="0.05" value="0.75">
+            </div>
+            <button type="button" id="locate-me" class="button">{% trans "Show my location" %}</button>
         </div>
-        <button type="button" id="locate-me" class="button">{% trans "Show my location" %}</button>
-    </div>
+        <!-- Status for location (read aloud by screen readers) -->
+        <p id="viewer-status" class="georef-status" aria-live="polite"></p>
 
-    <!-- The map itself -->
+        <!-- The maps to choose from (filled in by map.js, grouped by decade) -->
+        <div class="viewer-choices">
+            <h2 id="map-buttons-label" class="viewer-choices-label">{% trans "Historical maps" %}</h2>
+            {% if viewer_maps %}
+                <label class="visually-hidden" for="map-filter">{% trans "Filter maps by name or year" %}</label>
+                <input type="search" id="map-filter" class="map-filter" autocomplete="off"
+                       placeholder="{% trans 'Filter by name or year…' %}">
+            {% endif %}
+            <div id="map-buttons" class="map-buttons" role="group" aria-labelledby="map-buttons-label"></div>
+            <!-- Shown when no map matches (read aloud by screen readers) -->
+            <p id="map-buttons-empty" class="map-buttons-empty" aria-live="polite">{% if not viewer_maps %}{% trans "No maps are aligned yet" %}. {% trans "Historical maps appear here once they've been matched to today's map." %}{% endif %}</p>
+        </div>
+    </aside>
+
+    <!-- Right: the map itself -->
     <div class="viewer-map-wrap">
         <div id="viewer-map" class="map-pane viewer-map" role="application"
              aria-label="{% trans 'Historical map shown over a present-day map' %}"></div>
@@ -45,13 +67,6 @@
            aria-label="{% trans 'Map help and user guide' %}"
            title="{% trans 'How to use the map' %}">?</a>
     </div>
-
-    <!-- Status for location (read aloud by screen readers) -->
-    <p id="viewer-status" class="georef-status" aria-live="polite"></p>
-
-    <!-- The map itself
-    <div id="viewer-map" class="map-pane viewer-map" role="application"
-         aria-label="{% trans 'Historical map shown over a present-day map' %}"></div> -->
 
     <!-- Data for the page script: aligned maps, which one to show, translated messages -->
     {{ viewer_data|json_script:"viewer-data" }}
@@ -62,6 +77,6 @@
     <script src="https://unpkg.com/leaflet-imageoverlay-rotated@0.2.1/Leaflet.ImageOverlay.Rotated.js"
             integrity="sha384-7oBmAX73N5DMKPSTLhXDB3qYFCIcDn1NtkLTsqtvLbzJjwYn/GF+0TnSMG6o4Bg9" crossorigin=""></script>
     <script src="{% static 'catalog/js/basemap.js' %}?v=4"></script>
-    <script src="{% static 'catalog/js/map.js' %}?v=4"></script>
+    <script src="{% static 'catalog/js/map.js' %}?v=5"></script>
 </section>
 {% endblock %}

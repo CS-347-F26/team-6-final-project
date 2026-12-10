@@ -275,9 +275,20 @@ def map_view(request):
             "locateError": _("Couldn't get your location:"),
             "noneHere": _("No historical maps cover this area."),
             "showAll": _("Show all maps"),
+            "inView": _("On this part of the map"),
+            "elsewhere": _("Other places"),
+            "sheets": _("%s sheets"),
+            "single": _("Single map"),
+            "decade": _("%ss"),
+            "noMatch": _("No maps match your filter."),
             "basemaps": _basemap_labels(),
         },
     }
+    # For the title card: how many maps, and the years they span
+    years = [e["year"] for e in entries]
+    viewer_stats = (
+        {"count": len(entries), "first": min(years), "last": max(years)} if entries else None
+    )
     return render(
         request,
         "catalog/map.html",
@@ -286,6 +297,7 @@ def map_view(request):
             "selected": selected,
             "selected_volume": selected_volume,
             "viewer_data": viewer_data,
+            "viewer_stats": viewer_stats,
         },
     )
 
