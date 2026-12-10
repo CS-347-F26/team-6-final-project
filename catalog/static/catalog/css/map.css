@@ -118,34 +118,7 @@
     color: var(--white);
 }
 
-/* Signed in: a map button with its favorite star right after it */
-.map-choice-group {
-    align-items: center;
-    display: inline-flex;
-    gap: 2px;
-}
-
-/* Empty star (☆) when not saved, filled gold star (★) when saved */
-.favorite-star {
-    background: none;
-    border: 0;
-    border-radius: 50%;
-    color: var(--muted);
-    cursor: pointer;
-    font-size: 1.4rem;
-    height: 36px;
-    line-height: 1;
-    padding: 0;
-    transition: color .15s ease, transform .15s ease;
-    width: 36px;
-}
-
-.favorite-star:hover { color: var(--gold); transform: scale(1.1); }
-.favorite-star[aria-pressed="true"] { color: var(--gold); }
-.favorite-star:disabled { cursor: wait; }
-
 .map-choice:focus-visible,
-.favorite-star:focus-visible,
 .link-button:focus-visible {
     outline: 3px solid var(--gold);
     outline-offset: 2px;

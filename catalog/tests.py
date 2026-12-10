@@ -918,7 +918,7 @@ class ProfileTests(TestCase):
 
 
 # === FAVORITES ===
-# The star buttons on the map page save maps and volumes to the user's profile.
+# The favorite buttons on a map's details page save maps and volumes to the user's profile.
 class FavoriteTests(TestCase):
     def setUp(self):
         self.user = get_user_model().objects.create_user(
@@ -983,30 +983,34 @@ class FavoriteTests(TestCase):
         self.assertContains(page, f"?volume={self.volume.pk}")
         self.assertNotContains(page, "You haven&#x27;t saved any maps yet.")
 
-    def test_map_page_marks_favorites_when_signed_in(self):
-        self.hmap.corners = {
-            "topleft": [38.46, -78.88],
-            "topright": [38.46, -78.87],
-            "bottomleft": [38.45, -78.88],
-        }
-        self.hmap.is_georeferenced = True
-        self.hmap.save()
-        self.user.favorite_maps.add(self.hmap)
+    def test_detail_page_shows_favorite_star_when_signed_in(self):
+        detail = reverse("map_detail", args=[self.hmap.pk])
+        map_url = reverse("favorite", args=["map", self.hmap.pk])
 
-        # Signed out: no star data
-        data = self.client.get(reverse("map")).context["viewer_data"]
-        self.assertFalse(data["signedIn"])
-        entry = next(e for e in data["maps"] if e["key"] == f"map-{self.hmap.pk}")
-        self.assertNotIn("favoriteUrl", entry)
+        # Signed out: no star
+        page = self.client.get(detail)
+        self.assertNotContains(page, map_url)
+        self.assertNotContains(page, "favorite.js")
 
+        # Signed in, not saved yet: empty star
         self.client.force_login(self.user)
-        response = self.client.get(reverse("map"))
-        self.assertContains(response, 'name="csrfmiddlewaretoken"')
-        data = response.context["viewer_data"]
-        self.assertTrue(data["signedIn"])
-        entry = next(e for e in data["maps"] if e["key"] == f"map-{self.hmap.pk}")
-        self.assertTrue(entry["favorite"])
-        self.assertEqual(entry["favoriteUrl"], reverse("favorite", args=["map", self.hmap.pk]))
+        page = self.client.get(detail)
+        self.assertFalse(page.context["map_is_favorite"])
+        self.assertContains(page, f'data-url="{map_url}"')
+        self.assertContains(page, "☆</button>")
+        self.assertContains(page, 'name="csrfmiddlewaretoken"')
+
+        # Saved: filled star
+        self.user.favorite_maps.add(self.hmap)
+        page = self.client.get(detail)
+        self.assertTrue(page.context["map_is_favorite"])
+        self.assertContains(page, "★</button>")
+
+    def test_map_page_has_no_favorite_stars(self):
+        self.client.force_login(self.user)
+        data = self.client.get(reverse("map")).context["viewer_data"]
+        self.assertNotIn("signedIn", data)
+        self.assertTrue(all("favoriteUrl" not in e for e in data["maps"]))
 
 
 # === MAP MAKER ROLE ===

@@ -184,5 +184,35 @@
 /* Help text under form fields (e.g. on the Add map form) */
 .account-page .helptext { color: var(--muted); display: block; font-family: Arial, sans-serif; font-size: .82rem; margin-top: 4px; }
 
+/* Favorite star in the top-right corner of a map's page (signed in only):
+   empty star (☆) when not saved, filled gold star (★) when saved */
+.map-detail-card { position: relative; }
+
+.account-page .map-detail-card button.favorite-star {
+    background: none;
+    border: 0;
+    border-radius: 50%;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 1.6rem;
+    height: 40px;
+    line-height: 1;
+    padding: 0;
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    transition: color .15s ease, transform .15s ease;
+    width: 40px;
+}
+
+.account-page .map-detail-card button.favorite-star:hover { background: none; color: var(--gold); transform: scale(1.1); }
+.account-page .map-detail-card button.favorite-star[aria-pressed="true"] { color: var(--gold); }
+.account-page .map-detail-card button.favorite-star:disabled { cursor: wait; }
+.favorite-star:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+/* Only shows when saving fails */
+#favorite-status { margin: 0 0 8px; }
+#favorite-status:empty { display: none; }
+
 /* Edit / Delete row on a map's page (map makers and admins only) */
 .map-manage { border-top: 1px solid var(--line); gap: 16px; margin-top: 16px; padding-top: 16px; }

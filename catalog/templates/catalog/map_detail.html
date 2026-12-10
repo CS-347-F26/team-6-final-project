@@ -4,7 +4,7 @@
 {% block title %}{{ map.title }} ({{ map.year }}) | Then &amp; There{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=6">
 {% endblock %}
 
 {% block main_class %}account-page{% endblock %}
@@ -13,7 +13,23 @@
     <p class="eyebrow">{% trans "Historical map" %}</p>
     <h1>{{ map.title }}</h1>
 
-    <section class="card" aria-labelledby="map-details-heading">
+    <section class="card map-detail-card" aria-labelledby="map-details-heading">
+        {% if user.is_authenticated %}
+            <!-- Favorite star (top right): empty when not saved, filled when saved.
+                 Saved maps are listed on the profile page (favorite.js). -->
+            <button type="button" class="favorite-star"
+                    data-url="{% url 'favorite' 'map' map.pk %}"
+                    data-favorite="{{ map_is_favorite|yesno:'true,false' }}"
+                    data-on="{% trans 'Remove from favorites' %}"
+                    data-off="{% trans 'Add to favorites' %}"
+                    aria-pressed="{{ map_is_favorite|yesno:'true,false' }}"
+                    aria-label="{% if map_is_favorite %}{% trans 'Remove from favorites' %}{% else %}{% trans 'Add to favorites' %}{% endif %}"
+                    title="{% if map_is_favorite %}{% trans 'Remove from favorites' %}{% else %}{% trans 'Add to favorites' %}{% endif %}">{% if map_is_favorite %}★{% else %}☆{% endif %}</button>
+            <p id="favorite-status" class="muted" aria-live="polite"
+               data-error="{% trans "Couldn't update your favorites. Please try again." %}"></p>
+            {% csrf_token %}
+            <script src="{% static 'catalog/js/favorite.js' %}?v=2"></script>
+        {% endif %}
         <h2 id="map-details-heading">{% trans "Details" %}</h2>
         <dl class="details">
             <dt>{% trans "Year" %}</dt><dd>{{ map.year }}</dd>
