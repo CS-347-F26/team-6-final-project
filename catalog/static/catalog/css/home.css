@@ -88,7 +88,7 @@
 }
 
 .step-number {
-    color: var(--gold);
+    color: #70551f;
     font-family: Arial, sans-serif;
     font-size: .78rem;
     font-weight: 700;
