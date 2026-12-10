@@ -17,7 +17,7 @@
 
     // === BASE MAP ===
     const map = L.map("viewer-map");
-    window.addBasemap(map);
+    window.addBasemap(map, { labels: msg.basemaps });
 
     // Fallback view when there are no maps at all: downtown Harrisonburg
     const DEFAULT_VIEW = [38.4496, -78.8689];

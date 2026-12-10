@@ -29,6 +29,17 @@ MAX_CONTROL_POINTS = 50
 MAPS_PER_PAGE = 12
 
 
+# Names for the background-map switcher (basemap.js), translated for the page
+def _basemap_labels():
+    return {
+        "streets": _("Streets"),
+        "light": _("Light"),
+        "dark": _("Dark"),
+        "topo": _("Topographic"),
+        "satellite": _("Satellite"),
+    }
+
+
 @require_GET
 def home(request):
     """Render the About page and user guide."""
@@ -264,6 +275,7 @@ def map_view(request):
             "locateError": _("Couldn't get your location:"),
             "noneHere": _("No historical maps cover this area."),
             "showAll": _("Show all maps"),
+            "basemaps": _basemap_labels(),
         },
     }
     return render(
@@ -357,6 +369,7 @@ def georeference(request, pk):
             "cancelled": _("Pair cancelled."),
             "failed": _("Could not save:"),
             "remove": _("Remove pair"),
+            "basemaps": _basemap_labels(),
         },
     }
     # Admin look: the admin site's header, breadcrumbs, and colors (staff-only page)

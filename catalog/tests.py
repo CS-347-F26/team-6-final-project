@@ -442,6 +442,13 @@ class MapViewerTests(TestCase):
         self.assertContains(response, 'href="/"')
         self.assertContains(response, f'href="/?map={self.hmap.pk}"')
 
+    # The background-map switcher gets its (translatable) names from the page data
+    def test_basemap_names_are_passed_to_the_page(self):
+        response = self.client.get("/")
+        labels = response.context["viewer_data"]["messages"]["basemaps"]
+        self.assertEqual(set(labels), {"streets", "light", "dark", "topo", "satellite"})
+        self.assertContains(response, "catalog/js/basemap.js")
+
 
 # ---------------------------------------------------------------------------
 # Automatic placement: Helmert fit, GeoTIFFs, mapsnap/Allmaps import, volumes
