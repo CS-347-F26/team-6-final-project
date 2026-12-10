@@ -84,6 +84,21 @@ class MapSearchForm(forms.Form):
         ),
     )
 
+    # How the catalog is ordered and which kind of entry it shows. The defaults
+    # use an empty value so the search script leaves them out of the address.
+    SORT_CHOICES = (
+        ("", _("Oldest first")),
+        ("newest", _("Newest first")),
+        ("title", _("Title A–Z")),
+    )
+    KIND_CHOICES = (
+        ("", _("All maps")),
+        ("sets", _("Map sets (like Sanborn atlases)")),
+        ("single", _("Single maps")),
+    )
+    sort = forms.ChoiceField(label=_("Sort"), choices=SORT_CHOICES, required=False)
+    kind = forms.ChoiceField(label=_("Show"), choices=KIND_CHOICES, required=False)
+
     def clean_year(self):
         year = self.cleaned_data.get("year")
         if year is not None and (year < 1000 or year > 9999):

@@ -46,23 +46,84 @@ def home(request):
     return render(request, "catalog/home.html")
 
 
+# Builds the catalog's cards from the filtered maps: one per standalone map and
+# one per volume (holding whichever of its sheets matched), sorted as asked.
+def _catalog_entries(maps, sort):
+    map_url = reverse("map")
+    entries, by_volume = [], {}
+    for m in maps.order_by("pk"):  # pk order keeps a volume's sheets in import order
+        if m.volume_id is None:
+            placed = bool(m.is_georeferenced and m.corners)
+            entries.append(
+                {
+                    "kind": "single",
+                    "map": m,
+                    "title": m.title,
+                    "year": m.year,
+                    "source": m.source,
+                    "thumb": m.image.url if m.image else "",
+                    "placed": placed,
+                    "view_url": f"{map_url}?map={m.pk}" if placed else "",
+                }
+            )
+            continue
+        entry = by_volume.get(m.volume_id)
+        if entry is None:
+            entry = by_volume[m.volume_id] = {
+                "kind": "set",
+                "volume": m.volume,
+                "title": m.volume.title,
+                "year": m.volume.year,
+                "source": m.volume.source,
+                "thumb": m.image.url if m.image else "",
+                "placed": False,
+                "view_url": "",
+                "sheets": [],
+            }
+            entries.append(entry)
+        # "Harrisonburg Sanborn map, sheet 2" -> "sheet 2" (the card already has the title)
+        prefix = m.volume.title + ", "
+        m.sheet_label = m.title[len(prefix):] if m.title.startswith(prefix) else m.title
+        entry["sheets"].append(m)
+        if m.is_georeferenced and m.corners and not entry["placed"]:
+            entry["placed"] = True
+            entry["view_url"] = f"{map_url}?volume={m.volume_id}"
+
+    if sort == "newest":
+        entries.sort(key=lambda e: (-e["year"], e["title"].lower()))
+    elif sort == "title":
+        entries.sort(key=lambda e: (e["title"].lower(), e["year"]))
+    else:
+        entries.sort(key=lambda e: (e["year"], e["title"].lower()))
+    for entry in entries:
+        entry["decade"] = entry["year"] // 10 * 10
+    return entries
+
+
 @require_GET
 def map_list(request):
-    """Filter, paginate (12 per page), and render the historical maps catalog."""
+    """Filter, group, sort, paginate (12 per page), and render the maps catalog.
+
+    Sheets that belong to a volume (like a year of Sanborn maps) are shown as one
+    "map set" card instead of one card per sheet; other maps get a card each.
+    """
     # Only bind the form data if any search filter was provided.
-    search_keys = {"query", "year", "lat", "lng"}
+    search_keys = {"query", "year", "lat", "lng", "sort", "kind"}
     if any(k in request.GET for k in search_keys):
         form = MapSearchForm(request.GET)
     else:
         form = MapSearchForm()
 
-    maps = HistoricalMap.objects.all()
+    maps = HistoricalMap.objects.select_related("volume")
+    sort = ""
 
     if form.is_valid():
         query = form.cleaned_data.get("query")
         year = form.cleaned_data.get("year")
         lat = form.cleaned_data.get("lat")
         lng = form.cleaned_data.get("lng")
+        kind = form.cleaned_data.get("kind")
+        sort = form.cleaned_data.get("sort") or ""
 
         # Filter by name/location text in the title or source
         if query:
@@ -77,10 +138,17 @@ def map_list(request):
             maps = maps.filter(
                 south__lte=lat, north__gte=lat, west__lte=lng, east__gte=lng
             )
+
+        # Only map sets, or only maps that stand on their own
+        if kind == "sets":
+            maps = maps.filter(volume__isnull=False)
+        elif kind == "single":
+            maps = maps.filter(volume__isnull=True)
     elif form.is_bound:
         maps = HistoricalMap.objects.none()
 
-    paginator = Paginator(maps, MAPS_PER_PAGE)
+    entries = _catalog_entries(maps, sort)
+    paginator = Paginator(entries, MAPS_PER_PAGE)
     page_obj = paginator.get_page(request.GET.get("page"))
     page_range = list(
         paginator.get_elided_page_range(page_obj.number, on_each_side=2, on_ends=1)
@@ -96,6 +164,8 @@ def map_list(request):
         "is_paginated": page_obj.has_other_pages(),
         "querystring": query_params.urlencode(),
         "form": form,
+        # Decade headings only make sense when the list is in date order
+        "group_by_decade": sort != "title",
     }
 
     # Return only the updated map list + validation errors for dynamic fetch() searches

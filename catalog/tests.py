@@ -193,6 +193,38 @@ class HomePageTests(TestCase):
         self.assertContains(response, '<label for="id_lat">Latitud:</label>')
         self.assertContains(response, '<label for="id_lng">Longitud:</label>')
 
+    # The 68 seeded Sanborn sheets show as 8 "map set" cards, not 68 cards
+    def test_maps_page_groups_volume_sheets_into_sets(self):
+        response = self.client.get("/maps/", {"kind": "sets"})
+        entries = response.context["page_obj"].paginator.object_list
+        self.assertEqual(len(entries), MapVolume.objects.count())
+        self.assertTrue(all(e["kind"] == "set" for e in entries))
+        self.assertEqual(
+            sum(len(e["sheets"]) for e in entries),
+            HistoricalMap.objects.filter(volume__isnull=False).count(),
+        )
+        first = entries[0]
+        self.assertContains(response, f'href="/?volume={first["volume"].pk}"')
+        self.assertContains(response, "Map set")
+
+    def test_maps_page_show_and_sort_choices(self):
+        singles = self.client.get("/maps/", {"kind": "single"})
+        entries = singles.context["page_obj"].paginator.object_list
+        self.assertTrue(entries)
+        self.assertTrue(all(e["kind"] == "single" for e in entries))
+
+        years = [e["year"] for e in self.client.get("/maps/").context["page_obj"]]
+        self.assertEqual(years, sorted(years))
+        newest = [e["year"] for e in self.client.get("/maps/", {"sort": "newest"}).context["page_obj"]]
+        self.assertEqual(newest, sorted(newest, reverse=True))
+        by_title = self.client.get("/maps/", {"sort": "title"})
+        titles = [e["title"].lower() for e in by_title.context["page_obj"]]
+        self.assertEqual(titles, sorted(titles))
+        # Decade headings only appear in date order
+        self.assertFalse(by_title.context["group_by_decade"])
+        # An unknown choice is a form error, not a crash
+        self.assertEqual(self.client.get("/maps/", {"sort": "bogus"}).status_code, 200)
+
     def test_maps_page_lists_historical_maps(self):
         HistoricalMap.objects.create(
             title="Downtown Harrisonburg",

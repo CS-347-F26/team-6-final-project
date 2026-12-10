@@ -226,7 +226,26 @@
 .map-list {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+}
+
+/* "12 results" above the cards */
+.results-count {
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    font-size: .9rem;
+    margin: 0 0 8px;
+}
+
+/* Decade headings between groups of cards */
+.catalog-decade {
+    border-bottom: 1px solid var(--line);
+    color: var(--gold);
+    font-family: Arial, sans-serif;
+    font-size: .95rem;
+    letter-spacing: .08em;
+    margin: 28px 0 14px;
+    padding-bottom: 6px;
 }
 
 .map-card, .empty-state {
@@ -236,6 +255,32 @@
     padding: 22px;
 }
 
+/* Cards: picture on top, details below */
+.map-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+}
+
+/* A map set looks like a small stack of sheets */
+.map-card.is-set {
+    box-shadow: 4px 4px 0 -1px var(--white), 4px 4px 0 0 var(--line),
+                8px 8px 0 -1px var(--white), 8px 8px 0 0 var(--line);
+    margin: 0 8px 8px 0;
+}
+
+.map-thumb {
+    aspect-ratio: 16 / 10;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    display: block;
+    object-fit: cover;
+    width: 100%;
+}
+
+.map-card-body { padding: 16px 18px 18px; }
+
 .map-year {
     color: var(--accent);
     font-family: Arial, sans-serif;
@@ -244,13 +289,86 @@
     letter-spacing: .12em;
 }
 
-.map-card h3 { font-size: 1.35rem; font-weight: 400; margin: 10px 0; }
+.map-card h3 { font-size: 1.25rem; font-weight: 400; margin: 6px 0 4px; }
+.map-card h3 a { text-decoration: none; }
+.map-card h3 a:hover { text-decoration: underline; }
 
 .map-card p, .empty-state p {
     color: var(--muted);
     font-family: Arial, sans-serif;
     font-size: .9rem;
     line-height: 1.6;
+}
+
+.map-card p { margin: 4px 0; }
+.map-meta { font-weight: 700; }
+
+/* "On the map" / "Not placed yet" */
+.status-pill {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 2px 10px;
+}
+
+.status-pill.is-placed {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+}
+
+.map-card-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 10px !important;
+}
+
+.map-card-actions a { color: var(--accent-strong); }
+
+.card-button {
+    background: var(--green);
+    border-radius: 4px;
+    color: white !important;
+    font-weight: 700;
+    padding: 6px 12px;
+    text-decoration: none;
+}
+
+.card-button:hover { background: var(--green-dark); }
+
+/* A set's list of sheets, folded away */
+.map-sheets {
+    font-family: Arial, sans-serif;
+    font-size: .88rem;
+    margin-top: 10px;
+}
+
+.map-sheets summary { color: var(--accent-strong); cursor: pointer; }
+
+.map-sheets ul {
+    margin: 8px 0 0;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-left: 18px;
+}
+
+.map-sheets li { color: var(--muted); }
+
+/* The Show and Sort dropdowns match the search boxes */
+.search-field select {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--ink);
+    font: inherit;
+    min-height: 44px;
+    padding: 10px;
+    width: 100%;
 }
 
 .empty-state { max-width: 680px; }

@@ -1,18 +1,59 @@
 {% load i18n %}
 
 {% if maps %}
-    <div class="map-list">
-        {% for map in maps %}
-            <article class="map-card">
-                <span class="map-year">{{ map.year }}</span>
-                <h3><a href="{% url 'map_detail' map.pk %}">{{ map.title }}</a></h3>
-                {% if map.source %}<p>{% trans "Source:" %} {{ map.source }}</p>{% endif %}
-                <p>{% if map.is_georeferenced %}{% trans "Map alignment available" %}{% else %}{% trans "Map alignment in progress" %}{% endif %}</p>
-                {% if map.is_georeferenced and map.corners %}<p><a href="{% url 'map' %}?map={{ map.pk }}">{% trans "View on map" %}</a></p>{% endif %}
-                {% if user.is_staff %}<p><a href="{% url 'georeference' map.pk %}">{% trans "Georeference" %}</a></p>{% endif %}
-            </article>
-        {% endfor %}
-    </div>
+    <p class="results-count" aria-live="polite">
+        {% blocktrans count counter=page_obj.paginator.count %}{{ counter }} result{% plural %}{{ counter }} results{% endblocktrans %}
+    </p>
+    {% regroup maps by decade as decades %}
+    {% for group in decades %}
+        {% if group_by_decade %}<h3 class="catalog-decade">{% blocktrans with decade=group.grouper %}{{ decade }}s{% endblocktrans %}</h3>{% endif %}
+        <div class="map-list">
+            {% for entry in group.list %}
+                <article class="map-card{% if entry.kind == 'set' %} is-set{% endif %}">
+                    {% if entry.thumb %}
+                        <img class="map-thumb" src="{{ entry.thumb }}" alt="" loading="lazy">
+                    {% endif %}
+                    <div class="map-card-body">
+                        <span class="map-year">{{ entry.year }}</span>
+                        {% if entry.kind == "set" %}
+                            <h3>{{ entry.title }}</h3>
+                            <p class="map-meta">
+                                {% blocktrans count counter=entry.sheets|length %}Map set · {{ counter }} sheet{% plural %}Map set · {{ counter }} sheets{% endblocktrans %}
+                            </p>
+                        {% else %}
+                            <h3><a href="{% url 'map_detail' entry.map.pk %}">{{ entry.title }}</a></h3>
+                            <p class="map-meta">{% trans "Single map" %}</p>
+                        {% endif %}
+                        {% if entry.source %}<p class="map-source">{% trans "Source:" %} {{ entry.source }}</p>{% endif %}
+                        <p>
+                            {% if entry.placed %}
+                                <span class="status-pill is-placed">{% trans "On the map" %}</span>
+                            {% else %}
+                                <span class="status-pill">{% trans "Not placed yet" %}</span>
+                            {% endif %}
+                        </p>
+                        <p class="map-card-actions">
+                            {% if entry.view_url %}<a class="card-button" href="{{ entry.view_url }}">{% trans "View on map" %}</a>{% endif %}
+                            {% if entry.kind == "single" %}
+                                <a href="{% url 'map_detail' entry.map.pk %}">{% trans "Details" %}</a>
+                                {% if user.is_staff %}<a href="{% url 'georeference' entry.map.pk %}">{% trans "Georeference" %}</a>{% endif %}
+                            {% endif %}
+                        </p>
+                        {% if entry.kind == "set" %}
+                            <details class="map-sheets">
+                                <summary>{% blocktrans count counter=entry.sheets|length %}Show {{ counter }} sheet{% plural %}Show {{ counter }} sheets{% endblocktrans %}</summary>
+                                <ul>
+                                    {% for sheet in entry.sheets %}
+                                        <li><a href="{% url 'map_detail' sheet.pk %}">{{ sheet.sheet_label|capfirst }}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </details>
+                        {% endif %}
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% endfor %}
     {% if is_paginated %}
         <nav class="pagination" aria-label="{% trans 'Map catalog pages' %}">
             <p class="pagination-summary">

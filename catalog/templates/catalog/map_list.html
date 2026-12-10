@@ -4,7 +4,7 @@
 {% block title %}{% trans "Maps" %} | Then &amp; There{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'catalog/css/home.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'catalog/css/home.css' %}?v=7">
 {% endblock %}
 
 {% block content %}
@@ -22,5 +22,5 @@
             {% include "catalog/partials/map_search.html" %}
         </div>
     </section>
-    <script src="{% static 'catalog/js/search_validation.js' %}" defer></script>
+    <script src="{% static 'catalog/js/search_validation.js' %}?v=2" defer></script>
 {% endblock %}
