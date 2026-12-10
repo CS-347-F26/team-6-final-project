@@ -125,15 +125,7 @@
                 // Clicking the map that's already on turns it off
                 if (m.key === activeKey) hideMap(); else showMap(m.key);
             });
-            // Signed in: the map button and its favorite star sit together
-            if (data.signedIn) {
-                const group = document.createElement("span");
-                group.className = "map-choice-group";
-                group.append(button, favoriteButton(m));
-                buttonsEl.appendChild(group);
-            } else {
-                buttonsEl.appendChild(button);
-            }
+            buttonsEl.appendChild(button);
         });
 
         // No maps at all: keep the page's own "none aligned yet" message
@@ -150,50 +142,6 @@
             back.addEventListener("click", showAllMaps);
             emptyEl.appendChild(back);
         }
-    }
-
-    // === FAVORITES (signed-in visitors only) ===
-    // A star next to each map button: empty when not saved, filled when saved.
-    // Saved maps and volumes are listed on the visitor's profile page.
-    const csrfInput = document.querySelector("[name=csrfmiddlewaretoken]");
-
-    function paintStar(star, m) {
-        const label = m.year + " · " + m.title;
-        star.textContent = m.favorite ? "★" : "☆";
-        star.setAttribute("aria-pressed", String(m.favorite));
-        star.setAttribute("aria-label", (m.favorite ? msg.unfavorite : msg.favorite).replace("%s", label));
-        star.title = star.getAttribute("aria-label");
-    }
-
-    function favoriteButton(m) {
-        const star = document.createElement("button");
-        star.type = "button";
-        star.className = "favorite-star";
-        paintStar(star, m);
-        star.addEventListener("click", function () {
-            // Flip right away so it feels instant; undo it if the save fails
-            const wanted = !m.favorite;
-            m.favorite = wanted;
-            paintStar(star, m);
-            star.disabled = true;
-            fetch(m.favoriteUrl, {
-                method: "POST",
-                headers: { "Content-Type": "application/json", "X-CSRFToken": csrfInput ? csrfInput.value : "" },
-                body: JSON.stringify({ favorite: wanted }),
-            }).then(function (response) {
-                if (!response.ok) throw new Error(response.status);
-                return response.json();
-            }).then(function (result) {
-                m.favorite = result.favorite;
-            }).catch(function () {
-                m.favorite = !wanted;
-                statusEl.textContent = msg.favoriteError;
-            }).finally(function () {
-                star.disabled = false;
-                paintStar(star, m);
-            });
-        });
-        return star;
     }
 
     // Panning, zooming, and the GPS re-center all end in "moveend"

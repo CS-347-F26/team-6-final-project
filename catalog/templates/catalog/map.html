@@ -7,7 +7,7 @@
     <!-- Leaflet map library (pinned version + integrity hash) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="">
-    <link rel="stylesheet" href="{% static 'catalog/css/map.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'catalog/css/map.css' %}?v=5">
 {% endblock %}
 
 {% block content %}
@@ -55,7 +55,6 @@
 
     <!-- Data for the page script: aligned maps, which one to show, translated messages -->
     {{ viewer_data|json_script:"viewer-data" }}
-    {% if user.is_authenticated %}{% csrf_token %}{% endif %}
 
     <!-- Leaflet, the rotated-image plugin, the shared base map, then this page's script -->
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
@@ -63,6 +62,6 @@
     <script src="https://unpkg.com/leaflet-imageoverlay-rotated@0.2.1/Leaflet.ImageOverlay.Rotated.js"
             integrity="sha384-7oBmAX73N5DMKPSTLhXDB3qYFCIcDn1NtkLTsqtvLbzJjwYn/GF+0TnSMG6o4Bg9" crossorigin=""></script>
     <script src="{% static 'catalog/js/basemap.js' %}"></script>
-    <script src="{% static 'catalog/js/map.js' %}?v=2"></script>
+    <script src="{% static 'catalog/js/map.js' %}?v=3"></script>
 </section>
 {% endblock %}

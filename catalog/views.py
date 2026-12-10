@@ -174,7 +174,11 @@ def map_delete(request, pk):
 def map_detail(request, pk):
     """Render metadata, alignment status, and viewer links for a single map."""
     hmap = get_object_or_404(HistoricalMap.objects.select_related("volume"), pk=pk)
-    return render(request, "catalog/map_detail.html", {"map": hmap})
+    context = {"map": hmap}
+    # Signed-in visitors get a favorite star: is this map already saved?
+    if request.user.is_authenticated:
+        context["map_is_favorite"] = request.user.favorite_maps.filter(pk=hmap.pk).exists()
+    return render(request, "catalog/map_detail.html", context)
 
 
 @require_GET
@@ -232,17 +236,6 @@ def map_view(request):
         entries + list(by_volume.values()), key=lambda e: (e["year"], e["title"])
     )
 
-    # Signed-in visitors get a star on each button: where to save it, and whether it's on
-    signed_in = request.user.is_authenticated
-    if signed_in:
-        fav_maps = set(request.user.favorite_maps.values_list("pk", flat=True))
-        fav_volumes = set(request.user.favorite_volumes.values_list("pk", flat=True))
-        for e in entries:
-            kind, pk = e["key"].split("-")
-            pk = int(pk)
-            e["favoriteUrl"] = reverse("favorite", args=[kind, pk])
-            e["favorite"] = pk in (fav_maps if kind == "map" else fav_volumes)
-
     # Start on the requested map or volume if it's offered; otherwise nothing is
     # picked yet and the page zooms out to show every button
     keys = {e["key"] for e in entries}
@@ -271,11 +264,7 @@ def map_view(request):
             "locateError": _("Couldn't get your location:"),
             "noneHere": _("No historical maps cover this area."),
             "showAll": _("Show all maps"),
-            "favorite": _("Add %s to favorites"),
-            "unfavorite": _("Remove %s from favorites"),
-            "favoriteError": _("Couldn't update your favorites. Please try again."),
         },
-        "signedIn": signed_in,
     }
     return render(
         request,
@@ -420,7 +409,7 @@ def profile(request):
     return render(request, "catalog/profile.html", {"favorites": favorites})
 
 
-# Star or un-star a map or volume (the star buttons on the map page).
+# Star or un-star a map or volume (the favorite buttons on a map's details page).
 # POST {"favorite": true|false}; answers {"favorite": <new state>}.
 @require_http_methods(["POST"])
 def favorite(request, kind, pk):
