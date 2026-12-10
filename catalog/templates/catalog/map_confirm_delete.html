@@ -1,0 +1,25 @@
+{% extends "base_generic.html" %}
+{% load i18n static %}
+
+{# Confirmation before a map maker (or admin) deletes a map. #}
+
+{% block title %}{% trans "Delete map" %} | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=4">
+{% endblock %}
+
+{% block main_class %}account-page{% endblock %}
+
+{% block content %}
+    <p class="eyebrow">{% trans "Map makers" %}</p>
+    <h1>{% trans "Delete map" %}</h1>
+    <form class="card" method="post">
+        {% csrf_token %}
+        <p>{% blocktrans with name=map %}This permanently deletes <strong>{{ name }}</strong>, including its placement on the map. It will also disappear from everyone's favorites. This can't be undone.{% endblocktrans %}</p>
+        <p class="actions">
+            <button class="button danger" type="submit">{% trans "Yes, delete this map" %}</button>
+            <a class="header-link" href="{% url 'map_detail' map.pk %}">{% trans "Cancel" %}</a>
+        </p>
+    </form>
+{% endblock %}

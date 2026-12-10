@@ -4,7 +4,7 @@ import math
 from django.contrib import admin, messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth import logout
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
@@ -15,7 +15,13 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.http import require_GET, require_http_methods
 
-from .forms import MapSearchForm, ProfileForm
+from .autoplace import try_auto_place
+from .forms import (
+    HistoricalMapEditForm,
+    HistoricalMapForm,
+    MapSearchForm,
+    ProfileForm,
+)
 from .georef import apply_georeference
 from .models import ControlPoint, HistoricalMap, MapVolume
 
@@ -103,6 +109,65 @@ def map_list(request):
         )
 
     return render(request, "catalog/map_list.html", context)
+
+
+# === ADD A MAP (map makers and admins) ===
+# Map makers are users in the "Map makers" group (see migration 0013), which
+# grants catalog.add_historicalmap. Signed-out visitors are sent to log in;
+# signed-in users without the role get 403.
+@login_required
+@permission_required("catalog.add_historicalmap", raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def map_create(request):
+    form = HistoricalMapForm(request.POST or None, request.FILES or None)
+    if request.method == "POST" and form.is_valid():
+        hmap = form.save()
+        # Same as the admin: try to place the new map from its own coordinates
+        try:
+            result = try_auto_place(hmap)
+        except (OSError, ValueError):
+            result = "manual"
+        if result == "placed":
+            messages.success(
+                request, _("“%s” was added and placed on the map automatically.") % hmap
+            )
+        else:
+            messages.success(
+                request,
+                _("“%s” was added. It will appear on the map once it has been placed.")
+                % hmap,
+            )
+        return redirect(hmap)
+    return render(request, "catalog/map_form.html", {"form": form})
+
+
+# Edit a map's details (map makers and admins). The image stays as it is.
+@login_required
+@permission_required("catalog.change_historicalmap", raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def map_update(request, pk):
+    hmap = get_object_or_404(HistoricalMap, pk=pk)
+    form = HistoricalMapEditForm(request.POST or None, instance=hmap)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, _("“%s” was updated.") % hmap)
+        return redirect(hmap)
+    return render(request, "catalog/map_form.html", {"form": form, "map": hmap})
+
+
+# Permanently delete a map (GET asks, POST deletes). Its control points go with
+# it, and it disappears from everyone's favorites.
+@login_required
+@permission_required("catalog.delete_historicalmap", raise_exception=True)
+@require_http_methods(["GET", "POST"])
+def map_delete(request, pk):
+    hmap = get_object_or_404(HistoricalMap, pk=pk)
+    if request.method == "POST":
+        name = str(hmap)
+        hmap.delete()
+        messages.success(request, _("“%s” was deleted.") % name)
+        return redirect("map_list")
+    return render(request, "catalog/map_confirm_delete.html", {"map": hmap})
 
 
 @require_GET

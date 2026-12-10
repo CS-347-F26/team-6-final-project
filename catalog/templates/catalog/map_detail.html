@@ -4,7 +4,7 @@
 {% block title %}{{ map.title }} ({{ map.year }}) | Then &amp; There{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=2">
+    <link rel="stylesheet" href="{% static 'catalog/css/profile.css' %}?v=4">
 {% endblock %}
 
 {% block main_class %}account-page{% endblock %}
@@ -53,5 +53,15 @@
             {% endif %}
             <a class="header-link" href="{% url 'map_list' %}">{% trans "All maps" %}</a>
         </p>
+        {% if perms.catalog.change_historicalmap or perms.catalog.delete_historicalmap %}
+            <p class="actions map-manage">
+                {% if perms.catalog.change_historicalmap %}
+                    <a class="button" href="{% url 'map_update' map.pk %}">{% trans "Edit" %}</a>
+                {% endif %}
+                {% if perms.catalog.delete_historicalmap %}
+                    <a class="danger-link" href="{% url 'map_delete' map.pk %}">{% trans "Delete" %}</a>
+                {% endif %}
+            </p>
+        {% endif %}
     </section>
 {% endblock %}

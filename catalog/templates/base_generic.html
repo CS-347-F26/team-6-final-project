@@ -29,6 +29,9 @@
             {% else %}
                 <a class="header-link" href="{% url 'account_login' %}?next={{ request.path|urlencode }}">{% trans "Log in" %}</a>
             {% endif %}
+            {% if perms.catalog.add_historicalmap %}
+                <a class="header-link" href="{% url 'map_create' %}">{% trans "Add map" %}</a>
+            {% endif %}
         </nav>
     </header>
 

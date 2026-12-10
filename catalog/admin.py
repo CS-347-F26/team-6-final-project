@@ -1,12 +1,29 @@
 from django.contrib import admin, messages
+from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.urls import reverse
 from django.utils.html import format_html
 
 from .autoplace import try_auto_place
 from .models import ControlPoint, HistoricalMap, MapVolume, User
 
-# Register your models here.
-admin.site.register(User)
+# Django's standard user screens (safe password handling, group checkboxes),
+# plus this project's extra fields. To make someone a map maker, open their
+# user page and add them to the "Map makers" group; they don't need staff status.
+@admin.register(User)
+class UserAdmin(BaseUserAdmin):
+    fieldsets = BaseUserAdmin.fieldsets + (
+        ("Profile", {"fields": ("avatar", "favorite_maps", "favorite_volumes")}),
+    )
+    filter_horizontal = BaseUserAdmin.filter_horizontal + (
+        "favorite_maps",
+        "favorite_volumes",
+    )
+    list_display = BaseUserAdmin.list_display + ("is_map_maker",)
+    list_filter = BaseUserAdmin.list_filter + ("groups",)
+
+    @admin.display(boolean=True, description="Map maker")
+    def is_map_maker(self, obj):
+        return obj.groups.filter(name="Map makers").exists()
 
 
 # Control points edited right inside a map's admin page
