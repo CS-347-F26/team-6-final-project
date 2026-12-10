@@ -7,9 +7,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{% block meta_description %}{% trans 'Explore the history of the places around you through historical maps.' %}{% endblock %}">
     <title>{% block title %}{% trans "Then & There | History Maps" %}{% endblock %}</title>
-    
+    <script>
+        try {
+            if (localStorage.getItem("theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        } catch (e) {}
+    </script>
+
     <!-- Base CSS used globally -->
-    <link rel="stylesheet" href="{% static 'catalog/css/base.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'catalog/css/base.css' %}?v=5">
     {% block extra_css %}{% endblock %}
 </head>
 <body>

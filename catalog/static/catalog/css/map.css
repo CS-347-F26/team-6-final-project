@@ -22,7 +22,7 @@
 .link-button {
     background: none;
     border: 0;
-    color: var(--green);
+    color: var(--accent);
     cursor: pointer;
     font: inherit;
     padding: 0;
@@ -80,7 +80,7 @@
     max-width: 70ch;
 }
 
-.viewer-intro a { color: var(--green); }
+.viewer-intro a { color: var(--accent); }
 
 /* === MAP BUTTONS (maps in view) === */
 .viewer-choices {
@@ -103,9 +103,9 @@
 /* Outlined when off, filled green when its map is showing */
 .map-choice {
     background: var(--white);
-    border: 2px solid var(--green);
+    border: 2px solid var(--accent);
     border-radius: 999px;
-    color: var(--green);
+    color: var(--accent);
     cursor: pointer;
     font: 700 .9rem Arial, sans-serif;
     padding: 8px 16px;
@@ -115,7 +115,8 @@
 
 .map-choice[aria-pressed="true"] {
     background: var(--green);
-    color: var(--white);
+    border-color: var(--green);
+    color: white;
 }
 
 .map-choice:focus-visible,
@@ -156,11 +157,11 @@
 .map-help-button {
     align-items: center;
     background: var(--green);
-    border: 2px solid var(--white);
+    border: 2px solid white;
     border-radius: 50%;
     bottom: 14px;
     box-shadow: 0 2px 6px rgb(0 0 0 / 28%);
-    color: var(--white);
+    color: white;
     display: flex;
     font: 700 1.15rem Arial, sans-serif;
     height: 38px;

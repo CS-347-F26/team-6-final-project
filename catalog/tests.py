@@ -129,6 +129,16 @@ class HomePageTests(TestCase):
         self.assertContains(response, "Language")
         self.assertContains(response, 'action="/i18n/setlang/"')
 
+    def test_settings_page_has_light_dark_mode_toggle(self):
+        response = self.client.get("/settings/")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Appearance")
+        self.assertContains(response, 'id="theme-toggle"')
+        self.assertContains(response, 'role="switch"')
+        self.assertContains(response, "catalog/js/theme.js")
+        self.assertContains(response, 'localStorage.getItem("theme")')
+
     def test_selecting_spanish_translates_settings_and_homepage(self):
         # The maps page only shows the empty-state text when there are no maps
         HistoricalMap.objects.all().delete()

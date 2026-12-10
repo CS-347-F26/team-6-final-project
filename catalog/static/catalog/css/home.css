@@ -1,8 +1,6 @@
 /* Hero: two-column grid (copy | art), stacking on narrow screens */
 .hero {
-    background:
-        radial-gradient(ellipse at 82% 18%, rgb(196 174 124 / 20%), transparent 34%),
-        linear-gradient(120deg, #e8ebdf, #f3efe3 68%, #e8e4d7);
+    background: var(--hero-bg);
     border-bottom: 1px solid var(--line);
     overflow: hidden; /* clips the tilted art at the edge */
 }
@@ -31,7 +29,7 @@
 }
 
 .hero-description {
-    color: #48564e;
+    color: var(--hero-desc);
     font-family: Arial, sans-serif;
     font-size: 1.08rem;
     line-height: 1.7;
@@ -143,7 +141,7 @@
 
 /* Maps */
 .maps {
-    background: #eeece3;
+    background: var(--surface-subtle);
     padding: 58px 28px 72px;
     scroll-margin-top: 20px;
 }
@@ -180,6 +178,7 @@
 }
 
 .search-field input {
+    background: var(--white);
     border: 1px solid var(--line);
     border-radius: 3px;
     color: var(--ink);
@@ -218,7 +217,7 @@
 }
 
 .clear-search {
-    color: var(--green-dark);
+    color: var(--accent-strong);
     font-family: Arial, sans-serif;
     padding: 12px 8px;
     text-underline-offset: 4px;
@@ -238,7 +237,7 @@
 }
 
 .map-year {
-    color: var(--green);
+    color: var(--accent);
     font-family: Arial, sans-serif;
     font-size: .78rem;
     font-weight: 700;
@@ -286,7 +285,7 @@
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: 4px;
-    color: var(--green-dark);
+    color: var(--accent-strong);
     display: inline-flex;
     font-size: .9rem;
     font-weight: 700;

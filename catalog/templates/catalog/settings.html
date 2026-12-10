@@ -4,7 +4,7 @@
 {% block title %}{% trans "Settings | Then & There" %}{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'catalog/css/settings.css' %}">
+    <link rel="stylesheet" href="{% static 'catalog/css/settings.css' %}?v=2">
 {% endblock %}
 
 {% block main_class %}settings{% endblock %}
@@ -15,7 +15,34 @@
     <p class="settings-intro">
         {% trans "Manage your experience exploring historical places." %}
     </p>
-    
+
+    <section class="theme-card" aria-labelledby="appearance-heading">
+        <div class="theme-copy">
+            <h2 id="appearance-heading">{% trans "Appearance" %}</h2>
+            <p id="theme-status"
+               class="theme-status"
+               aria-live="polite"
+               data-light-text="{% trans 'Light mode is active.' %}"
+               data-dark-text="{% trans 'Dark mode is active.' %}">
+                {% trans "Light mode is active." %}
+            </p>
+        </div>
+        <button id="theme-toggle"
+                class="theme-toggle"
+                type="button"
+                role="switch"
+                aria-checked="false"
+                aria-labelledby="appearance-heading"
+                aria-describedby="theme-status"
+                data-light-label="{% trans 'Light' %}"
+                data-dark-label="{% trans 'Dark' %}">
+            <span class="theme-track" aria-hidden="true">
+                <span class="theme-thumb"></span>
+            </span>
+            <span id="theme-toggle-text" class="theme-toggle-text">{% trans "Light" %}</span>
+        </button>
+    </section>
+
     <form class="language-form" action="{% url 'set_language' %}" method="post">
         {% csrf_token %}
         <input type="hidden" name="next" value="{{ request.path }}">
@@ -36,4 +63,5 @@
             {% trans "Options for location and map preferences are not available yet. For now, you can head back and explore the historical map collection." %}
         </p>
     </section>
+    <script src="{% static 'catalog/js/theme.js' %}" defer></script>
 {% endblock %}
