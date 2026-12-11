@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib.auth.models import AbstractUser
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
@@ -106,6 +107,17 @@ class HistoricalMap(models.Model):
     # Set automatically when the map is first added
     created_at = models.DateTimeField(auto_now_add=True)
 
+    # Who uploaded the map (empty for seeded/imported maps, or if that account
+    # was deleted). Map makers may place only the maps they added.
+    added_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="maps_added",
+    )
+
     class Meta:
         # Show maps oldest to newest, then alphabetically
         ordering = ("year", "title")
@@ -139,6 +151,19 @@ class HistoricalMap(models.Model):
     def get_absolute_url(self):
         """Return the canonical RESTful URL for this historical map."""
         return reverse("map_detail", args=[self.pk])
+
+    # May this user open the georeferencing tool for this map? Admins (staff) can
+    # place any map; map makers (who can edit maps) only the ones they added.
+    def can_be_placed_by(self, user):
+        if not user.is_authenticated:
+            return False
+        if user.is_staff:
+            return True
+        return (
+            self.added_by_id is not None
+            and self.added_by_id == user.pk
+            and user.has_perm("catalog.change_historicalmap")
+        )
 
 
 # === CONTROL POINT ===

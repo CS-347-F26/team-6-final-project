@@ -1,10 +1,10 @@
 import json
 import math
 
-from django.contrib import admin, messages
-from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
@@ -153,6 +153,11 @@ def map_list(request):
     page_range = list(
         paginator.get_elided_page_range(page_obj.number, on_each_side=2, on_ends=1)
     )
+    # "Place on map" links for the maps this visitor may place
+    for entry in page_obj:
+        entry["can_place"] = entry["kind"] == "single" and entry["map"].can_be_placed_by(
+            request.user
+        )
     query_params = request.GET.copy()
     query_params.pop("page", None)
 
@@ -202,6 +207,7 @@ def map_list(request):
 def map_create(request):
     form = HistoricalMapForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
+        form.instance.added_by = request.user  # lets them place it with the tool
         hmap = form.save()
         # Same as the admin: try to place the new map from its own coordinates
         try:
@@ -212,12 +218,23 @@ def map_create(request):
             messages.success(
                 request, _("“%s” was added and placed on the map automatically.") % hmap
             )
-        else:
+            return redirect(hmap)
+        # Not placed automatically: go straight to the tool to place it by hand
+        if hmap.can_be_placed_by(request.user):
             messages.success(
                 request,
-                _("“%s” was added. It will appear on the map once it has been placed.")
+                _(
+                    "“%s” was added. Now place it: match at least 3 spots on the "
+                    "scan with the same spots on today's map."
+                )
                 % hmap,
             )
+            return redirect("georeference", pk=hmap.pk)
+        messages.success(
+            request,
+            _("“%s” was added. It will appear on the map once it has been placed.")
+            % hmap,
+        )
         return redirect(hmap)
     return render(request, "catalog/map_form.html", {"form": form})
 
@@ -255,7 +272,8 @@ def map_delete(request, pk):
 def map_detail(request, pk):
     """Render metadata, alignment status, and viewer links for a single map."""
     hmap = get_object_or_404(HistoricalMap.objects.select_related("volume"), pk=pk)
-    context = {"map": hmap}
+    # can_place: show the "Place on map" button (admins, or the map maker who added it)
+    context = {"map": hmap, "can_place": hmap.can_be_placed_by(request.user)}
     # Signed-in visitors get a favorite star: is this map already saved?
     if request.user.is_authenticated:
         context["map_is_favorite"] = request.user.favorite_maps.filter(pk=hmap.pk).exists()
@@ -372,14 +390,18 @@ def map_view(request):
     )
 
 
-# === GEOREFERENCE TOOL (staff only) ===
-# GET: shows the scan next to a live map so staff can click matching points.
+# === GEOREFERENCE TOOL (admins, and map makers for the maps they added) ===
+# A page of the main app that isn't in the navigation: it's reached from a map's
+# details page, its card in the catalog, the admin, or right after uploading.
+# GET: shows the scan next to a live map so the user can click matching points.
 # POST: receives the points as JSON, replaces the map's control points, fits the
 # alignment, and answers with the overlay corners and error (or a 400 + message).
-@staff_member_required
+@login_required
 @require_http_methods(["GET", "POST"])
 def georeference(request, pk):
     hmap = get_object_or_404(HistoricalMap, pk=pk)
+    if not hmap.can_be_placed_by(request.user):
+        raise PermissionDenied
 
     if request.method == "POST":
         # Parse and check every point before touching the database
@@ -454,15 +476,10 @@ def georeference(request, pk):
             "basemaps": _basemap_labels(),
         },
     }
-    # Admin look: the admin site's header, breadcrumbs, and colors (staff-only page)
     context = {
-        **admin.site.each_context(request),
-        "is_nav_sidebar_enabled": False,  # the two maps need the full width
-        "title": _("Georeference %(map)s") % {"map": hmap},
-        "opts": HistoricalMap._meta,
         "map": hmap,
         "tool_data": tool_data,
-        "change_url": reverse("admin:catalog_historicalmap_change", args=[hmap.pk]),
+        "detail_url": hmap.get_absolute_url(),
         "view_url": reverse("map") + f"?map={hmap.pk}",
     }
     return render(request, "catalog/georeference.html", context)

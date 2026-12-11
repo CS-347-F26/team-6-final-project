@@ -1,65 +1,49 @@
-{% extends "admin/base_site.html" %}
+{% extends "base_generic.html" %}
 {% load i18n static %}
 
-{# Staff-only georeferencing tool. Built on the admin site's own template so it #}
-{# looks like the rest of the admin (header, breadcrumbs, colors, dark mode),   #}
-{# not like the public pages.                                                  #}
+{# Georeferencing tool: a page of the main app that isn't in the navigation. #}
+{# Admins can open it for any map; map makers for the maps they added.       #}
+{# Reached from the map's details page, its catalog card, the admin, or      #}
+{# straight after uploading a map that couldn't be placed automatically.    #}
 
-{% block extrastyle %}
-    {{ block.super }}
+{% block title %}{% trans "Place on map" %}: {{ map.title }} | Then &amp; There{% endblock %}
+
+{% block extra_css %}
+    <meta name="robots" content="noindex">
     <!-- Leaflet map library (pinned version + integrity hash) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
           integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="">
-    <link rel="stylesheet" href="{% static 'catalog/css/georef-admin.css' %}">
-{% endblock %}
-
-{% block bodyclass %}{{ block.super }} georef-admin-page{% endblock %}
-
-{% block breadcrumbs %}
-<div class="breadcrumbs">
-    <a href="{% url 'admin:index' %}">{% trans "Home" %}</a>
-    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
-    &rsaquo; <a href="{% url 'admin:catalog_historicalmap_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
-    &rsaquo; <a href="{{ change_url }}">{{ map }}</a>
-    &rsaquo; {% trans "Georeference" %}
-</div>
+    <link rel="stylesheet" href="{% static 'catalog/css/georef.css' %}?v=1">
 {% endblock %}
 
 {% block content %}
-<div id="content-main" class="georef-admin">
+<div class="georef-page">
+
+    <a class="georef-back" href="{{ detail_url }}">&lsaquo; {% blocktrans with title=map.title %}Back to {{ title }}{% endblocktrans %}</a>
+    <p class="eyebrow">{% trans "Placing a map" %}</p>
+    <h1>{{ map.title }} <span class="georef-year">({{ map.year }})</span></h1>
 
     <!-- Which map, and where it stands -->
-    <div class="module georef-summary">
-        <table>
-            <tr>
-                <th scope="row">{% trans "Map" %}</th>
-                <td>{{ map.title }} ({{ map.year }})</td>
-            </tr>
-            <tr>
-                <th scope="row">{% trans "Scan size" %}</th>
-                <td>{{ map.image.width }} × {{ map.image.height }} px</td>
-            </tr>
-            <tr>
-                <th scope="row">{% trans "Status" %}</th>
-                <td>
-                    {% if map.is_georeferenced %}
-                        <img src="{% static 'admin/img/icon-yes.svg' %}" alt="">
-                        {% blocktrans count counter=map.control_points.count %}Placed using {{ counter }} pair{% plural %}Placed using {{ counter }} pairs{% endblocktrans %}{% if map.rms_error is not None %}, {% blocktrans with error=map.rms_error|floatformat:1 %}average error ± {{ error }} m{% endblocktrans %}{% endif %}.
-                        <a href="{{ view_url }}">{% trans "View on the public map" %}</a>
-                    {% else %}
-                        <img src="{% static 'admin/img/icon-no.svg' %}" alt="">
-                        {% trans "Not placed yet. It won't appear on the public map until you fit and save it." %}
-                    {% endif %}
-                </td>
-            </tr>
-        </table>
-        <ul class="object-tools">
-            <li><a href="{{ change_url }}">{% trans "Edit map details" %}</a></li>
-        </ul>
-    </div>
+    <section class="georef-card georef-summary" aria-label="{% trans 'Map status' %}">
+        <dl>
+            <dt>{% trans "Scan size" %}</dt>
+            <dd>{{ map.image.width }} × {{ map.image.height }} px</dd>
+            <dt>{% trans "Status" %}</dt>
+            <dd>
+                {% if map.is_georeferenced %}
+                    <span class="status-dot is-placed" aria-hidden="true"></span>
+                    {% blocktrans count counter=map.control_points.count %}Placed using {{ counter }} pair{% plural %}Placed using {{ counter }} pairs{% endblocktrans %}{% if map.rms_error is not None %}, {% blocktrans with error=map.rms_error|floatformat:1 %}average error ± {{ error }} m{% endblocktrans %}{% endif %}.
+                    <a href="{{ view_url }}">{% trans "View on the map" %}</a>
+                {% else %}
+                    <span class="status-dot" aria-hidden="true"></span>
+                    {% trans "Not placed yet. It won't appear on the map until you fit and save it." %}
+                {% endif %}
+            </dd>
+        </dl>
+    </section>
 
     <!-- Short version of the steps; the full guide is below the maps -->
-    <div class="module georef-quick">
+    <section class="georef-card georef-quick">
         <h2>{% trans "Quick steps" %}</h2>
         <ol>
             <li>{% trans "Zoom in on the scan (left) and click a spot that still exists today, like the center of a street intersection." %}</li>
@@ -68,34 +52,35 @@
             <li>{% trans "Press Fit & save. The scan appears over today's map; check it with the opacity slider." %}</li>
             <li>{% trans "If the average error is high, remove the worst pair and fit again. See the guide below for details." %}</li>
         </ol>
-    </div>
+        <p class="georef-tip">{% trans "Tip: the Layers button on today's map switches to a satellite view, which helps you match buildings." %}</p>
+    </section>
 
     <!-- Status line; screen readers announce changes -->
     <p id="georef-status" class="georef-status" aria-live="polite"></p>
 
     <!-- The two maps side by side (stacked on small screens) -->
     <div class="georef-panes">
-        <div class="module">
+        <section class="georef-card georef-pane">
             <h2 id="scan-label">{% trans "1. Scanned map: click a spot" %}</h2>
             <div id="scan-map" class="georef-map" role="application" aria-labelledby="scan-label"></div>
-        </div>
-        <div class="module">
+        </section>
+        <section class="georef-card georef-pane">
             <h2 id="world-label">{% trans "2. Today's map: click the same spot" %}</h2>
             <div id="world-map" class="georef-map" role="application" aria-labelledby="world-label"></div>
-        </div>
+        </section>
     </div>
 
     <!-- Save, cancel a half-made pair, and preview opacity -->
-    <div class="submit-row georef-toolbar">
-        <button type="button" id="save-points" class="button default" disabled>{% trans "Fit & save" %}</button>
-        <button type="button" id="cancel-pending" class="button" disabled>{% trans "Cancel unmatched click (Esc)" %}</button>
+    <div class="georef-toolbar">
+        <button type="button" id="save-points" class="button" disabled>{% trans "Fit & save" %}</button>
+        <button type="button" id="cancel-pending" class="button button-secondary" disabled>{% trans "Cancel unmatched click (Esc)" %}</button>
         <label for="preview-opacity">{% trans "Preview opacity" %}</label>
         <input type="range" id="preview-opacity" min="0" max="1" step="0.05" value="0.6">
     </div>
 
     <div class="georef-lower">
         <!-- The list of pairs, with remove buttons -->
-        <div class="module georef-points">
+        <section class="georef-card georef-points">
             <table>
                 <caption>{% trans "Control points" %}</caption>
                 <thead>
@@ -108,11 +93,11 @@
                 </thead>
                 <tbody id="points-body"></tbody>
             </table>
-            <p class="help">{% trans "Pairs are only saved when you press Fit & save. Saving replaces every pair saved before." %}</p>
-        </div>
+            <p class="georef-help">{% trans "Pairs are only saved when you press Fit & save. Saving replaces every pair saved before." %}</p>
+        </section>
 
         <!-- The full how-to -->
-        <div class="module georef-guide">
+        <section class="georef-card georef-guide">
             <h2>{% trans "Georeferencing guide" %}</h2>
 
             <details open>
@@ -242,8 +227,9 @@
                         outward along the street grid.
                     {% endblocktrans %}</li>
                     <li>{% blocktrans trimmed %}
-                        <strong>Hide a bad map from the public:</strong> on the map's
-                        admin page, untick “Is georeferenced”.
+                        <strong>Hide a bad map from the public:</strong> ask an admin
+                        to untick “Is georeferenced” on the map's admin page, or delete
+                        the map from its details page and add it again.
                     {% endblocktrans %}</li>
                 </ul>
             </details>
@@ -258,7 +244,7 @@
                     tool for ordinary scans, or to fix an automatic placement.
                 {% endblocktrans %}</p>
             </details>
-        </div>
+        </section>
     </div>
 </div>
 
@@ -272,5 +258,5 @@
 <script src="https://unpkg.com/leaflet-imageoverlay-rotated@0.2.1/Leaflet.ImageOverlay.Rotated.js"
         integrity="sha384-7oBmAX73N5DMKPSTLhXDB3qYFCIcDn1NtkLTsqtvLbzJjwYn/GF+0TnSMG6o4Bg9" crossorigin=""></script>
 <script src="{% static 'catalog/js/basemap.js' %}?v=4"></script>
-<script src="{% static 'catalog/js/georeference.js' %}?v=2"></script>
+<script src="{% static 'catalog/js/georeference.js' %}?v=3"></script>
 {% endblock %}

@@ -48,6 +48,7 @@ class HistoricalMapAdmin(admin.ModelAdmin):
     inlines = (ControlPointInline,)
     # Fitted values are computed by the georeference tool, so they're read-only here
     readonly_fields = (
+        "added_by",
         "georeference_link",
         "area_covered",
         "corners",
@@ -60,7 +61,7 @@ class HistoricalMapAdmin(admin.ModelAdmin):
 
     # New addition: Grouping fields into sections in the detail view
     fieldsets = (
-        ("Basic Information", {"fields": ("title", "year", "source", "volume")}),
+        ("Basic Information", {"fields": ("title", "year", "source", "volume", "added_by")}),
         (
             "Map File",
             {
@@ -105,6 +106,8 @@ class HistoricalMapAdmin(admin.ModelAdmin):
     # When a new map is added, try to place it automatically; if that can't be
     # done, point staff at the manual tool instead
     def save_model(self, request, obj, form, change):
+        if not change:
+            obj.added_by = request.user
         super().save_model(request, obj, form, change)
         if change or "image" not in form.changed_data:
             return

@@ -36,7 +36,7 @@
                             {% if entry.view_url %}<a class="card-button" href="{{ entry.view_url }}">{% trans "View on map" %}</a>{% endif %}
                             {% if entry.kind == "single" %}
                                 <a href="{% url 'map_detail' entry.map.pk %}">{% trans "Details" %}</a>
-                                {% if user.is_staff %}<a href="{% url 'georeference' entry.map.pk %}">{% trans "Georeference" %}</a>{% endif %}
+                                {% if entry.can_place %}<a href="{% url 'georeference' entry.map.pk %}">{% if entry.placed %}{% trans "Adjust placement" %}{% else %}{% trans "Place on map" %}{% endif %}</a>{% endif %}
                             {% endif %}
                         </p>
                         {% if entry.kind == "set" %}

@@ -1,0 +1,251 @@
+/* Georeferencing tool (admins, and map makers for the maps they added).
+   A page of the main site, so it uses the site's color variables from base.css,
+   which also switch for dark mode. */
+
+.georef-page {
+    font-family: Arial, sans-serif;
+    margin: 0 auto;
+    max-width: 1600px;
+    padding: 8px 24px 40px;
+}
+
+.georef-back {
+    color: var(--accent);
+    display: inline-block;
+    font-size: .9rem;
+    margin-bottom: 14px;
+}
+
+.georef-page h1 {
+    color: var(--accent-strong);
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 2rem;
+    font-weight: 400;
+    margin: 0 0 18px;
+}
+
+.georef-year { color: var(--muted); }
+
+/* Every boxed section */
+.georef-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin-bottom: 16px;
+    padding: 16px 18px;
+}
+
+.georef-card h2 {
+    font-size: 1rem;
+    margin: 0 0 10px;
+}
+
+/* === SUMMARY (where the map stands) === */
+.georef-summary dl {
+    display: grid;
+    gap: 6px 16px;
+    grid-template-columns: max-content 1fr;
+    margin: 0;
+}
+
+.georef-summary dt { font-weight: 700; }
+.georef-summary dd { margin: 0; }
+.georef-summary a { color: var(--accent); }
+
+.status-dot {
+    background: var(--muted);
+    border-radius: 50%;
+    display: inline-block;
+    height: 10px;
+    margin-right: 4px;
+    width: 10px;
+}
+
+.status-dot.is-placed { background: #2e8b57; }
+
+/* === QUICK STEPS === */
+.georef-quick ol { line-height: 1.6; margin: 0; padding-left: 22px; }
+
+.georef-tip {
+    color: var(--muted);
+    font-size: .9rem;
+    margin: 10px 0 0;
+}
+
+/* === STATUS LINE (colored by how the last action went) === */
+.georef-status {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-left: 5px solid var(--accent);
+    border-radius: 4px;
+    font-weight: 700;
+    margin: 0 0 16px;
+    padding: 10px 14px;
+}
+
+.georef-status:empty { display: none; }
+.georef-status.is-success { border-left-color: #2e8b57; }
+.georef-status.is-warning { border-left-color: var(--gold); }
+.georef-status.is-error { border-left-color: var(--danger); color: var(--danger); }
+
+/* === THE TWO MAPS === */
+.georef-panes {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+}
+
+.georef-pane { margin-bottom: 0; padding: 12px; }
+
+.georef-map {
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    cursor: crosshair;
+    height: 62vh;
+    min-height: 340px;
+}
+
+/* Neutral backdrop behind the scan so its edges are easy to see */
+#scan-map { background: var(--surface-subtle); }
+
+/* === TOOLBAR === */
+.georef-toolbar {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.georef-toolbar .button { border: 0; cursor: pointer; padding: 12px 18px; }
+
+.button-secondary {
+    background: var(--white);
+    border: 1px solid var(--line) !important;
+    color: var(--ink);
+}
+
+.button-secondary:hover { background: var(--paper); }
+
+.georef-toolbar .button:disabled {
+    cursor: not-allowed;
+    opacity: .45;
+    transform: none;
+}
+
+.georef-toolbar label { font-weight: 700; margin-left: 12px; }
+
+/* === LOWER AREA: points table + guide === */
+.georef-lower {
+    align-items: start;
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(320px, 2fr) 3fr;
+}
+
+.georef-points table { border-collapse: collapse; width: 100%; }
+
+.georef-points caption {
+    font-weight: 700;
+    padding-bottom: 8px;
+    text-align: left;
+}
+
+.georef-points th,
+.georef-points td {
+    border-bottom: 1px solid var(--line);
+    padding: 6px 8px;
+    text-align: left;
+}
+
+.georef-help,
+.georef-guide .help {
+    color: var(--muted);
+    font-size: .88rem;
+}
+
+/* "Remove pair" */
+.link-button {
+    background: none;
+    border: 0;
+    color: var(--danger);
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
+    text-decoration: underline;
+}
+
+/* === GUIDE === */
+.georef-guide details {
+    border-top: 1px solid var(--line);
+}
+
+.georef-guide summary {
+    color: var(--accent);
+    cursor: pointer;
+    font-weight: 700;
+    padding: 10px 0;
+}
+
+.georef-guide details[open] summary { color: var(--ink); }
+.georef-guide p, .georef-guide li { line-height: 1.6; }
+.georef-guide ul, .georef-guide ol { margin: 0 0 12px; padding-left: 22px; }
+.georef-guide ol li { margin-bottom: 6px; }
+
+.georef-error-table { border-collapse: collapse; margin: 0 0 8px; width: 100%; }
+
+.georef-error-table th,
+.georef-error-table td {
+    border-bottom: 1px solid var(--line);
+    padding: 6px 8px;
+    text-align: left;
+}
+
+/* === NUMBERED PINS === */
+/* Filled = finished pair; hollow = scan click waiting for its match */
+.gcp-marker {
+    align-items: center;
+    background: #d4a853;
+    border: 2px solid #fff;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 45%);
+    color: #1d2925;
+    display: flex;
+    font: 700 12px Arial, sans-serif;
+    justify-content: center;
+}
+
+.gcp-marker.gcp-pending {
+    background: #fff;
+    border-color: #d4a853;
+    border-width: 3px;
+}
+
+/* === HELPERS === */
+/* Hidden visually but still read by screen readers */
+.visually-hidden {
+    clip: rect(0 0 0 0);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+a:focus-visible,
+.link-button:focus-visible,
+.georef-guide summary:focus-visible {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* === SMALL SCREENS === */
+@media (max-width: 1024px) {
+    .georef-panes,
+    .georef-lower { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+    .georef-page { padding: 8px 14px 32px; }
+    .georef-toolbar label { margin-left: 0; }
+}
