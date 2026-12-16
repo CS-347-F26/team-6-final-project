@@ -271,3 +271,567 @@ msgstr "Ningún mapa histórico cubre esta zona."
 
 msgid "Show all maps"
 msgstr "Mostrar todos los mapas"
+
+
+msgid "Maps"
+msgstr "Mapas"
+
+msgid "Profile"
+msgstr "Perfil"
+
+msgid "Log out"
+msgstr "Cerrar sesión"
+
+msgid "Log in"
+msgstr "Iniciar sesión"
+
+msgid "Add map"
+msgstr "Agregar mapa"
+
+msgid "Home"
+msgstr "Inicio"
+
+msgid "Scan size"
+msgstr "Tamaño del escaneo"
+
+msgid "Status"
+msgstr "Estado"
+
+msgid "Placed using %(counter)s pair"
+msgid_plural "Placed using %(counter)s pairs"
+msgstr[0] "Ubicado con %(counter)s pareja"
+msgstr[1] "Ubicado con %(counter)s parejas"
+
+msgid "average error ± %(error)s m"
+msgstr "error medio ± %(error)s m"
+
+msgid "View on the public map"
+msgstr "Ver en el mapa público"
+
+msgid "Not placed yet. It won't appear on the public map until you fit and save it."
+msgstr "Aún no está ubicado. No aparecerá en el mapa público hasta que lo ajustes y guardes."
+
+msgid "Edit map details"
+msgstr "Editar detalles del mapa"
+
+msgid "Quick steps"
+msgstr "Pasos rápidos"
+
+msgid "Zoom in on the scan (left) and click a spot that still exists today, like the center of a street intersection."
+msgstr "Acerca el mapa escaneado (izquierda) y haz clic en un punto que aún exista hoy, como el centro de un cruce de calles."
+
+msgid "Find the same spot on today's map (right) and click it. Both pins get the same number."
+msgstr "Busca el mismo punto en el mapa actual (derecha) y haz clic en él. Ambos marcadores reciben el mismo número."
+
+msgid "Repeat until you have 4–6 pairs spread across the whole map: one near each corner and one in the middle."
+msgstr "Repite hasta tener 4–6 parejas repartidas por todo el mapa: una cerca de cada esquina y otra en el centro."
+
+msgid "Press Fit & save. The scan appears over today's map; check it with the opacity slider."
+msgstr "Pulsa Ajustar y guardar. El escaneo aparece sobre el mapa actual; compruébalo con el control de opacidad."
+
+msgid "If the average error is high, remove the worst pair and fit again. See the guide below for details."
+msgstr "Si el error medio es alto, quita la peor pareja y vuelve a ajustar. Consulta la guía de abajo para más detalles."
+
+msgid "1. Scanned map: click a spot"
+msgstr "1. Mapa escaneado: haz clic en un punto"
+
+msgid "2. Today's map: click the same spot"
+msgstr "2. Mapa actual: haz clic en el mismo punto"
+
+msgid "Cancel unmatched click (Esc)"
+msgstr "Cancelar clic sin pareja (Esc)"
+
+msgid "Scan x, y (px)"
+msgstr "Escaneo x, y (px)"
+
+msgid "Pairs are only saved when you press Fit & save. Saving replaces every pair saved before."
+msgstr "Las parejas solo se guardan al pulsar Ajustar y guardar. Al guardar, se reemplazan todas las parejas anteriores."
+
+msgid "Georeferencing guide"
+msgstr "Guía de georreferenciación"
+
+msgid "What this tool does"
+msgstr "Qué hace esta herramienta"
+
+msgid "A scanned map is just a picture. To lay it over today's map, the app needs to know where on Earth each part of the picture belongs. You tell it by matching spots: “this pixel on the scan is this place today.” From those pairs it works out how to move, turn, resize and slightly stretch the scan so the pairs line up as closely as possible."
+msgstr "Un mapa escaneado es solo una imagen. Para superponerlo al mapa actual, la aplicación necesita saber a qué lugar de la Tierra corresponde cada parte de la imagen. Se lo indicas emparejando puntos: «este píxel del escaneo es este lugar hoy». A partir de esas parejas calcula cómo mover, girar, escalar y estirar ligeramente el escaneo para alinearlos lo mejor posible."
+
+msgid "It can't bend the scan. If the paper was folded, torn, or the survey itself was inaccurate, the map will line up well in some places and drift a little in others. That's normal for old maps."
+msgstr "No puede doblar el escaneo. Si el papel estuvo plegado, rasgado o el levantamiento original fue impreciso, el mapa coincidirá bien en algunas zonas y se desviará un poco en otras. Es normal en mapas antiguos."
+
+msgid "Choosing good points"
+msgstr "Cómo elegir buenos puntos"
+
+msgid "Good spots (they haven't moved):"
+msgstr "Buenos puntos (no se han movido):"
+
+msgid "The center of a street intersection. Best of all, because streets rarely move."
+msgstr "El centro de un cruce de calles. Es la mejor opción, porque las calles casi nunca se mueven."
+
+msgid "Corners of buildings that still stand: a courthouse, church, school, or old bank."
+msgstr "Esquinas de edificios que siguen en pie: un juzgado, una iglesia, una escuela o un banco antiguo."
+
+msgid "Railroad crossings and bridge ends."
+msgstr "Cruces ferroviarios y extremos de puentes."
+
+msgid "For large-area maps (a whole county): road junctions, town centers, and survey marks or printed latitude/longitude lines."
+msgstr "Para mapas de gran extensión (todo un condado): cruces de carreteras, centros urbanos y marcas topográficas o líneas impresas de latitud y longitud."
+
+msgid "Spots to avoid:"
+msgstr "Puntos que conviene evitar:"
+
+msgid "Streams and rivers. They shift over time."
+msgstr "Arroyos y ríos. Cambian de curso con el tiempo."
+
+msgid "Buildings that were torn down or rebuilt, and roads that were straightened or widened."
+msgstr "Edificios demolidos o reconstruidos, y carreteras que se enderezaron o ensancharon."
+
+msgid "Printed labels, the map's border, or the paper's edge. They aren't places."
+msgstr "Etiquetas impresas, el marco del mapa o el borde del papel. No son lugares reales."
+
+msgid "Street names alone. Many streets were renamed; trust the shape of the street grid instead."
+msgstr "Solo los nombres de las calles. Muchas cambiaron de nombre; fíate más de la forma de la cuadrícula urbana."
+
+msgid "Spread them out."
+msgstr "Repártelos bien."
+
+msgid "Put a pair near each corner of the scan and one near the middle. Pairs bunched in one area (or all along one street) leave the far edges free to drift, and pairs in a straight line can't be fitted at all."
+msgstr "Coloca una pareja cerca de cada esquina del escaneo y otra cerca del centro. Las parejas agrupadas en una zona (o en línea a lo largo de una sola calle) dejan los bordes lejanos sin control, y las parejas en línea recta no se pueden ajustar."
+
+msgid "How many?"
+msgstr "¿Cuántos?"
+
+msgid "3 is the minimum. 4–6 careful pairs is best: from the 4th pair on, the tool can measure how accurate the fit is. More pairs only help if they're accurate."
+msgstr "3 es el mínimo. Lo ideal son 4–6 parejas precisas: a partir de la 4.ª pareja, la herramienta puede medir la precisión del ajuste. Añadir más parejas solo ayuda si son exactas."
+
+msgid "Step by step"
+msgstr "Paso a paso"
+
+msgid "<strong>Get oriented.</strong> Both maps scroll-wheel zoom and drag to pan. Find an area you recognize on both before clicking. Today's map starts at Harrisonburg's Court Square (or at the map's saved position if it was placed before)."
+msgstr "<strong>Oriéntate.</strong> En ambos mapas puedes hacer zoom con la rueda y arrastrar para desplazarte. Busca una zona que reconozcas en ambos antes de hacer clic. El mapa actual empieza en Court Square de Harrisonburg (o en la posición guardada si ya se ubicó antes)."
+
+msgid "<strong>Zoom in close on the scan</strong> and click the exact spot. A hollow numbered pin appears. Clicked the wrong spot? Just click again; the new click replaces it. Or press Esc to cancel."
+msgstr "<strong>Acerca bien el escaneo</strong> y haz clic en el punto exacto. Aparecerá un marcador hueco numerado. ¿Hiciste clic donde no era? Vuelve a hacer clic; el nuevo reemplaza al anterior. O pulsa Esc para cancelar."
+
+msgid "<strong>Zoom in close on today's map</strong> and click the same spot. The pin fills in, the pair gets a number on both maps, and a row appears in the Control points table."
+msgstr "<strong>Acerca bien el mapa actual</strong> y haz clic en el mismo punto. El marcador se rellena, la pareja recibe un número en ambos mapas y aparece una fila en la tabla de Puntos de control."
+
+msgid "<strong>Repeat</strong> for the other corners and the middle. Zoom back out between pairs to find the next area."
+msgstr "<strong>Repite</strong> con las demás esquinas y el centro. Aleja la vista entre parejas para localizar la siguiente zona."
+
+msgid "<strong>Press Fit & save.</strong> The scan is drawn over today's map. Drag the Preview opacity slider back and forth to compare streets on the old and new maps across the whole sheet, not just at your pins."
+msgstr "<strong>Pulsa Ajustar y guardar.</strong> El escaneo se dibuja sobre el mapa actual. Mueve el control de opacidad de la vista previa para comparar las calles antiguas y actuales en toda la hoja, no solo en tus marcadores."
+
+msgid "<strong>Improve it if needed</strong> (see below), then press Fit & save again. Each save replaces the previous one."
+msgstr "<strong>Mejóralo si hace falta</strong> (consulta abajo) y vuelve a pulsar Ajustar y guardar. Cada guardado reemplaza al anterior."
+
+msgid "Reading the average error"
+msgstr "Cómo interpretar el error medio"
+
+msgid "After saving with 4 or more pairs, the tool reports the average distance between where you clicked on today's map and where the fit puts each pin. With exactly 3 pairs the fit always matches perfectly, so no error can be measured; add a 4th."
+msgstr "Al guardar con 4 o más parejas, la herramienta muestra la distancia media entre donde hiciste clic en el mapa actual y donde el ajuste coloca cada marcador. Con exactamente 3 parejas el ajuste siempre encaja sin residuo y no se puede medir el error; añade una 4.ª."
+
+msgid "Average error"
+msgstr "Error medio"
+
+msgid "What it means"
+msgstr "Qué significa"
+
+msgid "Under 5 m"
+msgstr "Menos de 5 m"
+
+msgid "Excellent. Street-level accurate."
+msgstr "Excelente. Precisión a nivel de calle."
+
+msgid "5–15 m"
+msgstr "5–15 m"
+
+msgid "Good for an old map."
+msgstr "Bueno para un mapa antiguo."
+
+msgid "15–40 m"
+msgstr "15–40 m"
+
+msgid "Usable, but check your pairs. One may be slightly off."
+msgstr "Utilizable, pero revisa tus parejas; alguna puede estar algo desviada."
+
+msgid "Over 40 m"
+msgstr "Más de 40 m"
+
+msgid "Probably a mismatched pair (two different places)."
+msgstr "Probablemente haya una pareja mal emparejada (dos lugares distintos)."
+
+msgid "For a map covering a whole county, errors of 50–200 m can still be fine: judge it by how the preview looks across the map."
+msgstr "En un mapa que abarca todo un condado, errores de 50–200 m pueden seguir siendo aceptables: júzgalo viendo cómo encaja la vista previa."
+
+msgid "Fixing problems"
+msgstr "Solución de problemas"
+
+msgid "<strong>High error:</strong> in the preview, look for where the old and new streets disagree most. Remove the pair nearest that spot (Remove pair in the table), add a better one, and save again."
+msgstr "<strong>Error alto:</strong> en la vista previa, busca dónde discrepan más las calles antiguas y actuales. Quita la pareja más cercana (Quitar pareja en la tabla), añade una mejor y guarda de nuevo."
+
+msgid "<strong>“Control points are in a straight line”:</strong> your pairs run along one line. Add a pair well off to the side."
+msgstr "<strong>«Los puntos de control están en línea recta»:</strong> tus parejas están alineadas. Añade una pareja bien apartada a un lado."
+
+msgid "<strong>Map looks mirrored or upside down:</strong> two pairs were probably swapped. Check that pin numbers match on both maps."
+msgstr "<strong>El mapa se ve invertido o al revés:</strong> probablemente intercambiaste dos parejas. Comprueba que los números coincidan en ambos mapas."
+
+msgid "<strong>Can't find the area on today's map:</strong> look for the railroad, a river, or the courthouse square first, then work outward along the street grid."
+msgstr "<strong>No encuentras la zona en el mapa actual:</strong> busca primero el ferrocarril, un río o la plaza del juzgado y avanza desde ahí por las calles."
+
+msgid "<strong>Hide a bad map from the public:</strong> on the map's admin page, untick “Is georeferenced”."
+msgstr "<strong>Ocultar un mapa defectuoso al público:</strong> en la página de administración del mapa, desmarca «Is georeferenced»."
+
+msgid "Maps that don't need this tool"
+msgstr "Mapas que no necesitan esta herramienta"
+
+msgid "GeoTIFF files that store their own coordinates are placed automatically when uploaded. Sanborn fire insurance maps are imported already placed with <code>python manage.py import_mapsnap</code>. You only need this tool for ordinary scans, or to fix an automatic placement."
+msgstr "Los archivos GeoTIFF que guardan sus propias coordenadas se ubican automáticamente al subirlos. Los mapas de seguros contra incendios de Sanborn se importan ya ubicados con <code>python manage.py import_mapsnap</code>. Solo necesitas esta herramienta para escaneos normales o para corregir una ubicación automática."
+
+msgid "Documentation"
+msgstr "Documentación"
+
+msgid "Help &amp; How to Use the Map"
+msgstr "Ayuda y cómo usar el mapa"
+
+msgid "Using the Interactive Map"
+msgstr "Cómo usar el mapa interactivo"
+
+msgid "Historical map buttons:"
+msgstr "Botones de mapas históricos:"
+
+msgid "Pan or zoom anywhere on the map. Click a button to overlay that map, and click it again to turn it off."
+msgstr "Desplázate o haz zoom por cualquier parte del mapa. Haz clic en un botón para superponer ese mapa y vuelve a hacer clic para ocultarlo."
+
+msgid "Historical map opacity:"
+msgstr "Opacidad del mapa histórico:"
+
+msgid "Drag the slider to fade the historical map in and out so you can compare past and present streets."
+msgstr "Arrastra el control deslizante para atenuar o resaltar el mapa histórico y comparar las calles pasadas con las actuales."
+
+msgid "Show my location:"
+msgstr "Mostrar mi ubicación:"
+
+msgid "Centers the map on your current position with a blue dot (requires browser location permission)."
+msgstr "Centra el mapa en tu posición actual con un punto azul (requiere permiso de ubicación en el navegador)."
+
+msgid "Zoom &amp; pan:"
+msgstr "Zoom y desplazamiento:"
+
+msgid "Click and drag to move around, and use the + / − buttons or scroll wheel to zoom."
+msgstr "Haz clic y arrastra para moverte, y usa los botones + / − o la rueda del ratón para hacer zoom."
+
+msgid "How to Search the Catalog"
+msgstr "Cómo buscar en el catálogo"
+
+msgid "Query:"
+msgstr "Consulta:"
+
+msgid "Search for specific places, titles, or source names."
+msgstr "Busca lugares específicos, títulos o nombres de fuentes."
+
+msgid "Year:"
+msgstr "Año:"
+
+msgid "Filter maps by a specific year to isolate a moment in time."
+msgstr "Filtra mapas por un año concreto para explorar un momento en el tiempo."
+
+msgid "Coordinates:"
+msgstr "Coordenadas:"
+
+msgid "Use Latitude (Lat) and Longitude (Lng) to find maps covering your exact location."
+msgstr "Usa Latitud (Lat) y Longitud (Lng) para encontrar mapas que cubran tu ubicación exacta."
+
+msgid "Map Alignment Status"
+msgstr "Estado de alineación del mapa"
+
+msgid "Maps listed as 'Map alignment available' have been georeferenced and will overlay accurately on modern coordinates. Maps with 'Map alignment in progress' are still being processed and may only be viewed as static images."
+msgstr "Los mapas marcados como «Mapa georreferenciado» están alineados y se superponen con precisión sobre las coordenadas actuales. Los que figuran como «Georreferenciación en curso» todavía están en proceso y solo pueden verse como imágenes estáticas."
+
+msgid "How Maps Are Lined Up"
+msgstr "Cómo se alinean los mapas"
+
+msgid "Sanborn fire insurance maps are placed automatically by mapsnap, which matches the street names printed on each sheet to today's streets. Each year of Sanborn maps appears as one button that lays all of its sheets down together. Maps that store their own coordinates (GeoTIFF files) are placed automatically when they are added. Any other map is lined up by hand by matching a few spots that still exist today."
+msgstr "Los mapas de Sanborn se ubican automáticamente con mapsnap, que empareja los nombres de las calles impresos en cada hoja con las calles actuales. Cada año de mapas de Sanborn aparece como un botón que muestra todas sus hojas juntas. Los mapas que guardan sus propias coordenadas (archivos GeoTIFF) se ubican automáticamente al agregarse. Cualquier otro mapa se alinea manualmente emparejando algunos puntos que todavía existen hoy."
+
+msgid "Map help and user guide"
+msgstr "Ayuda del mapa y guía de uso"
+
+msgid "How to use the map"
+msgstr "Cómo usar el mapa"
+
+msgid "Delete map"
+msgstr "Eliminar mapa"
+
+msgid "Map makers"
+msgstr "Creadores de mapas"
+
+msgid "This permanently deletes <strong>%(name)s</strong>, including its placement on the map. It will also disappear from everyone's favorites. This can't be undone."
+msgstr "Esto elimina permanentemente <strong>%(name)s</strong>, incluida su ubicación en el mapa. También desaparecerá de los favoritos de todos los usuarios. Esta acción no se puede deshacer."
+
+msgid "Yes, delete this map"
+msgstr "Sí, eliminar este mapa"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Remove from favorites"
+msgstr "Quitar de favoritos"
+
+msgid "Add to favorites"
+msgstr "Agregar a favoritos"
+
+msgid "Couldn't update your favorites. Please try again."
+msgstr "No se pudieron actualizar tus favoritos. Inténtalo de nuevo."
+
+msgid "Details"
+msgstr "Detalles"
+
+msgid "Source"
+msgstr "Fuente"
+
+msgid "Volume"
+msgstr "Volumen"
+
+msgid "Coverage"
+msgstr "Cobertura"
+
+msgid "%(south)s&deg; to %(north)s&deg; N, %(west)s&deg; to %(east)s&deg; E"
+msgstr "%(south)s&deg; a %(north)s&deg; N, %(west)s&deg; a %(east)s&deg; E"
+
+msgid "All maps"
+msgstr "Todos los mapas"
+
+msgid "Edit"
+msgstr "Editar"
+
+msgid "Delete"
+msgstr "Eliminar"
+
+msgid "Edit map"
+msgstr "Editar mapa"
+
+msgid "Add a map"
+msgstr "Agregar un mapa"
+
+msgid "The image can't be changed, because the map's placement is tied to it. To use a different image, delete this map and add it again."
+msgstr "No se puede cambiar la imagen porque la ubicación del mapa depende de ella. Para usar otra imagen, elimina este mapa y agrégalo de nuevo."
+
+msgid "Save changes"
+msgstr "Guardar cambios"
+
+msgid "Catalog"
+msgstr "Catálogo"
+
+msgid "Browse historical maps"
+msgstr "Explorar mapas históricos"
+
+msgid "Search the collection by place name, year, or coordinates, or inspect individual map records."
+msgstr "Busca en la colección por nombre de lugar, año o coordenadas, o consulta las fichas individuales de cada mapa."
+
+msgid "Map catalog pages"
+msgstr "Páginas del catálogo de mapas"
+
+msgid "Page %(current)s of %(total)s (%(count)s maps)"
+msgstr "Página %(current)s de %(total)s (%(count)s mapas)"
+
+msgid "Previous"
+msgstr "Anterior"
+
+msgid "Next"
+msgstr "Siguiente"
+
+msgid "Invalid search input"
+msgstr "Búsqueda no válida"
+
+msgid "Please correct the search error above and try again."
+msgstr "Corrige el error de búsqueda anterior e inténtalo de nuevo."
+
+msgid "No matching maps found"
+msgstr "No se encontraron mapas coincidentes"
+
+msgid "Try adjusting your search filters or clearing the form."
+msgstr "Prueba a ajustar los filtros de búsqueda o limpia el formulario."
+
+msgid "Both latitude and longitude must be provided together."
+msgstr "Debes indicar tanto la latitud como la longitud juntas."
+
+msgid "Your profile"
+msgstr "Tu perfil"
+
+msgid "Profile picture"
+msgstr "Foto de perfil"
+
+msgid "Username"
+msgstr "Nombre de usuario"
+
+msgid "Email"
+msgstr "Correo electrónico"
+
+msgid "Member since"
+msgstr "Miembro desde"
+
+msgid "Connected accounts"
+msgstr "Cuentas conectadas"
+
+msgid "Edit profile"
+msgstr "Editar perfil"
+
+msgid "Manage email"
+msgstr "Administrar correo"
+
+msgid "Change password"
+msgstr "Cambiar contraseña"
+
+msgid "Set password"
+msgstr "Establecer contraseña"
+
+msgid "Favorite maps"
+msgstr "Mapas favoritos"
+
+msgid "You haven't saved any maps yet."
+msgstr "Todavía no has guardado ningún mapa."
+
+msgid "Tap the star next to a map on the map page to save it here."
+msgstr "Toca la estrella junto a un mapa en la página del mapa para guardarlo aquí."
+
+msgid "Delete my account"
+msgstr "Eliminar mi cuenta"
+
+msgid "Delete account"
+msgstr "Eliminar cuenta"
+
+msgid "This permanently deletes the account <strong>%(name)s</strong> and its favorite maps. This can't be undone."
+msgstr "Esto elimina permanentemente la cuenta <strong>%(name)s</strong> y sus mapas favoritos. Esta acción no se puede deshacer."
+
+msgid "Yes, delete my account"
+msgstr "Sí, eliminar mi cuenta"
+
+msgid "Save"
+msgstr "Guardar"
+
+msgid "Appearance"
+msgstr "Apariencia"
+
+msgid "Light mode is active."
+msgstr "El modo claro está activo."
+
+msgid "Dark mode is active."
+msgstr "El modo oscuro está activo."
+
+msgid "Light"
+msgstr "Claro"
+
+msgid "Dark"
+msgstr "Oscuro"
+
+msgid "Continue with %(provider)s"
+msgstr "Continuar con %(provider)s"
+
+msgid "Or continue with"
+msgstr "O continúa con"
+
+msgid "First name"
+msgstr "Nombre"
+
+msgid "Last name"
+msgstr "Apellido"
+
+msgid "Title"
+msgstr "Título"
+
+msgid "Year the map shows"
+msgstr "Año que muestra el mapa"
+
+msgid "Volume (optional)"
+msgstr "Volumen (opcional)"
+
+msgid "Map image"
+msgstr "Imagen del mapa"
+
+msgid "Where the map came from, e.g. a library or archive."
+msgstr "Procedencia del mapa, por ejemplo una biblioteca o un archivo."
+
+msgid "Only for a sheet that belongs to a set, like a Sanborn atlas."
+msgstr "Solo para una hoja que pertenece a una serie, como un atlas de Sanborn."
+
+msgid "A scan of the map (JPEG, PNG, WebP, or GeoTIFF). GeoTIFFs that store their own coordinates are placed automatically."
+msgstr "Un escaneo del mapa (JPEG, PNG, WebP o GeoTIFF). Los archivos GeoTIFF que guardan sus propias coordenadas se ubican automáticamente."
+
+msgid "Please enter a valid search query."
+msgstr "Introduce una consulta de búsqueda válida."
+
+msgid "Search query must be 100 characters or fewer."
+msgstr "La consulta de búsqueda debe tener 100 caracteres o menos."
+
+msgid "Year must be a valid integer."
+msgstr "El año debe ser un número entero válido."
+
+msgid "Please enter a valid 4-digit year."
+msgstr "Introduce un año válido de 4 dígitos."
+
+msgid "Latitude must be a valid number."
+msgstr "La latitud debe ser un número válido."
+
+msgid "Latitude must be between -90 and 90 degrees."
+msgstr "La latitud debe estar entre -90 y 90 grados."
+
+msgid "Longitude must be a valid number."
+msgstr "La longitud debe ser un número válido."
+
+msgid "Longitude must be between -180 and 180 degrees."
+msgstr "La longitud debe estar entre -180 y 180 grados."
+
+msgid "Profile pictures must be 2 MB or smaller."
+msgstr "Las fotos de perfil deben pesar 2 MB o menos."
+
+msgid "Map images must be 50 MB or smaller."
+msgstr "Las imágenes de mapa deben pesar 50 MB o menos."
+
+msgid "Latitude must be a finite number."
+msgstr "La latitud debe ser un número finito."
+
+msgid "Longitude must be a finite number."
+msgstr "La longitud debe ser un número finito."
+
+msgid "Search places (e.g., Harrisonburg)..."
+msgstr "Buscar lugares (p. ej., Harrisonburg)..."
+
+msgid "Excellent fit."
+msgstr "Ajuste excelente."
+
+msgid "Good fit for an old map."
+msgstr "Buen ajuste para un mapa antiguo."
+
+msgid "Check your pairs: one may be off."
+msgstr "Revisa tus parejas: una puede estar desviada."
+
+msgid "Likely a wrong pair: remove the worst one and fit again."
+msgstr "Probablemente haya una pareja incorrecta: quita la peor y vuelve a ajustar."
+
+msgid "Pair cancelled."
+msgstr "Pareja cancelada."
+
+msgid "Georeference %(map)s"
+msgstr "Georreferenciar %(map)s"
+
+msgid "Your profile was updated."
+msgstr "Se actualizó tu perfil."
+
+msgid "Your account was deleted."
+msgstr "Se eliminó tu cuenta."
+
+msgid "“%s” was updated."
+msgstr "Se actualizó «%s»."
+
+msgid "“%s” was deleted."
+msgstr "Se eliminó «%s»."
+
+msgid "Sign in to save favorites."
+msgstr "Inicia sesión para guardar favoritos."
+
+msgid "“%s” was added and placed on the map automatically."
+msgstr "Se agregó «%s» y se ubicó en el mapa automáticamente."
+
+msgid "“%s” was added. It will appear on the map once it has been placed."
+msgstr "Se agregó «%s». Aparecerá en el mapa una vez que haya sido ubicado."

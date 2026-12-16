@@ -159,6 +159,45 @@ class HomePageTests(TestCase):
         self.assertEqual(maps_page.status_code, 200)
         self.assertContains(maps_page, "Estamos agregando mapas")
 
+    def test_spanish_translates_pages_and_preserves_brand_name(self):
+        user = get_user_model().objects.create_user(
+            "lector", "lector@example.com", "a-strong-pass-123"
+        )
+        self.client.post("/i18n/setlang/", {"language": "es", "next": "/settings/"})
+
+        settings_page = self.client.get("/settings/")
+        self.assertContains(settings_page, "Then <span>&amp;</span> There")
+        self.assertContains(settings_page, "Apariencia")
+        self.assertContains(settings_page, "El modo claro está activo.")
+
+        map_page = self.client.get("/")
+        self.assertContains(map_page, "Antes y ahora")
+        self.assertContains(map_page, "Opacidad del mapa histórico")
+        self.assertContains(map_page, "Mostrar mi ubicación")
+
+        about_page = self.client.get("/about/")
+        self.assertContains(about_page, "Descubre cómo eran los lugares conocidos")
+        self.assertContains(about_page, "Los mapas antiguos revelan")
+        self.assertContains(about_page, "Documentación")
+        self.assertContains(about_page, "Ayuda y cómo usar el mapa")
+
+        maps_page = self.client.get("/maps/")
+        self.assertContains(maps_page, "Catálogo")
+        self.assertContains(maps_page, "Explorar mapas históricos")
+        self.assertContains(maps_page, "Buscar por lugar")
+
+        with override_settings(SOCIALACCOUNT_PROVIDERS=TEST_SOCIAL_PROVIDERS):
+            login_page = self.client.get(reverse("account_login"))
+            self.assertContains(login_page, "O continúa con")
+            self.assertContains(login_page, "Continuar con Google")
+
+        self.client.force_login(user)
+        profile_page = self.client.get(reverse("profile"))
+        self.assertContains(profile_page, "Tu perfil")
+        self.assertContains(profile_page, "Cuentas conectadas")
+        self.assertContains(profile_page, "Mapas favoritos")
+        self.assertContains(profile_page, "Cerrar sesión")
+
     def test_maps_page_shows_empty_state_without_maps(self):
         # Migration 0002 seeds two maps; remove them to see the empty state
         HistoricalMap.objects.all().delete()

@@ -414,7 +414,7 @@ def profile(request):
 @require_http_methods(["POST"])
 def favorite(request, kind, pk):
     if not request.user.is_authenticated:
-        return JsonResponse({"error": "Sign in to save favorites."}, status=403)
+        return JsonResponse({"error": _("Sign in to save favorites.")}, status=403)
     if kind == "map":
         item, favorites = get_object_or_404(HistoricalMap, pk=pk), request.user.favorite_maps
     elif kind == "volume":
