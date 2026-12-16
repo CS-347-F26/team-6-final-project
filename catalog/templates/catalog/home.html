@@ -6,7 +6,7 @@
 {% block meta_description %}{% trans 'Explore the history of the places around you through historical maps.' %}{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'catalog/css/home.css' %}?v=5">
+    <link rel="stylesheet" href="{% static 'catalog/css/home.css' %}?v=6">
 {% endblock %}
 
 {% block content %}
@@ -75,7 +75,7 @@
                 <li><strong>{% trans "Zoom &amp; pan:" %}</strong> {% trans "Click and drag to move around, and use the + / − buttons or scroll wheel to zoom." %}</li>
             </ul>
 
-            <h3>{% trans "How to Search the Catalog" %}</h3>
+            <h3 id="search-help">{% trans "How to Search the Catalog" %}</h3>
             <ul>
                 <li><strong>{% trans "Query:" %}</strong> {% trans "Search for specific places, titles, or source names." %}</li>
                 <li><strong>{% trans "Year:" %}</strong> {% trans "Filter maps by a specific year to isolate a moment in time." %}</li>

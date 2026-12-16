@@ -560,6 +560,9 @@ msgstr "Ayuda del mapa y guía de uso"
 msgid "How to use the map"
 msgstr "Cómo usar el mapa"
 
+msgid "Catalog search help"
+msgstr "Ayuda para buscar en el catálogo"
+
 msgid "Delete map"
 msgstr "Eliminar mapa"
 

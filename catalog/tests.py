@@ -248,6 +248,25 @@ class HomePageTests(TestCase):
         self.assertContains(response, "Downtown Harrisonburg")
         self.assertContains(response, "1885")
 
+    def test_maps_page_has_catalog_search_help_button(self):
+        maps_page = self.client.get(reverse("map_list"))
+        self.assertContains(maps_page, 'class="catalog-help-button"')
+        self.assertContains(maps_page, f'href="{reverse("about")}#search-help"')
+        self.assertContains(maps_page, 'aria-label="Catalog search help"')
+        self.assertContains(maps_page, 'title="How to Search the Catalog"')
+
+        about_page = self.client.get(reverse("about"))
+        self.assertContains(
+            about_page, '<h3 id="search-help">How to Search the Catalog</h3>'
+        )
+
+        self.client.post("/i18n/setlang/", {"language": "es", "next": "/maps/"})
+        maps_page_es = self.client.get(reverse("map_list"))
+        self.assertContains(
+            maps_page_es, 'aria-label="Ayuda para buscar en el catálogo"'
+        )
+        self.assertContains(maps_page_es, 'title="Cómo buscar en el catálogo"')
+
 
 # Checks the seed migrations (the test DB runs every migration):
 # 0004 corrected the year, 0005 aligned Harrisonburg, 0006 aligned the 1892 quad,
