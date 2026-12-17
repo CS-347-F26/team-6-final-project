@@ -79,6 +79,31 @@
         }
     }
 
+    // Starting view when nothing is picked: the town with the most maps, so its
+    // maps are "on this part of the map" and other towns are listed under
+    // "Other places" (picking one flies there). Maps are grouped into towns by
+    // their centers (within about 20 km), and maps wider than a town (like a
+    // county survey) are left out when zooming so the view stays at street level.
+    const TOWN_KM = 20;
+    const CITY_SCALE_KM = 15;
+
+    function homeView() {
+        if (!data.maps.length) { showAllMaps(); return; }
+        const towns = [];
+        data.maps.forEach(function (m) {
+            const b = boundsOf(m);
+            const center = b.getCenter();
+            const town = towns.find(function (t) { return t.center.distanceTo(center) < TOWN_KM * 1000; });
+            const item = { bounds: b, wide: b.getNorthWest().distanceTo(b.getSouthEast()) > CITY_SCALE_KM * 1000 };
+            if (town) town.items.push(item); else towns.push({ center: center, items: [item] });
+        });
+        towns.sort(function (a, b) { return b.items.length - a.items.length; });
+        const local = towns[0].items.filter(function (i) { return !i.wide; });
+        const view = L.latLngBounds([]);
+        (local.length ? local : towns[0].items).forEach(function (i) { view.extend(i.bounds); });
+        map.fitBounds(view, { padding: [20, 20] });
+    }
+
     // Hides the historical map and drops ?map= from the address bar
     function hideMap() {
         if (overlay) map.removeLayer(overlay);
@@ -273,6 +298,6 @@
     });
 
     // === START ===
-    // A ?map=<id> or ?volume=<id> link opens it; otherwise zoom out to show every button
-    if (data.selected !== null) showMap(data.selected); else showAllMaps();
+    // A ?map=<id> or ?volume=<id> link opens it; otherwise start on the main town
+    if (data.selected !== null) showMap(data.selected); else homeView();
 })();

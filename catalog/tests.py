@@ -1,3 +1,4 @@
+import importlib
 import io
 import json
 import math
@@ -389,6 +390,58 @@ class SeedMapTests(TestCase):
         self.assertEqual(fetch.call_count, 1)  # only the volume file, no images
         self.assertEqual(seeded.count(), 10)
 
+    # 0016: the Charlottesville Sanborn volumes also come with `migrate` (5 of
+    # mapsnap's 7: in 1886 and 1896 the only placed sheet was too uncertain)
+    def test_charlottesville_volumes_are_there_out_of_the_box(self):
+        volumes = MapVolume.objects.filter(external_id__startswith="sanborn08995_")
+        self.assertEqual(
+            sorted(volumes.values_list("year", flat=True)),
+            [1891, 1902, 1907, 1913, 1920],
+        )
+        seed = json.loads(
+            (django_settings.BASE_DIR / "catalog/seed_data/charlottesville_sanborn.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        sheets = HistoricalMap.objects.filter(volume__in=volumes)
+        self.assertEqual(sheets.count(), sum(len(v["sheets"]) for v in seed["volumes"]))
+        self.assertFalse(sheets.filter(is_georeferenced=False).exists())
+        for sheet in sheets:
+            self.assertTrue(sheet.image.storage.exists(sheet.image.name), sheet.image.name)
+            # Every sheet lands in or near Charlottesville (about 38.03 N, 78.48 W)
+            lat, lng = sheet.corners["topleft"]
+            self.assertAlmostEqual(lat, 38.03, delta=0.05)
+            self.assertAlmostEqual(lng, -78.48, delta=0.05)
+        entries = self.client.get("/").context["viewer_data"]["maps"]
+        self.assertEqual(
+            len([e for e in entries if e["title"] == "Charlottesville Sanborn map"]), 5
+        )
+
+    # 0016: the 1984 city street map, placed by hand in the app, comes placed
+    def test_city_streets_1984_is_there_out_of_the_box(self):
+        hmap = HistoricalMap.objects.get(
+            image="historical_maps/harrisonburg_city_streets_1984.jpg"
+        )
+        self.assertEqual(hmap.year, 1984)
+        self.assertTrue(hmap.is_georeferenced)
+        self.assertGreaterEqual(hmap.control_points.count(), 3)
+        self.assertLess(hmap.rms_error, 15)
+        self.assertIsNone(hmap.added_by)  # its maker's account isn't on other computers
+        self.assertTrue(hmap.image.storage.exists(hmap.image.name))
+        self.assertContains(self.client.get("/"), hmap.title)
+
+    # Running 0016's seed again (e.g. on a database that already has these maps
+    # from the import command or an upload) adds nothing twice
+    def test_seed_0016_skips_maps_already_there(self):
+        from django.apps import apps as django_apps
+
+        migration = importlib.import_module(
+            "catalog.migrations.0016_seed_charlottesville_and_city_streets"
+        )
+        before = (HistoricalMap.objects.count(), MapVolume.objects.count())
+        migration.seed(django_apps, None)
+        self.assertEqual((HistoricalMap.objects.count(), MapVolume.objects.count()), before)
+
 
 # Checks the georeferencing tool: who can open it, saving, and bad input
 class GeoreferenceToolTests(TestCase):
@@ -486,6 +539,10 @@ class MapViewerTests(TestCase):
     def setUp(self):
         MapVolume.objects.all().delete()  # the seeded Sanborn volumes and sheets
         HistoricalMap.objects.filter(title="Harrisonburg Map").delete()
+        # The hand-placed 1984 street map seeded by 0016
+        HistoricalMap.objects.filter(
+            image="historical_maps/harrisonburg_city_streets_1984.jpg"
+        ).delete()
         HistoricalMap.objects.filter(title="Quadrangle for Harrisonburg, VA").update(
             is_georeferenced=False
         )

@@ -27,6 +27,8 @@ MAPSNAP_CREDIT = "© OpenStreetMap contributors and mapsnap (ODbL)"
 PRESETS = {
     # Harrisonburg, VA Sanborn volumes, 1886-1924 (from mapsnap.org/runs/v2.0/states/va)
     "harrisonburg": [f"sanborn09029_{n:03d}" for n in range(1, 9)],
+    # Charlottesville, 1886-1920 (7 volumes)
+    "charlottesville": [f"sanborn08995_{n:03d}" for n in range(1, 8)],
 }
 
 # Sent with every download. Generic on purpose: no personal details.
