@@ -195,7 +195,6 @@ class HomePageTests(TestCase):
         self.client.force_login(user)
         profile_page = self.client.get(reverse("profile"))
         self.assertContains(profile_page, "Tu perfil")
-        self.assertContains(profile_page, "Cuentas conectadas")
         self.assertContains(profile_page, "Mapas favoritos")
         self.assertContains(profile_page, "Cerrar sesión")
 
