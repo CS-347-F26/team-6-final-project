@@ -83,7 +83,7 @@ def _catalog_entries(maps, sort):
             entries.append(entry)
         # "Harrisonburg Sanborn map, sheet 2" -> "sheet 2" (the card already has the title)
         prefix = m.volume.title + ", "
-        m.sheet_label = m.title[len(prefix):] if m.title.startswith(prefix) else m.title
+        m.sheet_label = m.title.removeprefix(prefix)
         entry["sheets"].append(m)
         if m.is_georeferenced and m.corners and not entry["placed"]:
             entry["placed"] = True
@@ -526,7 +526,7 @@ def profile(request):
 @require_http_methods(["POST"])
 def favorite(request, kind, pk):
     if not request.user.is_authenticated:
-        return JsonResponse({"error": "Sign in to save favorites."}, status=403)
+        return JsonResponse({"error": _("Sign in to save favorites.")}, status=403)
     if kind == "map":
         item, favorites = get_object_or_404(HistoricalMap, pk=pk), request.user.favorite_maps
     elif kind == "volume":
