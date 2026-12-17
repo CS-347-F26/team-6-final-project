@@ -1,3 +1,4 @@
+import importlib
 import io
 import json
 import math
@@ -232,6 +233,38 @@ class HomePageTests(TestCase):
         self.assertContains(response, '<label for="id_lat">Latitud:</label>')
         self.assertContains(response, '<label for="id_lng">Longitud:</label>')
 
+    # The 68 seeded Sanborn sheets show as 8 "map set" cards, not 68 cards
+    def test_maps_page_groups_volume_sheets_into_sets(self):
+        response = self.client.get("/maps/", {"kind": "sets"})
+        entries = response.context["page_obj"].paginator.object_list
+        self.assertEqual(len(entries), MapVolume.objects.count())
+        self.assertTrue(all(e["kind"] == "set" for e in entries))
+        self.assertEqual(
+            sum(len(e["sheets"]) for e in entries),
+            HistoricalMap.objects.filter(volume__isnull=False).count(),
+        )
+        first = entries[0]
+        self.assertContains(response, f'href="/?volume={first["volume"].pk}"')
+        self.assertContains(response, "Map set")
+
+    def test_maps_page_show_and_sort_choices(self):
+        singles = self.client.get("/maps/", {"kind": "single"})
+        entries = singles.context["page_obj"].paginator.object_list
+        self.assertTrue(entries)
+        self.assertTrue(all(e["kind"] == "single" for e in entries))
+
+        years = [e["year"] for e in self.client.get("/maps/").context["page_obj"]]
+        self.assertEqual(years, sorted(years))
+        newest = [e["year"] for e in self.client.get("/maps/", {"sort": "newest"}).context["page_obj"]]
+        self.assertEqual(newest, sorted(newest, reverse=True))
+        by_title = self.client.get("/maps/", {"sort": "title"})
+        titles = [e["title"].lower() for e in by_title.context["page_obj"]]
+        self.assertEqual(titles, sorted(titles))
+        # Decade headings only appear in date order
+        self.assertFalse(by_title.context["group_by_decade"])
+        # An unknown choice is a form error, not a crash
+        self.assertEqual(self.client.get("/maps/", {"sort": "bogus"}).status_code, 200)
+
     def test_maps_page_lists_historical_maps(self):
         HistoricalMap.objects.create(
             title="Downtown Harrisonburg",
@@ -357,8 +390,60 @@ class SeedMapTests(TestCase):
         self.assertEqual(fetch.call_count, 1)  # only the volume file, no images
         self.assertEqual(seeded.count(), 10)
 
+    # 0016: the Charlottesville Sanborn volumes also come with `migrate` (5 of
+    # mapsnap's 7: in 1886 and 1896 the only placed sheet was too uncertain)
+    def test_charlottesville_volumes_are_there_out_of_the_box(self):
+        volumes = MapVolume.objects.filter(external_id__startswith="sanborn08995_")
+        self.assertEqual(
+            sorted(volumes.values_list("year", flat=True)),
+            [1891, 1902, 1907, 1913, 1920],
+        )
+        seed = json.loads(
+            (django_settings.BASE_DIR / "catalog/seed_data/charlottesville_sanborn.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        sheets = HistoricalMap.objects.filter(volume__in=volumes)
+        self.assertEqual(sheets.count(), sum(len(v["sheets"]) for v in seed["volumes"]))
+        self.assertFalse(sheets.filter(is_georeferenced=False).exists())
+        for sheet in sheets:
+            self.assertTrue(sheet.image.storage.exists(sheet.image.name), sheet.image.name)
+            # Every sheet lands in or near Charlottesville (about 38.03 N, 78.48 W)
+            lat, lng = sheet.corners["topleft"]
+            self.assertAlmostEqual(lat, 38.03, delta=0.05)
+            self.assertAlmostEqual(lng, -78.48, delta=0.05)
+        entries = self.client.get("/").context["viewer_data"]["maps"]
+        self.assertEqual(
+            len([e for e in entries if e["title"] == "Charlottesville Sanborn map"]), 5
+        )
 
-# Checks the staff-only georeferencing tool: who can open it, saving, and bad input
+    # 0016: the 1984 city street map, placed by hand in the app, comes placed
+    def test_city_streets_1984_is_there_out_of_the_box(self):
+        hmap = HistoricalMap.objects.get(
+            image="historical_maps/harrisonburg_city_streets_1984.jpg"
+        )
+        self.assertEqual(hmap.year, 1984)
+        self.assertTrue(hmap.is_georeferenced)
+        self.assertGreaterEqual(hmap.control_points.count(), 3)
+        self.assertLess(hmap.rms_error, 15)
+        self.assertIsNone(hmap.added_by)  # its maker's account isn't on other computers
+        self.assertTrue(hmap.image.storage.exists(hmap.image.name))
+        self.assertContains(self.client.get("/"), hmap.title)
+
+    # Running 0016's seed again (e.g. on a database that already has these maps
+    # from the import command or an upload) adds nothing twice
+    def test_seed_0016_skips_maps_already_there(self):
+        from django.apps import apps as django_apps
+
+        migration = importlib.import_module(
+            "catalog.migrations.0016_seed_charlottesville_and_city_streets"
+        )
+        before = (HistoricalMap.objects.count(), MapVolume.objects.count())
+        migration.seed(django_apps, None)
+        self.assertEqual((HistoricalMap.objects.count(), MapVolume.objects.count()), before)
+
+
+# Checks the georeferencing tool: who can open it, saving, and bad input
 class GeoreferenceToolTests(TestCase):
     def setUp(self):
         self.hmap = _blank_map()
@@ -373,22 +458,28 @@ class GeoreferenceToolTests(TestCase):
             self.url, json.dumps({"points": points}), content_type="application/json"
         )
 
-    def test_anonymous_and_regular_users_are_redirected(self):
-        self.assertEqual(self.client.get(self.url).status_code, 302)
+    # Signed-out visitors are sent to log in; signed-in users without the right are refused
+    def test_anonymous_redirected_and_regular_users_refused(self):
+        response = self.client.get(self.url)
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("account_login"), response["Location"])
         self.client.force_login(self.regular)
-        self.assertEqual(self.client.get(self.url).status_code, 302)
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.assertEqual(self.post_points([]).status_code, 403)
 
     def test_staff_sees_the_tool(self):
         self.client.force_login(self.staff)
         response = self.client.get(self.url)
         self.assertContains(response, 'id="scan-map"')
         self.assertContains(response, self.hmap.image.url)
-        # It's an admin page: admin breadcrumbs back to the map, plus the full guide
-        self.assertContains(response, 'class="breadcrumbs"')
-        change_url = reverse("admin:catalog_historicalmap_change", args=[self.hmap.pk])
-        self.assertContains(response, f'href="{change_url}"')
+        # A page of the main site (site header, back link to the map), not the admin
+        self.assertContains(response, 'class="site-header"')
+        self.assertNotContains(response, 'class="breadcrumbs"')
+        self.assertContains(response, f'href="{self.hmap.get_absolute_url()}"')
         self.assertContains(response, "Georeferencing guide")
-        self.assertNotContains(response, "Then and now")  # no public-site layout
+        self.assertContains(response, 'name="robots" content="noindex"')
+        # Hidden: not linked from the navigation
+        self.assertNotContains(self.client.get("/"), self.url)
 
     def test_staff_can_save_points(self):
         self.client.force_login(self.staff)
@@ -448,6 +539,10 @@ class MapViewerTests(TestCase):
     def setUp(self):
         MapVolume.objects.all().delete()  # the seeded Sanborn volumes and sheets
         HistoricalMap.objects.filter(title="Harrisonburg Map").delete()
+        # The hand-placed 1984 street map seeded by 0016
+        HistoricalMap.objects.filter(
+            image="historical_maps/harrisonburg_city_streets_1984.jpg"
+        ).delete()
         HistoricalMap.objects.filter(title="Quadrangle for Harrisonburg, VA").update(
             is_georeferenced=False
         )
@@ -499,6 +594,33 @@ class MapViewerTests(TestCase):
         response = self.client.get(reverse("map_list"))
         self.assertContains(response, 'href="/"')
         self.assertContains(response, f'href="/?map={self.hmap.pk}"')
+
+    # The side panel: a title card with how many maps and which years, plus a filter box
+    def test_title_card_and_filter(self):
+        self.align_harrisonburg()
+        response = self.client.get("/")
+        self.assertContains(response, 'class="title-card"')
+        self.assertContains(response, 'id="map-filter"')
+        stats = response.context["viewer_stats"]
+        self.assertEqual(stats["count"], len(response.context["viewer_maps"]))
+        self.assertEqual(stats["first"], self.hmap.year)
+        # The list's section names are passed to the page script
+        messages = response.context["viewer_data"]["messages"]
+        self.assertIn("elsewhere", messages)
+        self.assertIn("decade", messages)
+
+    # With no maps there is nothing to filter or count
+    def test_no_filter_or_stats_without_maps(self):
+        response = self.client.get("/")
+        self.assertIsNone(response.context["viewer_stats"])
+        self.assertNotContains(response, 'id="map-filter"')
+
+    # The background-map switcher gets its (translatable) names from the page data
+    def test_basemap_names_are_passed_to_the_page(self):
+        response = self.client.get("/")
+        labels = response.context["viewer_data"]["messages"]["basemaps"]
+        self.assertEqual(set(labels), {"streets", "light", "dark", "topo", "satellite"})
+        self.assertContains(response, "catalog/js/basemap.js")
 
 
 # ---------------------------------------------------------------------------
@@ -1140,8 +1262,64 @@ class MapMakerTests(TestCase):
                 {"title": "Maker Map", "year": 1910, "source": "Archive", "image": self.png()},
             )
         hmap = HistoricalMap.objects.get(title="Maker Map")
-        self.assertRedirects(response, reverse("map_detail", args=[hmap.pk]))
-        self.assertFalse(hmap.is_georeferenced)  # a plain PNG can't place itself
+        # A plain PNG can't place itself, so the maker goes straight to the tool
+        self.assertRedirects(
+            response,
+            reverse("georeference", args=[hmap.pk]),
+            fetch_redirect_response=False,  # the test image is already cleaned up
+        )
+        self.assertFalse(hmap.is_georeferenced)
+        self.assertEqual(hmap.added_by, self.maker)
+
+    # --- Placing maps with the georeferencing tool ---
+    def _maker_map(self, owner):
+        hmap = _blank_map()
+        hmap.added_by = owner
+        hmap.save()
+        return hmap
+
+    def test_maker_can_place_only_maps_they_added(self):
+        other = get_user_model().objects.create_user("other", password="pw")
+        other.groups.add(self.maker.groups.first())
+        mine, theirs = self._maker_map(self.maker), self._maker_map(other)
+        seeded = HistoricalMap.objects.filter(added_by__isnull=True).first()
+        self.client.force_login(self.maker)
+
+        self.assertEqual(self.client.get(reverse("georeference", args=[mine.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("georeference", args=[theirs.pk])).status_code, 403)
+        self.assertEqual(self.client.get(reverse("georeference", args=[seeded.pk])).status_code, 403)
+
+        # Saving points works on their own map
+        points = [
+            {"x": x, "y": y, "lat": lat, "lng": lng}
+            for x, y in [(10, 20), (400, 50), (60, 700), (300, 500)]
+            for lat, lng in [_true_latlng(x, y)]
+        ]
+        response = self.client.post(
+            reverse("georeference", args=[mine.pk]),
+            json.dumps({"points": points}),
+            content_type="application/json",
+        )
+        self.assertEqual(response.status_code, 200)
+        mine.refresh_from_db()
+        self.assertTrue(mine.is_georeferenced)
+
+        # A reader who happens to have added a map (e.g. lost the role) can't place it
+        self.assertFalse(self._maker_map(self.reader).can_be_placed_by(self.reader))
+
+    def test_place_on_map_button_only_for_people_who_may_place(self):
+        mine = self._maker_map(self.maker)
+        url = reverse("georeference", args=[mine.pk])
+        detail = reverse("map_detail", args=[mine.pk])
+        self.assertNotContains(self.client.get(detail), url)
+        self.client.force_login(self.reader)
+        self.assertNotContains(self.client.get(detail), url)
+        self.client.force_login(self.maker)
+        response = self.client.get(detail)
+        self.assertContains(response, url)
+        self.assertContains(response, "Place on map")
+        # Their map's catalog card links to the tool too
+        self.assertContains(self.client.get(reverse("map_list"), {"kind": "single"}), url)
 
     def test_invalid_form_is_redisplayed(self):
         self.client.force_login(self.maker)

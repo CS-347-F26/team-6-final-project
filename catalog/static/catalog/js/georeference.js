@@ -25,7 +25,7 @@
     // === RIGHT: TODAY'S MAP ===
     // Present-day base map (see basemap.js); starts at Harrisonburg's Court Square
     const worldMap = L.map("world-map").setView([38.4496, -78.8689], 15);
-    window.addBasemap(worldMap);
+    window.addBasemap(worldMap, { labels: msg.basemaps });
 
     // === STATE ===
     // pairs: finished matches {x, y, lat, lng}; pending: a scan click waiting for its match

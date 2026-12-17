@@ -838,3 +838,124 @@ msgstr "Se agregó «%s» y se ubicó en el mapa automáticamente."
 
 msgid "“%s” was added. It will appear on the map once it has been placed."
 msgstr "Se agregó «%s». Aparecerá en el mapa una vez que haya sido ubicado."
+
+# --- Added for the map page panel, Maps catalog, and placing tool ---
+
+msgid "Place on map"
+msgstr "Colocar en el mapa"
+
+msgid "Back to %(title)s"
+msgstr "Volver a %(title)s"
+
+msgid "Placing a map"
+msgstr "Colocando un mapa"
+
+msgid "Map status"
+msgstr "Estado del mapa"
+
+msgid "View on the map"
+msgstr "Ver en el mapa"
+
+msgid "Not placed yet. It won't appear on the map until you fit and save it."
+msgstr "Aún no está colocado. No aparecerá en el mapa hasta que lo ajustes y lo guardes."
+
+msgid "Tip: the Layers button on today's map switches to a satellite view, which helps you match buildings."
+msgstr "Consejo: el botón Capas del mapa actual cambia a una vista satelital, que ayuda a hacer coincidir los edificios."
+
+msgid "<strong>Hide a bad map from the public:</strong> ask an admin to untick “Is georeferenced” on the map's admin page, or delete the map from its details page and add it again."
+msgstr "<strong>Ocultar un mapa mal colocado:</strong> pide a un administrador que desmarque «Is georeferenced» en la página de administración del mapa, o elimina el mapa desde su página de detalles y agrégalo de nuevo."
+
+msgid "Map controls"
+msgstr "Controles del mapa"
+
+msgid "Lay historical maps over today's streets and see how the places around you have changed."
+msgstr "Superpón mapas históricos sobre las calles de hoy y descubre cómo han cambiado los lugares que te rodean."
+
+msgid "%(counter)s map"
+msgid_plural "%(counter)s maps"
+msgstr[0] "%(counter)s mapa"
+msgstr[1] "%(counter)s mapas"
+
+msgid "Filter maps by name or year"
+msgstr "Filtrar mapas por nombre o año"
+
+msgid "Filter by name or year…"
+msgstr "Filtrar por nombre o año…"
+
+msgid "Adjust placement"
+msgstr "Ajustar la colocación"
+
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)s resultado"
+msgstr[1] "%(counter)s resultados"
+
+msgid "%(decade)ss"
+msgstr "Década de %(decade)s"
+
+msgid "Map set · %(counter)s sheet"
+msgid_plural "Map set · %(counter)s sheets"
+msgstr[0] "Conjunto de mapas · %(counter)s hoja"
+msgstr[1] "Conjunto de mapas · %(counter)s hojas"
+
+msgid "Single map"
+msgstr "Mapa individual"
+
+msgid "On the map"
+msgstr "En el mapa"
+
+msgid "Not placed yet"
+msgstr "Aún no colocado"
+
+msgid "Show %(counter)s sheet"
+msgid_plural "Show %(counter)s sheets"
+msgstr[0] "Mostrar %(counter)s hoja"
+msgstr[1] "Mostrar %(counter)s hojas"
+
+msgid "Oldest first"
+msgstr "Más antiguos primero"
+
+msgid "Newest first"
+msgstr "Más recientes primero"
+
+msgid "Title A–Z"
+msgstr "Título A–Z"
+
+msgid "Map sets (like Sanborn atlases)"
+msgstr "Conjuntos de mapas (como los atlas Sanborn)"
+
+msgid "Single maps"
+msgstr "Mapas individuales"
+
+msgid "Sort"
+msgstr "Ordenar"
+
+msgid "Show"
+msgstr "Mostrar"
+
+msgid "Streets"
+msgstr "Calles"
+
+msgid "Topographic"
+msgstr "Topográfico"
+
+msgid "Satellite"
+msgstr "Satélite"
+
+msgid "On this part of the map"
+msgstr "En esta parte del mapa"
+
+msgid "Other places"
+msgstr "Otros lugares"
+
+msgid "%s sheets"
+msgstr "%s hojas"
+
+msgid "%ss"
+msgstr "Década de %s"
+
+msgid "No maps match your filter."
+msgstr "Ningún mapa coincide con tu filtro."
+
+msgid "“%s” was added. Now place it: match at least 3 spots on the scan with the same spots on today's map."
+msgstr "Se agregó «%s». Ahora colócalo: haz coincidir al menos 3 puntos del mapa escaneado con los mismos puntos en el mapa actual."

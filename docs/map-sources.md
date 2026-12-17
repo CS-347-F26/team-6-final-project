@@ -17,18 +17,27 @@ All of them end the same way: control points are saved and
 
 ## Importing Sanborn maps
 
-The 8 Harrisonburg volumes (1886-1924, 68 sheets) are already in the project:
-`python manage.py migrate` adds them (migration `0009_seed_harrisonburg_sanborn`,
-using the images committed in `media/historical_maps/` and the records in
-`catalog/seed_data/harrisonburg_sanborn.json`). No download is needed.
+These are already in the project, so `python manage.py migrate` adds them with
+no download needed (the images are committed in `media/historical_maps/`):
+
+| Town | Volumes | Migration | Records |
+|---|---|---|---|
+| Harrisonburg | 8 (1886-1924, 68 sheets) | `0009_seed_harrisonburg_sanborn` | `catalog/seed_data/harrisonburg_sanborn.json` |
+| Charlottesville | 5 (1891-1920, 87 sheets) | `0016_seed_charlottesville_and_city_streets` | `catalog/seed_data/charlottesville_sanborn.json` |
+
+Migration `0016` also adds maps that were placed by hand in the app and should
+ship with the project (`catalog/seed_data/standalone_maps.json`, currently the
+1984 Harrisonburg city street map). Maps already in a database are skipped, so
+running `migrate` never makes duplicates.
 
 To add more, run the import command:
 
 ```
 python manage.py import_mapsnap harrisonburg
+python manage.py import_mapsnap charlottesville
 ```
 
-For Harrisonburg this just reports the sheets as already imported (nothing is
+For these two towns this just reports the sheets as already imported (nothing is
 downloaded twice). Each year becomes one **MapVolume**, and the map page shows
 it as a single button that lays all its sheets down together. A new town takes
 a few minutes to import, and it retries if the connection drops.

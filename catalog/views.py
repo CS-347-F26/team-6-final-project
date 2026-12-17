@@ -1,10 +1,10 @@
 import json
 import math
 
-from django.contrib import admin, messages
-from django.contrib.admin.views.decorators import staff_member_required
+from django.contrib import messages
 from django.contrib.auth import logout
 from django.contrib.auth.decorators import login_required, permission_required
+from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
@@ -29,29 +29,101 @@ MAX_CONTROL_POINTS = 50
 MAPS_PER_PAGE = 12
 
 
+# Names for the background-map switcher (basemap.js), translated for the page
+def _basemap_labels():
+    return {
+        "streets": _("Streets"),
+        "light": _("Light"),
+        "dark": _("Dark"),
+        "topo": _("Topographic"),
+        "satellite": _("Satellite"),
+    }
+
+
 @require_GET
 def home(request):
     """Render the About page and user guide."""
     return render(request, "catalog/home.html")
 
 
+# Builds the catalog's cards from the filtered maps: one per standalone map and
+# one per volume (holding whichever of its sheets matched), sorted as asked.
+def _catalog_entries(maps, sort):
+    map_url = reverse("map")
+    entries, by_volume = [], {}
+    for m in maps.order_by("pk"):  # pk order keeps a volume's sheets in import order
+        if m.volume_id is None:
+            placed = bool(m.is_georeferenced and m.corners)
+            entries.append(
+                {
+                    "kind": "single",
+                    "map": m,
+                    "title": m.title,
+                    "year": m.year,
+                    "source": m.source,
+                    "thumb": m.image.url if m.image else "",
+                    "placed": placed,
+                    "view_url": f"{map_url}?map={m.pk}" if placed else "",
+                }
+            )
+            continue
+        entry = by_volume.get(m.volume_id)
+        if entry is None:
+            entry = by_volume[m.volume_id] = {
+                "kind": "set",
+                "volume": m.volume,
+                "title": m.volume.title,
+                "year": m.volume.year,
+                "source": m.volume.source,
+                "thumb": m.image.url if m.image else "",
+                "placed": False,
+                "view_url": "",
+                "sheets": [],
+            }
+            entries.append(entry)
+        # "Harrisonburg Sanborn map, sheet 2" -> "sheet 2" (the card already has the title)
+        prefix = m.volume.title + ", "
+        m.sheet_label = m.title.removeprefix(prefix)
+        entry["sheets"].append(m)
+        if m.is_georeferenced and m.corners and not entry["placed"]:
+            entry["placed"] = True
+            entry["view_url"] = f"{map_url}?volume={m.volume_id}"
+
+    if sort == "newest":
+        entries.sort(key=lambda e: (-e["year"], e["title"].lower()))
+    elif sort == "title":
+        entries.sort(key=lambda e: (e["title"].lower(), e["year"]))
+    else:
+        entries.sort(key=lambda e: (e["year"], e["title"].lower()))
+    for entry in entries:
+        entry["decade"] = entry["year"] // 10 * 10
+    return entries
+
+
 @require_GET
 def map_list(request):
-    """Filter, paginate (12 per page), and render the historical maps catalog."""
+    """Filter, group, sort, paginate (12 per page), and render the maps catalog.
+
+    Sheets that belong to a volume (like a year of Sanborn maps) are shown as one
+    "map set" card instead of one card per sheet; other maps get a card each.
+    """
     # Only bind the form data if any search filter was provided.
-    search_keys = {"query", "year", "lat", "lng"}
+    search_keys = {"query", "year", "lat", "lng", "sort", "kind"}
     if any(k in request.GET for k in search_keys):
         form = MapSearchForm(request.GET)
     else:
         form = MapSearchForm()
 
-    maps = HistoricalMap.objects.all()
+    maps = HistoricalMap.objects.select_related("volume")
+    sort = ""
 
     if form.is_valid():
         query = form.cleaned_data.get("query")
         year = form.cleaned_data.get("year")
         lat = form.cleaned_data.get("lat")
         lng = form.cleaned_data.get("lng")
+        kind = form.cleaned_data.get("kind")
+        sort = form.cleaned_data.get("sort") or ""
 
         # Filter by name/location text in the title or source
         if query:
@@ -66,14 +138,26 @@ def map_list(request):
             maps = maps.filter(
                 south__lte=lat, north__gte=lat, west__lte=lng, east__gte=lng
             )
+
+        # Only map sets, or only maps that stand on their own
+        if kind == "sets":
+            maps = maps.filter(volume__isnull=False)
+        elif kind == "single":
+            maps = maps.filter(volume__isnull=True)
     elif form.is_bound:
         maps = HistoricalMap.objects.none()
 
-    paginator = Paginator(maps, MAPS_PER_PAGE)
+    entries = _catalog_entries(maps, sort)
+    paginator = Paginator(entries, MAPS_PER_PAGE)
     page_obj = paginator.get_page(request.GET.get("page"))
     page_range = list(
         paginator.get_elided_page_range(page_obj.number, on_each_side=2, on_ends=1)
     )
+    # "Place on map" links for the maps this visitor may place
+    for entry in page_obj:
+        entry["can_place"] = entry["kind"] == "single" and entry["map"].can_be_placed_by(
+            request.user
+        )
     query_params = request.GET.copy()
     query_params.pop("page", None)
 
@@ -85,6 +169,8 @@ def map_list(request):
         "is_paginated": page_obj.has_other_pages(),
         "querystring": query_params.urlencode(),
         "form": form,
+        # Decade headings only make sense when the list is in date order
+        "group_by_decade": sort != "title",
     }
 
     # Return only the updated map list + validation errors for dynamic fetch() searches
@@ -121,6 +207,7 @@ def map_list(request):
 def map_create(request):
     form = HistoricalMapForm(request.POST or None, request.FILES or None)
     if request.method == "POST" and form.is_valid():
+        form.instance.added_by = request.user  # lets them place it with the tool
         hmap = form.save()
         # Same as the admin: try to place the new map from its own coordinates
         try:
@@ -131,12 +218,23 @@ def map_create(request):
             messages.success(
                 request, _("“%s” was added and placed on the map automatically.") % hmap
             )
-        else:
+            return redirect(hmap)
+        # Not placed automatically: go straight to the tool to place it by hand
+        if hmap.can_be_placed_by(request.user):
             messages.success(
                 request,
-                _("“%s” was added. It will appear on the map once it has been placed.")
+                _(
+                    "“%s” was added. Now place it: match at least 3 spots on the "
+                    "scan with the same spots on today's map."
+                )
                 % hmap,
             )
+            return redirect("georeference", pk=hmap.pk)
+        messages.success(
+            request,
+            _("“%s” was added. It will appear on the map once it has been placed.")
+            % hmap,
+        )
         return redirect(hmap)
     return render(request, "catalog/map_form.html", {"form": form})
 
@@ -174,7 +272,8 @@ def map_delete(request, pk):
 def map_detail(request, pk):
     """Render metadata, alignment status, and viewer links for a single map."""
     hmap = get_object_or_404(HistoricalMap.objects.select_related("volume"), pk=pk)
-    context = {"map": hmap}
+    # can_place: show the "Place on map" button (admins, or the map maker who added it)
+    context = {"map": hmap, "can_place": hmap.can_be_placed_by(request.user)}
     # Signed-in visitors get a favorite star: is this map already saved?
     if request.user.is_authenticated:
         context["map_is_favorite"] = request.user.favorite_maps.filter(pk=hmap.pk).exists()
@@ -264,8 +363,20 @@ def map_view(request):
             "locateError": _("Couldn't get your location:"),
             "noneHere": _("No historical maps cover this area."),
             "showAll": _("Show all maps"),
+            "inView": _("On this part of the map"),
+            "elsewhere": _("Other places"),
+            "sheets": _("%s sheets"),
+            "single": _("Single map"),
+            "decade": _("%ss"),
+            "noMatch": _("No maps match your filter."),
+            "basemaps": _basemap_labels(),
         },
     }
+    # For the title card: how many maps, and the years they span
+    years = [e["year"] for e in entries]
+    viewer_stats = (
+        {"count": len(entries), "first": min(years), "last": max(years)} if entries else None
+    )
     return render(
         request,
         "catalog/map.html",
@@ -274,18 +385,23 @@ def map_view(request):
             "selected": selected,
             "selected_volume": selected_volume,
             "viewer_data": viewer_data,
+            "viewer_stats": viewer_stats,
         },
     )
 
 
-# === GEOREFERENCE TOOL (staff only) ===
-# GET: shows the scan next to a live map so staff can click matching points.
+# === GEOREFERENCE TOOL (admins, and map makers for the maps they added) ===
+# A page of the main app that isn't in the navigation: it's reached from a map's
+# details page, its card in the catalog, the admin, or right after uploading.
+# GET: shows the scan next to a live map so the user can click matching points.
 # POST: receives the points as JSON, replaces the map's control points, fits the
 # alignment, and answers with the overlay corners and error (or a 400 + message).
-@staff_member_required
+@login_required
 @require_http_methods(["GET", "POST"])
 def georeference(request, pk):
     hmap = get_object_or_404(HistoricalMap, pk=pk)
+    if not hmap.can_be_placed_by(request.user):
+        raise PermissionDenied
 
     if request.method == "POST":
         # Parse and check every point before touching the database
@@ -357,17 +473,13 @@ def georeference(request, pk):
             "cancelled": _("Pair cancelled."),
             "failed": _("Could not save:"),
             "remove": _("Remove pair"),
+            "basemaps": _basemap_labels(),
         },
     }
-    # Admin look: the admin site's header, breadcrumbs, and colors (staff-only page)
     context = {
-        **admin.site.each_context(request),
-        "is_nav_sidebar_enabled": False,  # the two maps need the full width
-        "title": _("Georeference %(map)s") % {"map": hmap},
-        "opts": HistoricalMap._meta,
         "map": hmap,
         "tool_data": tool_data,
-        "change_url": reverse("admin:catalog_historicalmap_change", args=[hmap.pk]),
+        "detail_url": hmap.get_absolute_url(),
         "view_url": reverse("map") + f"?map={hmap.pk}",
     }
     return render(request, "catalog/georeference.html", context)

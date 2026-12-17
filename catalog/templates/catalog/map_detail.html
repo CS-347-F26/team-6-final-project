@@ -64,8 +64,8 @@
             {% if map.is_georeferenced and map.corners %}
                 <a class="button" href="{% url 'map' %}?map={{ map.pk }}">{% trans "View on map" %}</a>
             {% endif %}
-            {% if user.is_staff %}
-                <a class="header-link" href="{% url 'georeference' map.pk %}">{% trans "Georeference" %}</a>
+            {% if can_place %}
+                <a class="button" href="{% url 'georeference' map.pk %}">{% if map.is_georeferenced %}{% trans "Adjust placement" %}{% else %}{% trans "Place on map" %}{% endif %}</a>
             {% endif %}
             <a class="header-link" href="{% url 'map_list' %}">{% trans "All maps" %}</a>
         </p>
