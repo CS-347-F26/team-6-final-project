@@ -6,8 +6,37 @@
     --white: #fffefa;
     --green: #245c49;
     --green-dark: #193f33;
+    --accent: #245c49;
+    --accent-strong: #193f33;
+    --danger: #8c2f27;
+    --surface-subtle: #eeece3;
+    --hero-bg:
+        radial-gradient(ellipse at 82% 18%, rgb(196 174 124 / 20%), transparent 34%),
+        linear-gradient(120deg, #e8ebdf, #f3efe3 68%, #e8e4d7);
+    --hero-desc: #48564e;
     --line: #dedfd5;
     --gold: #97742e;
+}
+
+:root.dark-mode,
+body.dark-mode {
+    color-scheme: dark;
+    --ink: #f4efe4;
+    --muted: #b8bfb2;
+    --paper: #1a2521;
+    --white: #24322c;
+    --green: #245c49;
+    --green-dark: #193f33;
+    --accent: #d4a853;
+    --accent-strong: #e8dfc8;
+    --danger: #fc5d39;
+    --surface-subtle: #1e2b26;
+    --hero-bg:
+        radial-gradient(ellipse at 82% 18%, rgb(212 168 83 / 14%), transparent 36%),
+        linear-gradient(120deg, #17211d, #1f2d27 65%, #26221e);
+    --hero-desc: #c7cdc1;
+    --line: #36453e;
+    --gold: #d4a853;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -48,7 +77,7 @@ select:focus-visible {
 }
 
 .brand {
-    color: var(--green-dark);
+    color: var(--accent-strong);
     display: inline-block;
     font-size: 2rem;
     font-weight: 700;
@@ -60,7 +89,7 @@ select:focus-visible {
 .brand span { color: var(--gold); }
 
 .header-link {
-    color: var(--green-dark);
+    color: var(--accent-strong);
     display: inline-block;
     font-family: Arial, sans-serif;
     font-size: .9rem;
@@ -116,7 +145,7 @@ nav { align-items: center; display: flex; flex-wrap: wrap; gap: 4px; }
 
 /* Shared components */
 .eyebrow {
-    color: var(--green);
+    color: var(--accent);
     font-family: Arial, sans-serif;
     font-size: .75rem;
     font-weight: 700;

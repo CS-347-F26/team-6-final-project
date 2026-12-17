@@ -72,7 +72,7 @@
 }
 
 .account-page button:not(.header-link-button):not(.social-btn):hover { background: var(--green-dark); }
-.account-page button.danger { background: #9b2c2c; }
+.account-page button.danger { background: #8c2f27; }
 
 .details {
     display: grid;
@@ -113,8 +113,8 @@
 .actions { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
 .favorites { font-family: Arial, sans-serif; line-height: 1.9; margin: 0; padding-left: 20px; }
 .muted { color: var(--muted); font-family: Arial, sans-serif; }
-.danger-link { color: #9b2c2c; font-family: Arial, sans-serif; }
-.errorlist { color: #9b2c2c; font-family: Arial, sans-serif; margin: 0 0 6px; padding-left: 18px; }
+.danger-link { color: var(--danger); font-family: Arial, sans-serif; }
+.errorlist { color: var(--danger); font-family: Arial, sans-serif; margin: 0 0 6px; padding-left: 18px; }
 
 /* Help text under a field (e.g. "Forgot your password?" on the login page) */
 .account-page .helptext {
@@ -176,7 +176,7 @@
 
 .account-page button.social-btn:hover {
     background: var(--paper);
-    border-color: var(--green);
+    border-color: var(--accent);
 }
 
 .social-icon { flex: none; }

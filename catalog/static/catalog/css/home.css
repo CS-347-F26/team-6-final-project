@@ -1,8 +1,6 @@
 /* Hero: two-column grid (copy | art), stacking on narrow screens */
 .hero {
-    background:
-        radial-gradient(ellipse at 82% 18%, rgb(196 174 124 / 20%), transparent 34%),
-        linear-gradient(120deg, #e8ebdf, #f3efe3 68%, #e8e4d7);
+    background: var(--hero-bg);
     border-bottom: 1px solid var(--line);
     overflow: hidden; /* clips the tilted art at the edge */
 }
@@ -31,7 +29,7 @@
 }
 
 .hero-description {
-    color: #48564e;
+    color: var(--hero-desc);
     font-family: Arial, sans-serif;
     font-size: 1.08rem;
     line-height: 1.7;
@@ -76,6 +74,40 @@
 }
 
 .intro .eyebrow { margin-bottom: 14px; }
+
+.intro-header {
+    align-items: center;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    margin: 0 0 14px;
+}
+
+.intro-header h1 {
+    margin: 0;
+}
+
+.catalog-help-button {
+    align-items: center;
+    background: var(--green);
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 2px 6px rgb(0 0 0 / 28%);
+    color: white;
+    display: inline-flex;
+    flex-shrink: 0;
+    font: 700 1.15rem Arial, sans-serif;
+    height: 38px;
+    justify-content: center;
+    text-decoration: none;
+    transition: background .2s ease, transform .2s ease;
+    width: 38px;
+}
+
+.catalog-help-button:hover {
+    background: var(--green-dark);
+    transform: translateY(-1px);
+}
 
 .steps {
     border-bottom: 1px solid var(--line);
@@ -124,6 +156,7 @@
     font-size: 1.2rem;
     font-weight: 400;
     margin: 24px 0 8px;
+    scroll-margin-top: 20px;
 }
 
 .help-card h3:first-child { margin-top: 0; }
@@ -143,7 +176,7 @@
 
 /* Maps */
 .maps {
-    background: #eeece3;
+    background: var(--surface-subtle);
     padding: 58px 28px 72px;
     scroll-margin-top: 20px;
 }
@@ -180,6 +213,7 @@
 }
 
 .search-field input {
+    background: var(--white);
     border: 1px solid var(--line);
     border-radius: 3px;
     color: var(--ink);
@@ -218,7 +252,7 @@
 }
 
 .clear-search {
-    color: var(--green-dark);
+    color: var(--accent-strong);
     font-family: Arial, sans-serif;
     padding: 12px 8px;
     text-underline-offset: 4px;
@@ -227,7 +261,26 @@
 .map-list {
     display: grid;
     gap: 16px;
-    grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
+}
+
+/* "12 results" above the cards */
+.results-count {
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    font-size: .9rem;
+    margin: 0 0 8px;
+}
+
+/* Decade headings between groups of cards */
+.catalog-decade {
+    border-bottom: 1px solid var(--line);
+    color: var(--gold);
+    font-family: Arial, sans-serif;
+    font-size: .95rem;
+    letter-spacing: .08em;
+    margin: 28px 0 14px;
+    padding-bottom: 6px;
 }
 
 .map-card, .empty-state {
@@ -237,21 +290,120 @@
     padding: 22px;
 }
 
+/* Cards: picture on top, details below */
+.map-card {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding: 0;
+}
+
+/* A map set looks like a small stack of sheets */
+.map-card.is-set {
+    box-shadow: 4px 4px 0 -1px var(--white), 4px 4px 0 0 var(--line),
+                8px 8px 0 -1px var(--white), 8px 8px 0 0 var(--line);
+    margin: 0 8px 8px 0;
+}
+
+.map-thumb {
+    aspect-ratio: 16 / 10;
+    background: var(--paper);
+    border-bottom: 1px solid var(--line);
+    display: block;
+    object-fit: cover;
+    width: 100%;
+}
+
+.map-card-body { padding: 16px 18px 18px; }
+
 .map-year {
-    color: var(--green);
+    color: var(--accent);
     font-family: Arial, sans-serif;
     font-size: .78rem;
     font-weight: 700;
     letter-spacing: .12em;
 }
 
-.map-card h3 { font-size: 1.35rem; font-weight: 400; margin: 10px 0; }
+.map-card h3 { font-size: 1.25rem; font-weight: 400; margin: 6px 0 4px; }
+.map-card h3 a { text-decoration: none; }
+.map-card h3 a:hover { text-decoration: underline; }
 
 .map-card p, .empty-state p {
     color: var(--muted);
     font-family: Arial, sans-serif;
     font-size: .9rem;
     line-height: 1.6;
+}
+
+.map-card p { margin: 4px 0; }
+.map-meta { font-weight: 700; }
+
+/* "On the map" / "Not placed yet" */
+.status-pill {
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--muted);
+    display: inline-block;
+    font-size: .75rem;
+    font-weight: 700;
+    padding: 2px 10px;
+}
+
+.status-pill.is-placed {
+    background: var(--green);
+    border-color: var(--green);
+    color: white;
+}
+
+.map-card-actions {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 10px !important;
+}
+
+.map-card-actions a { color: var(--accent-strong); }
+
+.card-button {
+    background: var(--green);
+    border-radius: 4px;
+    color: white !important;
+    font-weight: 700;
+    padding: 6px 12px;
+    text-decoration: none;
+}
+
+.card-button:hover { background: var(--green-dark); }
+
+/* A set's list of sheets, folded away */
+.map-sheets {
+    font-family: Arial, sans-serif;
+    font-size: .88rem;
+    margin-top: 10px;
+}
+
+.map-sheets summary { color: var(--accent-strong); cursor: pointer; }
+
+.map-sheets ul {
+    margin: 8px 0 0;
+    max-height: 220px;
+    overflow-y: auto;
+    padding-left: 18px;
+}
+
+.map-sheets li { color: var(--muted); }
+
+/* The Show and Sort dropdowns match the search boxes */
+.search-field select {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    color: var(--ink);
+    font: inherit;
+    min-height: 44px;
+    padding: 10px;
+    width: 100%;
 }
 
 .empty-state { max-width: 680px; }
@@ -286,7 +438,7 @@
     background: var(--white);
     border: 1px solid var(--line);
     border-radius: 4px;
-    color: var(--green-dark);
+    color: var(--accent-strong);
     display: inline-flex;
     font-size: .9rem;
     font-weight: 700;

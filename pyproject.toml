@@ -8,10 +8,15 @@ dependencies = [
     "django-environ>=0.14.0",
     "gunicorn>=26.2.0",
     "pillow>=13.0.0",
+    "whitenoise>=6.12.0",
 ]
 
 [dependency-groups]
 dev = [
     "pylint-django>=2.8.0",
     "ruff>=0.17.5",
+]
+prod = [
+    "gunicorn>=27.0.1",
+    "psycopg[binary]>=3.3.10",
 ]

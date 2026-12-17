@@ -20,7 +20,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Update per-field error highlight
         const invalidSet = new Set(invalidFields || []);
         form.querySelectorAll(".search-field").forEach((fieldWrap) => {
-            const input = fieldWrap.querySelector("input[name]");
+            const input = fieldWrap.querySelector("[name]");
             const isInvalid = input && invalidSet.has(input.name);
             fieldWrap.classList.toggle("has-error", Boolean(isInvalid));
         });
@@ -102,6 +102,11 @@ document.addEventListener("DOMContentLoaded", () => {
         lngInput.addEventListener("input", clearPairValidity);
     }
 
+    // The Show and Sort dropdowns apply as soon as they change
+    form.querySelectorAll("select").forEach((select) => {
+        select.addEventListener("change", () => form.requestSubmit());
+    });
+
     // Handles both "Search Maps" button click and pressing Enter in any input
     form.addEventListener("submit", (event) => {
         event.preventDefault();
@@ -145,7 +150,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (clearBtn) {
         clearBtn.addEventListener("click", (event) => {
             event.preventDefault();
-            form.querySelectorAll("input").forEach((input) => {
+            form.querySelectorAll("input, select").forEach((input) => {
                 input.value = "";
                 input.setCustomValidity("");
             });
@@ -169,7 +174,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // Keep inputs and results synced on browser Back/Forward
     window.addEventListener("popstate", () => {
         const params = new URLSearchParams(window.location.search);
-        form.querySelectorAll("input[name]").forEach((input) => {
+        form.querySelectorAll("input[name], select[name]").forEach((input) => {
             input.value = params.get(input.name) || "";
             input.setCustomValidity("");
         });

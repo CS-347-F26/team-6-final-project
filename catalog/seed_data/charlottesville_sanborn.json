@@ -1,0 +1,3760 @@
+{
+ "volumes": [
+  {
+   "external_id": "sanborn08995_002",
+   "title": "Charlottesville Sanborn map",
+   "year": 1891,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951891:08995_1891-0001__4/georef",
+     "title": "Charlottesville Sanborn map, sheet 1, part 4",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_1_part_4.webp",
+     "confidence": 0.8,
+     "corners": {
+      "topleft": [
+       38.03252341671722,
+       -78.47788841105165
+      ],
+      "topright": [
+       38.03200625717374,
+       -78.47629180402076
+      ],
+      "bottomleft": [
+       38.031556417980156,
+       -78.47839326278186
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03252341671722,
+      38.03103925843668,
+      -78.47629180402076,
+      -78.47839326278186
+     ],
+     "points": [
+      [
+       500.2750000000001,
+       433.0999999999999,
+       38.0314565,
+       -78.4772053
+      ],
+      [
+       500.2750000000001,
+       136.17499999999995,
+       38.0319524,
+       -78.4769464
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951891:08995_1891-0002/georef",
+     "title": "Charlottesville Sanborn map, sheet 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_2.webp",
+     "confidence": 0.71,
+     "corners": {
+      "topleft": [
+       38.03220455572709,
+       -78.47931944214447
+      ],
+      "topright": [
+       38.031142874040945,
+       -78.47591655218784
+      ],
+      "bottomleft": [
+       38.02897634064671,
+       -78.48094274576304
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03220455572709,
+      38.02791465896056,
+      -78.47591655218784,
+      -78.48094274576304
+     ],
+     "points": [
+      [
+       788.0,
+       1493.0,
+       38.029095,
+       -78.4788894
+      ],
+      [
+       439.0,
+       615.0,
+       38.0308456,
+       -78.4788921
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951891:08995_1891-0003/georef",
+     "title": "Charlottesville Sanborn map, sheet 3",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_3.webp",
+     "confidence": 0.6,
+     "corners": {
+      "topleft": [
+       38.03211982903984,
+       -78.48274336291819
+      ],
+      "topright": [
+       38.03112998186191,
+       -78.47947784887434
+      ],
+      "bottomleft": [
+       38.02918261172485,
+       -78.4841783364021
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03211982903984,
+      38.02819276454691,
+      -78.47947784887434,
+      -78.4841783364021
+     ],
+     "points": [
+      [
+       1089.0,
+       57.0,
+       38.031304,
+       -78.4804219
+      ],
+      [
+       762.0,
+       1707.0,
+       38.0286921,
+       -78.4825147
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn08995_004",
+   "title": "Charlottesville Sanborn map",
+   "year": 1902,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0011__2/georef",
+     "title": "Charlottesville Sanborn map, sheet 11, part 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_11_part_2.webp",
+     "confidence": 0.8,
+     "corners": {
+      "topleft": [
+       38.0300455152931,
+       -78.48630884724923
+      ],
+      "topright": [
+       38.02947076480253,
+       -78.48473080524593
+      ],
+      "bottomleft": [
+       38.0269083895446,
+       -78.48815028437498
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.0300455152931,
+      38.02633363905404,
+      -78.48473080524593,
+      -78.48815028437498
+     ],
+     "points": [
+      [
+       407.0,
+       941.0,
+       38.028141,
+       -78.486369
+      ],
+      [
+       407.0,
+       1442.0,
+       38.027296,
+       -78.486865
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0011__3/georef",
+     "title": "Charlottesville Sanborn map, sheet 11, part 3",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_11_part_3.webp",
+     "confidence": 0.82,
+     "corners": {
+      "topleft": [
+       38.035804068251075,
+       -78.48008452033423
+      ],
+      "topright": [
+       38.03528141211479,
+       -78.47840672755228
+      ],
+      "bottomleft": [
+       38.034662851105615,
+       -78.48065756581283
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.035804068251075,
+      38.034140194969325,
+      -78.47840672755228,
+      -78.48065756581283
+     ],
+     "points": [
+      [
+       735.0,
+       616.075,
+       38.03426186148354,
+       -78.47902355764303
+      ],
+      [
+       407.0,
+       616.075,
+       38.03448249367492,
+       -78.47973181508509
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0012__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 12, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_12_part_1.webp",
+     "confidence": 0.92,
+     "corners": {
+      "topleft": [
+       38.02517344729876,
+       -78.48014039387712
+      ],
+      "topright": [
+       38.02767292831143,
+       -78.47830040653537
+      ],
+      "bottomleft": [
+       38.02343189343132,
+       -78.47632797171883
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.02767292831143,
+      38.02343189343132,
+      -78.47448798437706,
+      -78.48014039387712
+     ],
+     "points": [
+      [
+       304.0,
+       1382.0,
+       38.024378,
+       -78.476977
+      ],
+      [
+       778.0,
+       1382.0,
+       38.025136,
+       -78.476419
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0002/georef",
+     "title": "Charlottesville Sanborn map, sheet 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_2_vh49jBY.webp",
+     "confidence": 0.7,
+     "corners": {
+      "topleft": [
+       38.03089931698979,
+       -78.47906047841848
+      ],
+      "topright": [
+       38.029808292661045,
+       -78.47555390285511
+      ],
+      "bottomleft": [
+       38.02769248769929,
+       -78.48066862954727
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03089931698979,
+      38.02660146337054,
+      -78.47555390285511,
+      -78.48066862954727
+     ],
+     "points": [
+      [
+       432.0,
+       3.0,
+       38.03059881028938,
+       -78.47811393373628
+      ],
+      [
+       72.0,
+       3.0,
+       38.030844906002635,
+       -78.47890489063028
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0003/georef",
+     "title": "Charlottesville Sanborn map, sheet 3",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_3_Yk50dcP.webp",
+     "confidence": 0.99,
+     "corners": {
+      "topleft": [
+       38.03100891753099,
+       -78.47971218032819
+      ],
+      "topright": [
+       38.033695557801124,
+       -78.47838604094291
+      ],
+      "bottomleft": [
+       38.029775233961416,
+       -78.47568374487993
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.033695557801124,
+      38.029775233961416,
+      -78.47435760549463,
+      -78.47971218032819
+     ],
+     "points": [
+      [
+       893.0,
+       895.0,
+       38.03195240292578,
+       -78.47698217092704
+      ],
+      [
+       477.0,
+       350.0,
+       38.031599079715626,
+       -78.47853539273568
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0004/georef",
+     "title": "Charlottesville Sanborn map, sheet 4",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_4.webp",
+     "confidence": 0.87,
+     "corners": {
+      "topleft": [
+       38.03178295275819,
+       -78.48195656671487
+      ],
+      "topright": [
+       38.03084182743057,
+       -78.47887437337144
+      ],
+      "bottomleft": [
+       38.02883469494094,
+       -78.483407527628
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03178295275819,
+      38.02789356961332,
+      -78.47887437337144,
+      -78.483407527628
+     ],
+     "points": [
+      [
+       1063.0,
+       0.0,
+       38.03107744061202,
+       -78.47964600851736
+      ],
+      [
+       1401.0,
+       0.0,
+       38.03085311031531,
+       -78.47891132491364
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0005/georef",
+     "title": "Charlottesville Sanborn map, sheet 5",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_5.webp",
+     "confidence": 0.99,
+     "corners": {
+      "topleft": [
+       38.03516225421267,
+       -78.48144015565022
+      ],
+      "topright": [
+       38.0341136006562,
+       -78.47809457489706
+      ],
+      "bottomleft": [
+       38.03208136282012,
+       -78.48299669902528
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03516225421267,
+      38.03103270926365,
+      -78.47809457489706,
+      -78.48299669902528
+     ],
+     "points": [
+      [
+       807.0,
+       930.0,
+       38.0330338,
+       -78.4804965
+      ],
+      [
+       1524.0,
+       930.0,
+       38.0325484,
+       -78.4789479
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0006/georef",
+     "title": "Charlottesville Sanborn map, sheet 6",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_6.webp",
+     "confidence": 0.76,
+     "corners": {
+      "topleft": [
+       38.02995599352045,
+       -78.48694310798179
+      ],
+      "topright": [
+       38.03277507776691,
+       -78.48594766215142
+      ],
+      "bottomleft": [
+       38.02905869523513,
+       -78.48284743218285
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03277507776691,
+      38.02905869523513,
+      -78.48185198635248,
+      -78.48694310798179
+     ],
+     "points": [
+      [
+       394.0,
+       51.0,
+       38.0306252,
+       -78.4865839
+      ],
+      [
+       532.0,
+       660.0,
+       38.0305699,
+       -78.4851358
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0007/georef",
+     "title": "Charlottesville Sanborn map, sheet 7",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_7.webp",
+     "confidence": 0.95,
+     "corners": {
+      "topleft": [
+       38.030256577850054,
+       -78.49106139662142
+      ],
+      "topright": [
+       38.03304568165107,
+       -78.48990416547103
+      ],
+      "bottomleft": [
+       38.02917932152983,
+       -78.4868766701467
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03304568165107,
+      38.02917932152983,
+      -78.4857194389963,
+      -78.49106139662142
+     ],
+     "points": [
+      [
+       786.0,
+       336.0,
+       38.031439,
+       -78.4897452
+      ],
+      [
+       786.0,
+       1760.0,
+       38.0306252,
+       -78.4865839
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0008__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 8, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_8_part_1.webp",
+     "confidence": 0.57,
+     "corners": {
+      "topleft": [
+       38.03400920099168,
+       -78.4972600229128
+      ],
+      "topright": [
+       38.03317612190515,
+       -78.49348175524452
+      ],
+      "bottomleft": [
+       38.032203759109464,
+       -78.49790167810748
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03400920099168,
+      38.03137068002293,
+      -78.49348175524452,
+      -78.49790167810748
+     ],
+     "points": [
+      [
+       1168.0,
+       423.2249999999999,
+       38.0326042,
+       -78.4947645
+      ],
+      [
+       336.0,
+       423.2249999999999,
+       38.0330404,
+       -78.4967428
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0008__2/georef",
+     "title": "Charlottesville Sanborn map, sheet 8, part 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_8_part_2.webp",
+     "confidence": 0.82,
+     "corners": {
+      "topleft": [
+       38.033135030157425,
+       -78.49353199003924
+      ],
+      "topright": [
+       38.03229417914159,
+       -78.49000011725867
+      ],
+      "bottomleft": [
+       38.03148286448312,
+       -78.49416608501132
+      ]
+     },
+     "rms_error": 0.0007526881492573947,
+     "bounds": [
+      38.033135030157425,
+      38.03064201346728,
+      -78.49000011725867,
+      -78.49416608501132
+     ],
+     "points": [
+      [
+       -16.0,
+       -18.0,
+       38.03317555197776,
+       -78.49355577045004
+      ],
+      [
+       1597.0,
+       -18.0,
+       38.03231056525194,
+       -78.48992253811501
+      ],
+      [
+       1597.0,
+       931.7,
+       38.03062521493393,
+       -78.49056936922852
+      ],
+      [
+       -16.0,
+       931.7,
+       38.03149020165975,
+       -78.49420260156356
+      ],
+      [
+       1330.0,
+       407.875,
+       38.031698,
+       -78.490814
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951902:08995_1902-0009__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 9, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_9_part_1.webp",
+     "confidence": 0.86,
+     "corners": {
+      "topleft": [
+       38.03454309468809,
+       -78.5011411569604
+      ],
+      "topright": [
+       38.03598493130775,
+       -78.49969437004769
+      ],
+      "bottomleft": [
+       38.03245451841484,
+       -78.49783292243974
+      ]
+     },
+     "rms_error": 5.593046160021691e-10,
+     "bounds": [
+      38.03598493130775,
+      38.03245451841484,
+      -78.49638613552703,
+      -78.5011411569604
+     ],
+     "points": [
+      [
+       -29.0,
+       -42.0,
+       38.034549454291486,
+       -78.50125866592923
+      ],
+      [
+       1011.4000000000001,
+       -42.0,
+       38.03603911349615,
+       -78.49976389224106
+      ],
+      [
+       1011.4000000000001,
+       1871.0,
+       38.03385819296627,
+       -78.49630938752598
+      ],
+      [
+       -29.0,
+       1871.0,
+       38.03236853376161,
+       -78.49780416121416
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn08995_005",
+   "title": "Charlottesville Sanborn map",
+   "year": 1907,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0010/georef",
+     "title": "Charlottesville Sanborn map, sheet 10",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_10.webp",
+     "confidence": 0.89,
+     "corners": {
+      "topleft": [
+       38.03670061577449,
+       -78.49922897961602
+      ],
+      "topright": [
+       38.035646293710386,
+       -78.4961024900146
+      ],
+      "bottomleft": [
+       38.03345120302282,
+       -78.5009952793694
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03670061577449,
+      38.032396880958714,
+      -78.4961024900146,
+      -78.5009952793694
+     ],
+     "points": [
+      [
+       416.0,
+       974.0,
+       38.03474262857643,
+       -78.49923115971883
+      ],
+      [
+       416.0,
+       1395.0,
+       38.03402714595695,
+       -78.49962007823147
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0011/georef",
+     "title": "Charlottesville Sanborn map, sheet 11",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_11.webp",
+     "confidence": 0.63,
+     "corners": {
+      "topleft": [
+       38.030565897275935,
+       -78.48513970185537
+      ],
+      "topright": [
+       38.02937578016051,
+       -78.48190185056097
+      ],
+      "bottomleft": [
+       38.027351956441194,
+       -78.4870170196195
+      ]
+     },
+     "rms_error": 0.0,
+     "bounds": [
+      38.030565897275935,
+      38.02616183932577,
+      -78.48190185056097,
+      -78.4870170196195
+     ],
+     "points": [
+      [
+       -85.0,
+       -1.0,
+       38.030633782366245,
+       -78.48531883606793
+      ],
+      [
+       1528.0,
+       -1.0,
+       38.02937746109191,
+       -78.48190086870022
+      ],
+      [
+       1528.0,
+       1912.0,
+       38.02616183932577,
+       -78.4837791683251
+      ],
+      [
+       -85.0,
+       1912.0,
+       38.02741816060011,
+       -78.48719713569281
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0012/georef",
+     "title": "Charlottesville Sanborn map, sheet 12",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_12.webp",
+     "confidence": 0.91,
+     "corners": {
+      "topleft": [
+       38.031210072556696,
+       -78.48788659640489
+      ],
+      "topright": [
+       38.030329566436166,
+       -78.48514433944021
+      ],
+      "bottomleft": [
+       38.02792443184099,
+       -78.48958689687998
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.031210072556696,
+      38.02704392572045,
+      -78.48514433944021,
+      -78.48958689687998
+     ],
+     "points": [
+      [
+       661.0,
+       1791.0,
+       38.02766934330108,
+       -78.48803726406828
+      ],
+      [
+       633.0,
+       57.0,
+       38.03066871674036,
+       -78.48655633964752
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0013/georef",
+     "title": "Charlottesville Sanborn map, sheet 13",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_13.webp",
+     "confidence": 0.98,
+     "corners": {
+      "topleft": [
+       38.031747736970274,
+       -78.49099719558103
+      ],
+      "topright": [
+       38.030916428866526,
+       -78.48761499010354
+      ],
+      "bottomleft": [
+       38.028496653146156,
+       -78.49228510967049
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.031747736970274,
+      38.02766534504241,
+      -78.48761499010354,
+      -78.49228510967049
+     ],
+     "points": [
+      [
+       582.0,
+       1096.0,
+       38.02951581407551,
+       -78.49046490502406
+      ],
+      [
+       582.0,
+       13.0,
+       38.031407766671705,
+       -78.48971540961358
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0014/georef",
+     "title": "Charlottesville Sanborn map, sheet 14",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_14.webp",
+     "confidence": 0.86,
+     "corners": {
+      "topleft": [
+       38.03261110797935,
+       -78.4938389891905
+      ],
+      "topright": [
+       38.03159512117225,
+       -78.49047439614124
+      ],
+      "bottomleft": [
+       38.02940075051691,
+       -78.49537961796688
+      ]
+     },
+     "rms_error": 1.2460770807989125e-09,
+     "bounds": [
+      38.03261110797935,
+      38.028384763709816,
+      -78.49047439614124,
+      -78.49537961796688
+     ],
+     "points": [
+      [
+       -1.0,
+       -38.0,
+       38.03267771104656,
+       -78.49380953148442
+      ],
+      [
+       1612.0,
+       -38.0,
+       38.031612180019344,
+       -78.49028086530207
+      ],
+      [
+       1612.0,
+       1875.0,
+       38.02829249687036,
+       -78.49187395873408
+      ],
+      [
+       -1.0,
+       1875.0,
+       38.029358027897565,
+       -78.49540262491642
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0015/georef",
+     "title": "Charlottesville Sanborn map, sheet 15",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_15.webp",
+     "confidence": 0.67,
+     "corners": {
+      "topleft": [
+       38.02819175953273,
+       -78.47949688874496
+      ],
+      "topright": [
+       38.026681076643705,
+       -78.4762901232149
+      ],
+      "bottomleft": [
+       38.02518712388191,
+       -78.48177783124366
+      ]
+     },
+     "rms_error": 0.0,
+     "bounds": [
+      38.02819175953273,
+      38.02367644099289,
+      -78.4762901232149,
+      -78.48177783124366
+     ],
+     "points": [
+      [
+       -1.0,
+       -1.0,
+       38.0281943,
+       -78.4794977
+      ],
+      [
+       1612.0,
+       -1.0,
+       38.0266608,
+       -78.4762425
+      ],
+      [
+       1612.0,
+       1912.0,
+       38.023619599999996,
+       -78.4785512
+      ],
+      [
+       -1.0,
+       1912.0,
+       38.0251531,
+       -78.4818064
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0016/georef",
+     "title": "Charlottesville Sanborn map, sheet 16",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_16.webp",
+     "confidence": 0.96,
+     "corners": {
+      "topleft": [
+       38.023835403600856,
+       -78.47863182130905
+      ],
+      "topright": [
+       38.02637551641892,
+       -78.47676158266727
+      ],
+      "bottomleft": [
+       38.022136960678566,
+       -78.47491455696068
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.02637551641892,
+      38.022136960678566,
+      -78.47304431831891,
+      -78.47863182130905
+     ],
+     "points": [
+      [
+       1047.0,
+       1090.0,
+       38.024503513975546,
+       -78.47516141180301
+      ],
+      [
+       137.0,
+       1246.0,
+       38.02289201354124,
+       -78.47592165052316
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0017/georef",
+     "title": "Charlottesville Sanborn map, sheet 17",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_17.webp",
+     "confidence": 0.93,
+     "corners": {
+      "topleft": [
+       38.03287963229162,
+       -78.4745463273961
+      ],
+      "topright": [
+       38.03156813811922,
+       -78.47151074914395
+      ],
+      "bottomleft": [
+       38.02975645225416,
+       -78.47672106293835
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03287963229162,
+      38.02844495808177,
+      -78.47151074914395,
+      -78.47672106293835
+     ],
+     "points": [
+      [
+       1437.0,
+       930.0,
+       38.0300656956366,
+       -78.47261913835779
+      ],
+      [
+       1437.0,
+       1703.0,
+       38.028799718620895,
+       -78.47350066461587
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0018__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 18, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_18_part_1.webp",
+     "confidence": 0.92,
+     "corners": {
+      "topleft": [
+       38.03156615862208,
+       -78.47166201705397
+      ],
+      "topright": [
+       38.030267883132844,
+       -78.46850832553591
+      ],
+      "bottomleft": [
+       38.028521902541385,
+       -78.47368189239968
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03156615862208,
+      38.02722362705215,
+      -78.46850832553591,
+      -78.47368189239968
+     ],
+     "points": [
+      [
+       41.0,
+       886.0,
+       38.030092855759825,
+       -78.47253196479626
+      ],
+      [
+       576.0,
+       252.0,
+       38.03066824806771,
+       -78.47074621619952
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0019__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 19, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_19_part_1.webp",
+     "confidence": 0.95,
+     "corners": {
+      "topleft": [
+       38.034580012523016,
+       -78.47065381426361
+      ],
+      "topright": [
+       38.03322884993949,
+       -78.46747721738164
+      ],
+      "bottomleft": [
+       38.03171050394036,
+       -78.47262119393616
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.034580012523016,
+      38.030359341356835,
+      -78.46747721738164,
+      -78.47262119393616
+     ],
+     "points": [
+      [
+       1383.0,
+       32.0,
+       38.033308,
+       -78.467822
+      ],
+      [
+       485.0,
+       32.0,
+       38.0341,
+       -78.469684
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0019__2/georef",
+     "title": "Charlottesville Sanborn map, sheet 19, part 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_19_part_2.webp",
+     "confidence": 0.94,
+     "corners": {
+      "topleft": [
+       38.03561457234595,
+       -78.46924548698978
+      ],
+      "topright": [
+       38.03520034184096,
+       -78.46827213595844
+      ],
+      "bottomleft": [
+       38.03428978007542,
+       -78.47015428650668
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03561457234595,
+      38.03387554957043,
+      -78.46827213595844,
+      -78.47015428650668
+     ],
+     "points": [
+      [
+       228.25,
+       821.0,
+       38.0341,
+       -78.469684
+      ],
+      [
+       228.25,
+       -7.0,
+       38.035428,
+       -78.468773
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0002/georef",
+     "title": "Charlottesville Sanborn map, sheet 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_2_cD7rLHC.webp",
+     "confidence": 0.6,
+     "corners": {
+      "topleft": [
+       38.030886365337935,
+       -78.47900414179583
+      ],
+      "topright": [
+       38.02980006670126,
+       -78.47559766696095
+      ],
+      "bottomleft": [
+       38.02784873193968,
+       -78.48056541587495
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.030886365337935,
+      38.026762433303,
+      -78.47559766696095,
+      -78.48056541587495
+     ],
+     "points": [
+      [
+       404.0,
+       4.0,
+       38.0305966762237,
+       -78.47812095919866
+      ],
+      [
+       57.0,
+       4.0,
+       38.03083955356064,
+       -78.47888258727063
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0020__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 20, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_20_part_1.webp",
+     "confidence": 0.6,
+     "corners": {
+      "topleft": [
+       38.03679978089117,
+       -78.48488815121931
+      ],
+      "topright": [
+       38.03491896227734,
+       -78.48207082818875
+      ],
+      "bottomleft": [
+       38.034275153258754,
+       -78.48760493337525
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03679978089117,
+      38.03239433464492,
+      -78.48207082818875,
+      -78.48760493337525
+     ],
+     "points": [
+      [
+       851.0,
+       990.0,
+       38.03444406398591,
+       -78.48486737142986
+      ],
+      [
+       375.0,
+       990.0,
+       38.034999442187015,
+       -78.48569928567461
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0022__2/georef",
+     "title": "Charlottesville Sanborn map, sheet 22, part 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_22_part_2.webp",
+     "confidence": 0.9,
+     "corners": {
+      "topleft": [
+       38.03032938919459,
+       -78.49486170776906
+      ],
+      "topright": [
+       38.029127229172516,
+       -78.49445031170967
+      ],
+      "bottomleft": [
+       38.02943230215006,
+       -78.49902766051993
+      ]
+     },
+     "rms_error": 0.0,
+     "bounds": [
+      38.03032938919459,
+      38.02823014212799,
+      -78.49445031170967,
+      -78.49902766051993
+     ],
+     "points": [
+      [
+       -83.89999999999998,
+       -38.0,
+       38.030497431750405,
+       -78.49482748626114
+      ],
+      [
+       747.0,
+       -38.0,
+       38.029015421717254,
+       -78.49432032159386
+      ],
+      [
+       747.0,
+       1875.0,
+       38.028089287062,
+       -78.49862116758005
+      ],
+      [
+       -83.89999999999998,
+       1875.0,
+       38.02957129709515,
+       -78.49912833224734
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0024__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 24, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_24_part_1.webp",
+     "confidence": 0.88,
+     "corners": {
+      "topleft": [
+       38.03597673430474,
+       -78.4800336807301
+      ],
+      "topright": [
+       38.035380112844614,
+       -78.47806690942767
+      ],
+      "bottomleft": [
+       38.03474083625629,
+       -78.48063806551178
+      ]
+     },
+     "rms_error": 0.00029389395352458035,
+     "bounds": [
+      38.03597673430474,
+      38.034144214796164,
+      -78.47806690942767,
+      -78.48063806551178
+     ],
+     "points": [
+      [
+       -1.0,
+       -17.0,
+       38.03600691211932,
+       -78.4800214556052
+      ],
+      [
+       892.6,
+       -17.0,
+       38.03540921992433,
+       -78.47805115460974
+      ],
+      [
+       892.6,
+       826.0,
+       38.03394592990185,
+       -78.47876673735784
+      ],
+      [
+       -1.0,
+       826.0,
+       38.034543622096834,
+       -78.4807370383533
+      ],
+      [
+       733.675,
+       704.0,
+       38.034264,
+       -78.4790136
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0003/georef",
+     "title": "Charlottesville Sanborn map, sheet 3",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_3_TxnmS8i.webp",
+     "confidence": 0.99,
+     "corners": {
+      "topleft": [
+       38.03100069906601,
+       -78.47969591199403
+      ],
+      "topright": [
+       38.03370180277571,
+       -78.47839552237241
+      ],
+      "bottomleft": [
+       38.02990428846827,
+       -78.47602524798509
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03370180277571,
+      38.02990428846827,
+      -78.47472485836347,
+      -78.47969591199403
+     ],
+     "points": [
+      [
+       49.0,
+       701.0,
+       38.03062235854611,
+       -78.4781018617575
+      ],
+      [
+       607.0,
+       888.0,
+       38.03147227727724,
+       -78.4772188655028
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0004/georef",
+     "title": "Charlottesville Sanborn map, sheet 4",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_4_BcnKnF0.webp",
+     "confidence": 0.92,
+     "corners": {
+      "topleft": [
+       38.03175530979647,
+       -78.48190832952444
+      ],
+      "topright": [
+       38.030841699686846,
+       -78.47887901476864
+      ],
+      "bottomleft": [
+       38.02887042468106,
+       -78.4833106648543
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03175530979647,
+      38.02795681457143,
+      -78.47887901476864,
+      -78.4833106648543
+     ],
+     "points": [
+      [
+       8.0,
+       -12.0,
+       38.03177084109497,
+       -78.48188054138272
+      ],
+      [
+       1358.0,
+       -8.0,
+       38.030865583921454,
+       -78.47890535173464
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0005/georef",
+     "title": "Charlottesville Sanborn map, sheet 5",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_5_EiWULsH.webp",
+     "confidence": 0.98,
+     "corners": {
+      "topleft": [
+       38.035160810994384,
+       -78.48162564668317
+      ],
+      "topright": [
+       38.03407837232097,
+       -78.47813040879106
+      ],
+      "bottomleft": [
+       38.03212305264891,
+       -78.48314198653495
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.035160810994384,
+      38.0310406139755,
+      -78.47813040879106,
+      -78.48314198653495
+     ],
+     "points": [
+      [
+       553.0,
+       1744.0,
+       38.031756047526315,
+       -78.48191808238789
+      ],
+      [
+       1554.0,
+       892.0,
+       38.03255182336809,
+       -78.4789738306993
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0006/georef",
+     "title": "Charlottesville Sanborn map, sheet 6",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_6_2VOkeYr.webp",
+     "confidence": 0.72,
+     "corners": {
+      "topleft": [
+       38.03049407713283,
+       -78.48663574592807
+      ],
+      "topright": [
+       38.03306930234334,
+       -78.48563320234082
+      ],
+      "bottomleft": [
+       38.02955570123949,
+       -78.48275067325082
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03306930234334,
+      38.02955570123949,
+      -78.48174812966357,
+      -78.48663574592807
+     ],
+     "points": [
+      [
+       1240.0,
+       1728.0,
+       38.0317372598731,
+       -78.48195001676079
+      ],
+      [
+       568.0,
+       -1.0,
+       38.03148899052102,
+       -78.48625085446649
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0007/georef",
+     "title": "Charlottesville Sanborn map, sheet 7",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_7_eEaZyG5.webp",
+     "confidence": 0.93,
+     "corners": {
+      "topleft": [
+       38.03452427240046,
+       -78.4886504451615
+      ],
+      "topright": [
+       38.033716784832045,
+       -78.48533459461791
+      ],
+      "bottomleft": [
+       38.03142439463698,
+       -78.48986716072952
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03452427240046,
+      38.03061690706857,
+      -78.48533459461791,
+      -78.48986716072952
+     ],
+     "points": [
+      [
+       53.0,
+       1735.0,
+       38.031427249009745,
+       -78.48973568287677
+      ],
+      [
+       1457.0,
+       1735.0,
+       38.03065967111804,
+       -78.48658371661868
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0008/georef",
+     "title": "Charlottesville Sanborn map, sheet 8",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_8.webp",
+     "confidence": 0.8,
+     "corners": {
+      "topleft": [
+       38.03236266682437,
+       -78.49368964610275
+      ],
+      "topright": [
+       38.03507973193831,
+       -78.49263380002674
+      ],
+      "bottomleft": [
+       38.03139507784582,
+       -78.48967623353997
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03507973193831,
+      38.03139507784582,
+      -78.48862038746395,
+      -78.49368964610275
+     ],
+     "points": [
+      [
+       1316.0,
+       1271.0,
+       38.03397717624873,
+       -78.48998845076497
+      ],
+      [
+       31.0,
+       1796.0,
+       38.031459199837045,
+       -78.48969726566855
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951907:08995_1907-0009/georef",
+     "title": "Charlottesville Sanborn map, sheet 9",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_9.webp",
+     "confidence": 0.74,
+     "corners": {
+      "topleft": [
+       38.032321657404864,
+       -78.4980207441515
+      ],
+      "topright": [
+       38.03519647401987,
+       -78.49690933361214
+      ],
+      "bottomleft": [
+       38.03136693382933,
+       -78.49404029396855
+      ]
+     },
+     "rms_error": 1.4758839461464448e-09,
+     "bounds": [
+      38.03519647401987,
+      38.03136693382933,
+      -78.49292888342917,
+      -78.4980207441515
+     ],
+     "points": [
+      [
+       -1.0,
+       -54.0,
+       38.0323492,
+       -78.4981437
+      ],
+      [
+       1612.0,
+       -54.0,
+       38.0352258,
+       -78.4970316
+      ],
+      [
+       1612.0,
+       1859.0,
+       38.0341869,
+       -78.4927002
+      ],
+      [
+       -1.0,
+       1859.0,
+       38.0313103,
+       -78.4938123
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn08995_006",
+   "title": "Charlottesville Sanborn map",
+   "year": 1913,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0010/georef",
+     "title": "Charlottesville Sanborn map, sheet 10",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_10_bU9KdXB.webp",
+     "confidence": 0.86,
+     "corners": {
+      "topleft": [
+       38.03670457831384,
+       -78.49932979203147
+      ],
+      "topright": [
+       38.035560143758296,
+       -78.49600042692006
+      ],
+      "bottomleft": [
+       38.033504805726835,
+       -78.50110272398982
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03670457831384,
+      38.032360371171286,
+      -78.49600042692006,
+      -78.50110272398982
+     ],
+     "points": [
+      [
+       461.0,
+       943.0,
+       38.034749884484036,
+       -78.49922251672051
+      ],
+      [
+       461.0,
+       1351.0,
+       38.03405287048751,
+       -78.49960871866338
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0011/georef",
+     "title": "Charlottesville Sanborn map, sheet 11",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_11_4AjLMTh.webp",
+     "confidence": 0.9,
+     "corners": {
+      "topleft": [
+       38.030556175135494,
+       -78.4851428953887
+      ],
+      "topright": [
+       38.0293564175402,
+       -78.48184929175683
+      ],
+      "bottomleft": [
+       38.02735284401658,
+       -78.48702351199495
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.030556175135494,
+      38.02615308642129,
+      -78.48184929175683,
+      -78.48702351199495
+     ],
+     "points": [
+      [
+       1405.0,
+       73.0,
+       38.02933702754523,
+       -78.48220640255478
+      ],
+      [
+       83.0,
+       1395.0,
+       38.02813827085837,
+       -78.48634664776102
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0012/georef",
+     "title": "Charlottesville Sanborn map, sheet 12",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_12_x5llP0M.webp",
+     "confidence": 0.96,
+     "corners": {
+      "topleft": [
+       38.03120078092447,
+       -78.48783436967135
+      ],
+      "topright": [
+       38.03030604859021,
+       -78.48514015288903
+      ],
+      "bottomleft": [
+       38.02790451882192,
+       -78.4895986337919
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03120078092447,
+      38.02700978648765,
+      -78.48514015288903,
+      -78.4895986337919
+     ],
+     "points": [
+      [
+       656.0,
+       1775.0,
+       38.027663902032685,
+       -78.48803647112729
+      ],
+      [
+       623.0,
+       53.0,
+       38.03065659222216,
+       -78.48651975128531
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0013/georef",
+     "title": "Charlottesville Sanborn map, sheet 13",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_13_wNWYebG.webp",
+     "confidence": 0.94,
+     "corners": {
+      "topleft": [
+       38.03174755412396,
+       -78.49095253416826
+      ],
+      "topright": [
+       38.03089726327679,
+       -78.48762386510244
+      ],
+      "bottomleft": [
+       38.02849392203384,
+       -78.49229206864534
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03174755412396,
+      38.02764363118666,
+      -78.48762386510244,
+      -78.49229206864534
+     ],
+     "points": [
+      [
+       567.0,
+       2.0,
+       38.03141958721033,
+       -78.48968389593522
+      ],
+      [
+       1218.0,
+       1654.0,
+       38.028132225171106,
+       -78.48942570337324
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0014/georef",
+     "title": "Charlottesville Sanborn map, sheet 14",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_14_HOhThBr.webp",
+     "confidence": 0.82,
+     "corners": {
+      "topleft": [
+       38.032609166636675,
+       -78.49372882653553
+      ],
+      "topright": [
+       38.03159336424623,
+       -78.4904489993673
+      ],
+      "bottomleft": [
+       38.02937363728353,
+       -78.49532137679496
+      ]
+     },
+     "rms_error": 0.0,
+     "bounds": [
+      38.032609166636675,
+      38.02835783489308,
+      -78.4904489993673,
+      -78.49532137679496
+     ],
+     "points": [
+      [
+       -37.0,
+       -29.0,
+       38.03268502825453,
+       -78.4937853480239
+      ],
+      [
+       1576.0,
+       -29.0,
+       38.031585371035874,
+       -78.49023477002233
+      ],
+      [
+       1576.0,
+       1884.0,
+       38.02824507548672,
+       -78.49187888693884
+      ],
+      [
+       -37.0,
+       1884.0,
+       38.02934473270538,
+       -78.49542946494041
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0016__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 16, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_16_part_1.webp",
+     "confidence": 0.51,
+     "corners": {
+      "topleft": [
+       38.036773453245296,
+       -78.48487979022919
+      ],
+      "topright": [
+       38.03503252962251,
+       -78.48217688280033
+      ],
+      "bottomleft": [
+       38.03426161517246,
+       -78.48748767059273
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.036773453245296,
+      38.032520691549685,
+      -78.48217688280033,
+      -78.48748767059273
+     ],
+     "points": [
+      [
+       349.0,
+       984.0,
+       38.03501862830132,
+       -78.48567955107056
+      ],
+      [
+       835.0,
+       984.0,
+       38.03446921993725,
+       -78.48482655560925
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0017/georef",
+     "title": "Charlottesville Sanborn map, sheet 17",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_17_GRV9UU7.webp",
+     "confidence": 0.84,
+     "corners": {
+      "topleft": [
+       38.03573861082647,
+       -78.4915890296368
+      ],
+      "topright": [
+       38.03801773451346,
+       -78.48912708605187
+      ],
+      "bottomleft": [
+       38.03346063222921,
+       -78.48818973992874
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03801773451346,
+      38.03346063222921,
+      -78.48572779634381,
+      -78.4915890296368
+     ],
+     "points": [
+      [
+       254.0,
+       926.0,
+       38.03498194183705,
+       -78.48953378676917
+      ],
+      [
+       647.0,
+       1606.0,
+       38.0347189424112,
+       -78.48770840809375
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0018/georef",
+     "title": "Charlottesville Sanborn map, sheet 18",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_18.webp",
+     "confidence": 0.96,
+     "corners": {
+      "topleft": [
+       38.03290565240904,
+       -78.47452992888729
+      ],
+      "topright": [
+       38.03155974482549,
+       -78.47150157609964
+      ],
+      "bottomleft": [
+       38.02977749898564,
+       -78.47677068396709
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03290565240904,
+      38.02843159140209,
+      -78.47150157609964,
+      -78.47677068396709
+     ],
+     "points": [
+      [
+       1436.0,
+       923.0,
+       38.03006996682872,
+       -78.47262897482898
+      ],
+      [
+       134.0,
+       1089.0,
+       38.03100028129755,
+       -78.47552784887425
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0019__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 19, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_19_part_1_kp79qvd.webp",
+     "confidence": 0.9,
+     "corners": {
+      "topleft": [
+       38.03457208092771,
+       -78.47053616728718
+      ],
+      "topright": [
+       38.03311700239595,
+       -78.46731458201488
+      ],
+      "bottomleft": [
+       38.031565374346116,
+       -78.47272516365403
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03457208092771,
+      38.03011029581435,
+      -78.46731458201488,
+      -78.47272516365403
+     ],
+     "points": [
+      [
+       1353.0,
+       27.0,
+       38.033259430823115,
+       -78.46775979760142
+      ],
+      [
+       37.0,
+       27.0,
+       38.034493247413195,
+       -78.470491502639
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0019__2/georef",
+     "title": "Charlottesville Sanborn map, sheet 19, part 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_19_part_2_oiqQjTZ.webp",
+     "confidence": 0.93,
+     "corners": {
+      "topleft": [
+       38.035615065886525,
+       -78.4692324679277
+      ],
+      "topright": [
+       38.03518519414391,
+       -78.46822527940819
+      ],
+      "bottomleft": [
+       38.034287012697895,
+       -78.47014614203398
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.035615065886525,
+      38.03385714095528,
+      -78.46822527940819,
+      -78.47014614203398
+     ],
+     "points": [
+      [
+       224.0,
+       822.075,
+       38.0341,
+       -78.469684
+      ],
+      [
+       223.0,
+       -4.350000000000023,
+       38.035428,
+       -78.468773
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0002/georef",
+     "title": "Charlottesville Sanborn map, sheet 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_2_ad0WOBb.webp",
+     "confidence": 0.65,
+     "corners": {
+      "topleft": [
+       38.030848748600505,
+       -78.47889289694533
+      ],
+      "topright": [
+       38.029767822478206,
+       -78.47548891310578
+      ],
+      "bottomleft": [
+       38.027792140760624,
+       -78.48045724591351
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.030848748600505,
+      38.02671121463832,
+      -78.47548891310578,
+      -78.48045724591351
+     ],
+     "points": [
+      [
+       739.0,
+       1240.0,
+       38.02816410557352,
+       -78.47836299289281
+      ],
+      [
+       0.0,
+       -2.0,
+       38.03085223987159,
+       -78.47889111013896
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0020/georef",
+     "title": "Charlottesville Sanborn map, sheet 20",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_20.webp",
+     "confidence": 0.95,
+     "corners": {
+      "topleft": [
+       38.031615658243545,
+       -78.47171771586785
+      ],
+      "topright": [
+       38.03036376401397,
+       -78.46852911110732
+      ],
+      "bottomleft": [
+       38.02853105129611,
+       -78.47366964394459
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.031615658243545,
+      38.02727915706654,
+      -78.46852911110732,
+      -78.47366964394459
+     ],
+     "points": [
+      [
+       45.0,
+       1042.0,
+       38.02985797731931,
+       -78.47271219486002
+      ],
+      [
+       45.0,
+       277.0,
+       38.03112121303386,
+       -78.47191282388641
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0021__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 21, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_21_part_1.webp",
+     "confidence": 0.9,
+     "corners": {
+      "topleft": [
+       38.02790465669661,
+       -78.47745922209324
+      ],
+      "topright": [
+       38.0288497564261,
+       -78.4742778626194
+      ],
+      "bottomleft": [
+       38.024653937411856,
+       -78.47590292780178
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.0288497564261,
+      38.024653937411856,
+      -78.47272156832794,
+      -78.47745922209324
+     ],
+     "points": [
+      [
+       81.0,
+       1577.0,
+       38.025275428955986,
+       -78.47600078119851
+      ],
+      [
+       1085.0,
+       750.0,
+       38.02732521205558,
+       -78.47450697690223
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0022/georef",
+     "title": "Charlottesville Sanborn map, sheet 22",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_22.webp",
+     "confidence": 0.85,
+     "corners": {
+      "topleft": [
+       38.028226009677915,
+       -78.47958600585845
+      ],
+      "topright": [
+       38.026716383246324,
+       -78.4762918367427
+      ],
+      "bottomleft": [
+       38.02516374033231,
+       -78.48181601085585
+      ]
+     },
+     "rms_error": 1.4759894320988723e-09,
+     "bounds": [
+      38.028226009677915,
+      38.023654113900726,
+      -78.4762918367427,
+      -78.48181601085585
+     ],
+     "points": [
+      [
+       -1.0,
+       -1.0,
+       38.028228567276805,
+       -78.47958686886625
+      ],
+      [
+       1612.0,
+       -1.0,
+       38.02671800435239,
+       -78.47629065622128
+      ],
+      [
+       1612.0,
+       1912.0,
+       38.02361682846137,
+       -78.4785489937332
+      ],
+      [
+       -1.0,
+       1912.0,
+       38.02512739138578,
+       -78.48184520637818
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0023/georef",
+     "title": "Charlottesville Sanborn map, sheet 23",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_23.webp",
+     "confidence": 0.95,
+     "corners": {
+      "topleft": [
+       38.023791685388176,
+       -78.47883257131004
+      ],
+      "topright": [
+       38.02634048435469,
+       -78.47673185132506
+      ],
+      "bottomleft": [
+       38.02190483016511,
+       -78.47514342304014
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.02634048435469,
+      38.02190483016511,
+      -78.47304270305516,
+      -78.47883257131004
+     ],
+     "points": [
+      [
+       1145.0,
+       466.0,
+       38.02512370502203,
+       -78.47640510103044
+      ],
+      [
+       243.0,
+       1262.0,
+       38.0228803578298,
+       -78.4759828716899
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0024/georef",
+     "title": "Charlottesville Sanborn map, sheet 24",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_24.webp",
+     "confidence": 0.93,
+     "corners": {
+      "topleft": [
+       38.02430207744119,
+       -78.47967833160727
+      ],
+      "topright": [
+       38.02283412150783,
+       -78.47644624379606
+      ],
+      "bottomleft": [
+       38.021235686958335,
+       -78.48192251635186
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.02430207744119,
+      38.01976773102498,
+      -78.47644624379606,
+      -78.48192251635186
+     ],
+     "points": [
+      [
+       184.0,
+       345.0,
+       38.023571,
+       -78.479709
+      ],
+      [
+       184.0,
+       1774.0,
+       38.021255,
+       -78.481404
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0027__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 27, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_27_part_1.webp",
+     "confidence": 0.81,
+     "corners": {
+      "topleft": [
+       38.033215582882235,
+       -78.47359029162223
+      ],
+      "topright": [
+       38.035792125452254,
+       -78.47187977350364
+      ],
+      "bottomleft": [
+       38.03244448521996,
+       -78.47171804782342
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.035792125452254,
+      38.03244448521996,
+      -78.47000752970483,
+      -78.47359029162223
+     ],
+     "points": [
+      [
+       1193.0,
+       809.0,
+       38.03448,
+       -78.470603
+      ],
+      [
+       681.0,
+       22.0,
+       38.034315,
+       -78.472802
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0003/georef",
+     "title": "Charlottesville Sanborn map, sheet 3",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_3_KWsDagG.webp",
+     "confidence": 0.99,
+     "corners": {
+      "topleft": [
+       38.03102235653006,
+       -78.47970135971117
+      ],
+      "topright": [
+       38.033750378980784,
+       -78.47836522004175
+      ],
+      "bottomleft": [
+       38.02990927987298,
+       -78.47603839486969
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.033750378980784,
+      38.02990927987298,
+      -78.47470225520027,
+      -78.47970135971117
+     ],
+     "points": [
+      [
+       467.0,
+       352.0,
+       38.0316008,
+       -78.4785214
+      ],
+      [
+       467.0,
+       5.0,
+       38.0318346,
+       -78.4792908
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0004/georef",
+     "title": "Charlottesville Sanborn map, sheet 4",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_4_7MscFa4.webp",
+     "confidence": 0.96,
+     "corners": {
+      "topleft": [
+       38.0317594086084,
+       -78.48190397513277
+      ],
+      "topright": [
+       38.03075237361432,
+       -78.47858291671432
+      ],
+      "bottomleft": [
+       38.02870776122693,
+       -78.48339538714174
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.0317594086084,
+      38.02770072623285,
+      -78.47858291671432,
+      -78.48339538714174
+     ],
+     "points": [
+      [
+       349.0,
+       1235.0,
+       38.0293729,
+       -78.4821837
+      ],
+      [
+       671.0,
+       3.0,
+       38.031304,
+       -78.4804219
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0005/georef",
+     "title": "Charlottesville Sanborn map, sheet 5",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_5_8SYcO8X.webp",
+     "confidence": 0.94,
+     "corners": {
+      "topleft": [
+       38.035201554431985,
+       -78.48158508650178
+      ],
+      "topright": [
+       38.034106833472336,
+       -78.47808676156937
+      ],
+      "bottomleft": [
+       38.03212475640811,
+       -78.48313698174135
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.035201554431985,
+      38.03103003544846,
+      -78.47808676156937,
+      -78.48313698174135
+     ],
+     "points": [
+      [
+       1192.0,
+       903.0,
+       38.032797801594015,
+       -78.47973782313822
+      ],
+      [
+       1192.0,
+       1316.0,
+       38.03207662248853,
+       -78.48010157610868
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0006/georef",
+     "title": "Charlottesville Sanborn map, sheet 6",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_6_Ww3PUOW.webp",
+     "confidence": 0.78,
+     "corners": {
+      "topleft": [
+       38.03050955446918,
+       -78.48664407319099
+      ],
+      "topright": [
+       38.033172832361906,
+       -78.48559190622626
+      ],
+      "bottomleft": [
+       38.0295578418154,
+       -78.48276132170896
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.033172832361906,
+      38.0295578418154,
+      -78.48170915474424,
+      -78.48664407319099
+     ],
+     "points": [
+      [
+       402.0,
+       1671.0,
+       38.0303014512087,
+       -78.48262227721006
+      ],
+      [
+       564.0,
+       1.0,
+       38.031503766364615,
+       -78.48624883918997
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0007/georef",
+     "title": "Charlottesville Sanborn map, sheet 7",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_7_aTyBbK2.webp",
+     "confidence": 0.63,
+     "corners": {
+      "topleft": [
+       38.034719796609004,
+       -78.48875771217911
+      ],
+      "topright": [
+       38.03394063701762,
+       -78.4853114397615
+      ],
+      "bottomleft": [
+       38.03138908277836,
+       -78.48997144609392
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.034719796609004,
+      38.03060992318698,
+      -78.4853114397615,
+      -78.48997144609392
+     ],
+     "points": [
+      [
+       938.0,
+       990.0,
+       38.032389709253195,
+       -78.4872217187786
+      ],
+      [
+       1453.0,
+       1773.0,
+       38.03066731963696,
+       -78.48653985642959
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0008/georef",
+     "title": "Charlottesville Sanborn map, sheet 8",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_8_743agFs.webp",
+     "confidence": 0.86,
+     "corners": {
+      "topleft": [
+       38.032390304184496,
+       -78.49381093992336
+      ],
+      "topright": [
+       38.03513939533785,
+       -78.49274538429684
+      ],
+      "bottomleft": [
+       38.03139354038511,
+       -78.4896659004932
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03513939533785,
+      38.03139354038511,
+      -78.48860034486667,
+      -78.49381093992336
+     ],
+     "points": [
+      [
+       1289.0,
+       1307.0,
+       38.033967751286184,
+       -78.489984248688
+      ],
+      [
+       28.0,
+       1814.0,
+       38.03145832104345,
+       -78.48970967235674
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951913:08995_1913-0009/georef",
+     "title": "Charlottesville Sanborn map, sheet 9",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_9_7xreepG.webp",
+     "confidence": 0.93,
+     "corners": {
+      "topleft": [
+       38.032305400029486,
+       -78.49804565016673
+      ],
+      "topright": [
+       38.035171447700726,
+       -78.49701551592015
+      ],
+      "bottomleft": [
+       38.031397878309086,
+       -78.49397577034189
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.035171447700726,
+      38.031397878309086,
+      -78.49294563609531,
+      -78.49804565016673
+     ],
+     "points": [
+      [
+       1264.0,
+       426.0,
+       38.0343383,
+       -78.4962763
+      ],
+      [
+       534.0,
+       426.0,
+       38.0330404,
+       -78.4967428
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "external_id": "sanborn08995_007",
+   "title": "Charlottesville Sanborn map",
+   "year": 1920,
+   "source": "Sanborn Map Company, Library of Congress; placed by mapsnap.org",
+   "credit": "© OpenStreetMap contributors and mapsnap (ODbL)",
+   "sheets": [
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0010/georef",
+     "title": "Charlottesville Sanborn map, sheet 10",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_10_dZPZsol.webp",
+     "confidence": 0.67,
+     "corners": {
+      "topleft": [
+       38.034332285964766,
+       -78.48703705754389
+      ],
+      "topright": [
+       38.033393419134605,
+       -78.48359379395018
+      ],
+      "bottomleft": [
+       38.031105497839114,
+       -78.48845519284443
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.034332285964766,
+      38.030166631008946,
+      -78.48359379395018,
+      -78.48845519284443
+     ],
+     "points": [
+      [
+       302.0,
+       1085.0,
+       38.03229166654167,
+       -78.48719734103358
+      ],
+      [
+       829.0,
+       1385.0,
+       38.03146407167712,
+       -78.48627576438122
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0011/georef",
+     "title": "Charlottesville Sanborn map, sheet 11",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_11_zL0euCM.webp",
+     "confidence": 0.95,
+     "corners": {
+      "topleft": [
+       38.031548471371934,
+       -78.48825075177781
+      ],
+      "topright": [
+       38.030390770992376,
+       -78.48504294160246
+      ],
+      "bottomleft": [
+       38.02836618178378,
+       -78.4901017831794
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.031548471371934,
+      38.02720848140422,
+      -78.48504294160246,
+      -78.4901017831794
+     ],
+     "points": [
+      [
+       858.0,
+       159.0,
+       38.0306252,
+       -78.4865839
+      ],
+      [
+       845.0,
+       1382.0,
+       38.02859,
+       -78.4878011
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0012/georef",
+     "title": "Charlottesville Sanborn map, sheet 12",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_12_aJMVazf.webp",
+     "confidence": 0.95,
+     "corners": {
+      "topleft": [
+       38.03053522739631,
+       -78.48514992578492
+      ],
+      "topright": [
+       38.029396077327064,
+       -78.48187615198864
+      ],
+      "bottomleft": [
+       38.02732528709779,
+       -78.48694998893893
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03053522739631,
+      38.026186137028546,
+      -78.48187615198864,
+      -78.48694998893893
+     ],
+     "points": [
+      [
+       48.0,
+       1390.0,
+       38.028141,
+       -78.486369
+      ],
+      [
+       1336.0,
+       1882.0,
+       38.026341,
+       -78.484063
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0014/georef",
+     "title": "Charlottesville Sanborn map, sheet 14",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_14_E6AheQv.webp",
+     "confidence": 0.75,
+     "corners": {
+      "topleft": [
+       38.029067145114,
+       -78.4789645585653
+      ],
+      "topright": [
+       38.02808312406613,
+       -78.47567805191731
+      ],
+      "bottomleft": [
+       38.02598598069035,
+       -78.48045128528175
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.029067145114,
+      38.02500195964248,
+      -78.47567805191731,
+      -78.48045128528175
+     ],
+     "points": [
+      [
+       239.0,
+       1315.0,
+       38.026612962044425,
+       -78.47954258035354
+      ],
+      [
+       161.0,
+       1796.0,
+       38.02582503493377,
+       -78.48012060236763
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0015/georef",
+     "title": "Charlottesville Sanborn map, sheet 15",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_15_vx11Civ.webp",
+     "confidence": 0.91,
+     "corners": {
+      "topleft": [
+       38.028634435105005,
+       -78.47637593270478
+      ],
+      "topright": [
+       38.02735494882839,
+       -78.47326398299074
+      ],
+      "bottomleft": [
+       38.02578519980325,
+       -78.47826377732704
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.028634435105005,
+      38.024505713526636,
+      -78.47326398299074,
+      -78.47826377732704
+     ],
+     "points": [
+      [
+       872.0,
+       1696.0,
+       38.02516972053915,
+       -78.47640294260113
+      ],
+      [
+       1017.0,
+       1525.0,
+       38.02532324538214,
+       -78.47592398098429
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0016/georef",
+     "title": "Charlottesville Sanborn map, sheet 16",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_16_xe37TSc.webp",
+     "confidence": 0.77,
+     "corners": {
+      "topleft": [
+       38.03956053357798,
+       -78.4825794799865
+      ],
+      "topright": [
+       38.03785654419398,
+       -78.47995601442284
+      ],
+      "bottomleft": [
+       38.03688904270406,
+       -78.48537668095359
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03956053357798,
+      38.03518505332005,
+      -78.47995601442284,
+      -78.48537668095359
+     ],
+     "points": [
+      [
+       549.0,
+       814.0,
+       38.0377042,
+       -78.482807
+      ],
+      [
+       1.0,
+       1741.0,
+       38.037008,
+       -78.485249
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0017/georef",
+     "title": "Charlottesville Sanborn map, sheet 17",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_17_ceJP40f.webp",
+     "confidence": 0.5,
+     "corners": {
+      "topleft": [
+       38.037015837933716,
+       -78.4853109591052
+      ],
+      "topright": [
+       38.03534063648018,
+       -78.48278917320704
+      ],
+      "bottomleft": [
+       38.034533064148356,
+       -78.4879695904935
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.037015837933716,
+      38.03285786269482,
+      -78.48278917320704,
+      -78.4879695904935
+     ],
+     "points": [
+      [
+       577.0,
+       965.0,
+       38.034985350186545,
+       -78.48573165837882
+      ],
+      [
+       30.0,
+       3.0,
+       38.03697625011633,
+       -78.48526217539985
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0019/georef",
+     "title": "Charlottesville Sanborn map, sheet 19",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_19.webp",
+     "confidence": 0.98,
+     "corners": {
+      "topleft": [
+       38.03564468917018,
+       -78.48009872855478
+      ],
+      "topright": [
+       38.03466817579998,
+       -78.47696282917556
+      ],
+      "bottomleft": [
+       38.03255160491731,
+       -78.48165124621302
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03564468917018,
+      38.03157509154711,
+      -78.47696282917556,
+      -78.48165124621302
+     ],
+     "points": [
+      [
+       1430.0,
+       1377.0,
+       38.0323107,
+       -78.4781688
+      ],
+      [
+       1070.0,
+       527.0,
+       38.034014,
+       -78.478221
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0002/georef",
+     "title": "Charlottesville Sanborn map, sheet 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_2_H95LzrC.webp",
+     "confidence": 0.93,
+     "corners": {
+      "topleft": [
+       38.033405761810144,
+       -78.48357308297153
+      ],
+      "topright": [
+       38.03212904913699,
+       -78.48039684901354
+      ],
+      "bottomleft": [
+       38.03056116261614,
+       -78.48541595439565
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.033405761810144,
+      38.029284449942985,
+      -78.48039684901354,
+      -78.48541595439565
+     ],
+     "points": [
+      [
+       1142.0,
+       1327.0,
+       38.030289,
+       -78.48261
+      ],
+      [
+       1489.0,
+       1293.0,
+       38.0300555,
+       -78.4818551
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0020/georef",
+     "title": "Charlottesville Sanborn map, sheet 20",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_20_kzIYijJ.webp",
+     "confidence": 0.96,
+     "corners": {
+      "topleft": [
+       38.034811731740895,
+       -78.47730835203133
+      ],
+      "topright": [
+       38.03382507269336,
+       -78.47410723645974
+      ],
+      "bottomleft": [
+       38.03168990766039,
+       -78.47885927704677
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.034811731740895,
+      38.03070324861286,
+      -78.47410723645974,
+      -78.47885927704677
+     ],
+     "points": [
+      [
+       710.0,
+       1391.0,
+       38.03195704669225,
+       -78.47694853299032
+      ],
+      [
+       157.0,
+       1391.0,
+       38.032327211178874,
+       -78.47814949425971
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0021__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 21, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_21_part_1_Ts1dtBi.webp",
+     "confidence": 0.54,
+     "corners": {
+      "topleft": [
+       38.037812754426604,
+       -78.47599540743883
+      ],
+      "topright": [
+       38.03688291084952,
+       -78.47274578256449
+      ],
+      "bottomleft": [
+       38.034677541570716,
+       -78.47742130447905
+      ]
+     },
+     "rms_error": 0.0,
+     "bounds": [
+      38.037812754426604,
+      38.03374769799363,
+      -78.47274578256449,
+      -78.47742130447905
+     ],
+     "points": [
+      [
+       -24.0,
+       -41.0,
+       38.037898485668364,
+       -78.47601545260372
+      ],
+      [
+       1589.0,
+       -41.0,
+       38.036893905835925,
+       -78.47250463885803
+      ],
+      [
+       1589.0,
+       1872.0,
+       38.0335912284167,
+       -78.47400669890095
+      ],
+      [
+       -24.0,
+       1872.0,
+       38.034595808249136,
+       -78.47751751264664
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0025/georef",
+     "title": "Charlottesville Sanborn map, sheet 25",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_25.webp",
+     "confidence": 0.85,
+     "corners": {
+      "topleft": [
+       38.04278049143946,
+       -78.5034366877026
+      ],
+      "topright": [
+       38.04053908939965,
+       -78.49694402845775
+      ],
+      "bottomleft": [
+       38.03689422302474,
+       -78.50671266746228
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.04278049143946,
+      38.034652820984924,
+      -78.49694402845775,
+      -78.50671266746228
+     ],
+     "points": [
+      [
+       1490.0,
+       734.0,
+       38.03812016399545,
+       -78.49845300737745
+      ],
+      [
+       1237.0,
+       18.0,
+       38.040898324670856,
+       -78.49819345968994
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0026/georef",
+     "title": "Charlottesville Sanborn map, sheet 26",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_26.webp",
+     "confidence": 0.93,
+     "corners": {
+      "topleft": [
+       38.04150071074263,
+       -78.4972256721372
+      ],
+      "topright": [
+       38.039588497463946,
+       -78.490905890177
+      ],
+      "bottomleft": [
+       38.035058221038796,
+       -78.50036812598232
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.04150071074263,
+      38.033146007760116,
+      -78.490905890177,
+      -78.50036812598232
+     ],
+     "points": [
+      [
+       977.0,
+       687.0,
+       38.03783881484323,
+       -78.49410484456064
+      ],
+      [
+       1390.0,
+       687.0,
+       38.037291900657564,
+       -78.49229731689474
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0027/georef",
+     "title": "Charlottesville Sanborn map, sheet 27",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_27.webp",
+     "confidence": 0.65,
+     "corners": {
+      "topleft": [
+       38.03988264670614,
+       -78.49093778797058
+      ],
+      "topright": [
+       38.03782364492688,
+       -78.4846381362618
+      ],
+      "bottomleft": [
+       38.033501733677056,
+       -78.49429962025621
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03988264670614,
+      38.03144273189779,
+      -78.4846381362618,
+      -78.49429962025621
+     ],
+     "points": [
+      [
+       12.0,
+       995.0,
+       38.03651192134234,
+       -78.49265348077998
+      ],
+      [
+       12.0,
+       1766.0,
+       38.0339130391736,
+       -78.49402272150488
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0003/georef",
+     "title": "Charlottesville Sanborn map, sheet 3",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_3_UM1HJeb.webp",
+     "confidence": 0.94,
+     "corners": {
+      "topleft": [
+       38.03230321637315,
+       -78.48083266922107
+      ],
+      "topright": [
+       38.0313593988497,
+       -78.4776971414044
+      ],
+      "bottomleft": [
+       38.0293692834064,
+       -78.48225608807016
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03230321637315,
+      38.028425465882954,
+      -78.4776971414044,
+      -78.48225608807016
+     ],
+     "points": [
+      [
+       725.0,
+       451.0,
+       38.031056241331484,
+       -78.4796309664381
+      ],
+      [
+       365.0,
+       451.0,
+       38.031291868452456,
+       -78.48041376117735
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0031/georef",
+     "title": "Charlottesville Sanborn map, sheet 31",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_31.webp",
+     "confidence": 0.69,
+     "corners": {
+      "topleft": [
+       38.028615902748435,
+       -78.48990579768635
+      ],
+      "topright": [
+       38.02617407721469,
+       -78.48336472732527
+      ],
+      "bottomleft": [
+       38.02233536807982,
+       -78.49368385010008
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.028615902748435,
+      38.01989354254608,
+      -78.48336472732527,
+      -78.49368385010008
+     ],
+     "points": [
+      [
+       479.0,
+       1087.0,
+       38.02424484812451,
+       -78.49005827263024
+      ],
+      [
+       1428.0,
+       1522.0,
+       38.021301804437755,
+       -78.4869213370076
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0032/georef",
+     "title": "Charlottesville Sanborn map, sheet 32",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_32.webp",
+     "confidence": 0.96,
+     "corners": {
+      "topleft": [
+       38.02701840934242,
+       -78.48056410605074
+      ],
+      "topright": [
+       38.024213307770374,
+       -78.47430631607646
+      ],
+      "bottomleft": [
+       38.02132376577197,
+       -78.48467754441322
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.02701840934242,
+      38.018518664199924,
+      -78.47430631607646,
+      -78.48467754441322
+     ],
+     "points": [
+      [
+       615.0,
+       1216.0,
+       38.022047652962385,
+       -78.48087412283856
+      ],
+      [
+       1024.0,
+       245.0,
+       38.024391115841205,
+       -78.47699967075285
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0033__3/georef",
+     "title": "Charlottesville Sanborn map, sheet 33, part 3",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_33_part_3.webp",
+     "confidence": 0.51,
+     "corners": {
+      "topleft": [
+       38.02494263866518,
+       -78.4744383994089
+      ],
+      "topright": [
+       38.02319880072111,
+       -78.47074294360014
+      ],
+      "bottomleft": [
+       38.02181889277196,
+       -78.47681365709042
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.02494263866518,
+      38.0200750548279,
+      -78.47074294360014,
+      -78.47681365709042
+     ],
+     "points": [
+      [
+       407.0,
+       729.0999999999999,
+       38.02194551084577,
+       -78.47455470147999
+      ],
+      [
+       15.0,
+       899.05,
+       38.02214532975768,
+       -78.47648573291724
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0035/georef",
+     "title": "Charlottesville Sanborn map, sheet 35",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_35.webp",
+     "confidence": 0.78,
+     "corners": {
+      "topleft": [
+       38.0370211932093,
+       -78.4726579093735
+      ],
+      "topright": [
+       38.03461502609823,
+       -78.46611975785675
+      ],
+      "bottomleft": [
+       38.0310884881656,
+       -78.47617723804188
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.0370211932093,
+      38.02868232105453,
+      -78.46611975785675,
+      -78.47617723804188
+     ],
+     "points": [
+      [
+       919.0,
+       728.0,
+       38.03322965908937,
+       -78.4702503967684
+      ],
+      [
+       84.0,
+       771.0,
+       38.03436687914645,
+       -78.47380683206417
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0036__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 36, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_36_part_1.webp",
+     "confidence": 0.62,
+     "corners": {
+      "topleft": [
+       38.041349387391854,
+       -78.46476294821946
+      ],
+      "topright": [
+       38.03958667066926,
+       -78.46149648613742
+      ],
+      "bottomleft": [
+       38.03556928953955,
+       -78.46979091960611
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.041349387391854,
+      38.03380657281695,
+      -78.46149648613742,
+      -78.46979091960611
+     ],
+     "points": [
+      [
+       99.95,
+       1743.0,
+       38.03565888090671,
+       -78.46912722206972
+      ],
+      [
+       540.8,
+       1743.0,
+       38.03471004859028,
+       -78.46736895612483
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0004/georef",
+     "title": "Charlottesville Sanborn map, sheet 4",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_4_GUjmb7z.webp",
+     "confidence": 0.88,
+     "corners": {
+      "topleft": [
+       38.031610234397824,
+       -78.47762336035274
+      ],
+      "topright": [
+       38.03065124886422,
+       -78.47441008732285
+      ],
+      "bottomleft": [
+       38.02882370377467,
+       -78.47896374634374
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.031610234397824,
+      38.02786471824106,
+      -78.47441008732285,
+      -78.47896374634374
+     ],
+     "points": [
+      [
+       -1.0,
+       594.0,
+       38.0305923,
+       -78.4781155
+      ],
+      [
+       675.0,
+       5.0,
+       38.0311631,
+       -78.476158
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0005/georef",
+     "title": "Charlottesville Sanborn map, sheet 5",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_5_FwH76Vk.webp",
+     "confidence": 0.89,
+     "corners": {
+      "topleft": [
+       38.03067390387969,
+       -78.4747170063786
+      ],
+      "topright": [
+       38.02959407854857,
+       -78.47145512336286
+      ],
+      "bottomleft": [
+       38.028154155935184,
+       -78.47606141231459
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03067390387969,
+      38.02707433060406,
+      -78.47145512336286,
+      -78.47606141231459
+     ],
+     "points": [
+      [
+       897.0,
+       703.0,
+       38.02882646007025,
+       -78.47341062522459
+      ],
+      [
+       143.0,
+       -53.0,
+       38.03066176063504,
+       -78.47435808120913
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0006__1/georef",
+     "title": "Charlottesville Sanborn map, sheet 6, part 1",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_6_part_1.webp",
+     "confidence": 0.97,
+     "corners": {
+      "topleft": [
+       38.04094159289097,
+       -78.48466003242076
+      ],
+      "topright": [
+       38.039540442028695,
+       -78.48251782258976
+      ],
+      "bottomleft": [
+       38.038364646009676,
+       -78.48737726038857
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.04094159289097,
+      38.03696349514741,
+      -78.48251782258976,
+      -78.48737726038857
+     ],
+     "points": [
+      [
+       37.974999999999994,
+       421.0,
+       38.0396754,
+       -78.4857672
+      ],
+      [
+       37.974999999999994,
+       918.0,
+       38.0382848,
+       -78.4872335
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0006__2/georef",
+     "title": "Charlottesville Sanborn map, sheet 6, part 2",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_6_part_2.webp",
+     "confidence": 0.92,
+     "corners": {
+      "topleft": [
+       38.03538723481508,
+       -78.50017074641697
+      ],
+      "topright": [
+       38.03432567161264,
+       -78.49712408190918
+      ],
+      "bottomleft": [
+       38.0329181791432,
+       -78.50155749499378
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03538723481508,
+      38.03185661594076,
+      -78.49712408190918,
+      -78.50155749499378
+     ],
+     "points": [
+      [
+       510.0,
+       154.0,
+       38.034744818265075,
+       -78.49922135224115
+      ],
+      [
+       1075.0,
+       90.0,
+       38.034430146739304,
+       -78.49794658263647
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0007/georef",
+     "title": "Charlottesville Sanborn map, sheet 7",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_7_jtvMR8r.webp",
+     "confidence": 0.89,
+     "corners": {
+      "topleft": [
+       38.03493626968869,
+       -78.49692121692671
+      ],
+      "topright": [
+       38.033899225002656,
+       -78.49394074740538
+      ],
+      "bottomleft": [
+       38.0317278698971,
+       -78.49872064305762
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.03493626968869,
+      38.03069082521105,
+      -78.49394074740538,
+      -78.49872064305762
+     ],
+     "points": [
+      [
+       493.0,
+       904.0,
+       38.03305387861415,
+       -78.49672169035652
+      ],
+      [
+       1356.0,
+       -12.0,
+       38.03395123625756,
+       -78.49402106236296
+      ]
+     ]
+    },
+    {
+     "external_id": "https://tile.loc.gov/image-services/iiif/service:gmd:gmd388m:g3884m:g3884cm:g3884cm_g089951920:08995_1920-0009/georef",
+     "title": "Charlottesville Sanborn map, sheet 9",
+     "image": "historical_maps/charlottesville_sanborn_map_sheet_9_gppbVry.webp",
+     "confidence": 0.78,
+     "corners": {
+      "topleft": [
+       38.033198123347525,
+       -78.49106366153909
+      ],
+      "topright": [
+       38.03228677230641,
+       -78.48781306648354
+      ],
+      "bottomleft": [
+       38.03008150392719,
+       -78.49247204688122
+      ]
+     },
+     "rms_error": null,
+     "bounds": [
+      38.033198123347525,
+      38.02917015288608,
+      -78.48781306648354,
+      -78.49247204688122
+     ],
+     "points": [
+      [
+       375.0,
+       719.0,
+       38.03173911661327,
+       -78.49080492397081
+      ],
+      [
+       1471.0,
+       28.0,
+       38.032254080442726,
+       -78.48788904349313
+      ]
+     ]
+    }
+   ]
+  }
+ ]
+}

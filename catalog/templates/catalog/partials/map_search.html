@@ -18,6 +18,14 @@
             {{ form.lng.label_tag }}
             {{ form.lng }}
         </div>
+        <div class="search-field search-field-select">
+            {{ form.kind.label_tag }}
+            {{ form.kind }}
+        </div>
+        <div class="search-field search-field-select">
+            {{ form.sort.label_tag }}
+            {{ form.sort }}
+        </div>
         <button type="submit" class="button">{% trans "Search Maps" %}</button>
         <a class="clear-search" href="{{ search_action }}">{% trans "Clear" %}</a>
     </form>

@@ -4,13 +4,19 @@
 {% block title %}{% trans "Maps" %} | Then &amp; There{% endblock %}
 
 {% block extra_css %}
-    <link rel="stylesheet" href="{% static 'catalog/css/home.css' %}?v=4">
+    <link rel="stylesheet" href="{% static 'catalog/css/home.css' %}?v=8">
 {% endblock %}
 
 {% block content %}
     <section class="intro">
         <p class="eyebrow">{% trans "Catalog" %}</p>
-        <h1>{% trans "Browse historical maps" %}</h1>
+        <div class="intro-header">
+            <h1>{% trans "Browse historical maps" %}</h1>
+            <a href="{% url 'about' %}#search-help"
+               class="catalog-help-button"
+               aria-label="{% trans 'Catalog search help' %}"
+               title="{% trans 'How to Search the Catalog' %}">?</a>
+        </div>
         <p>
             {% trans "Search the collection by place name, year, or coordinates, or inspect individual map records." %}
         </p>
@@ -22,5 +28,5 @@
             {% include "catalog/partials/map_search.html" %}
         </div>
     </section>
-    <script src="{% static 'catalog/js/search_validation.js' %}" defer></script>
+    <script src="{% static 'catalog/js/search_validation.js' %}?v=2" defer></script>
 {% endblock %}

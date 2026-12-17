@@ -19,6 +19,88 @@
     margin: 0 0 30px;
 }
 
+/* Appearance toggle card */
+.theme-card {
+    align-items: center;
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: space-between;
+    margin-bottom: 20px;
+    padding: 20px;
+}
+
+.theme-copy h2 {
+    font-size: 1.15rem;
+    font-weight: 400;
+    margin: 0 0 6px;
+}
+
+.theme-status {
+    color: var(--muted);
+    font-family: Arial, sans-serif;
+    font-size: .92rem;
+    margin: 0;
+}
+
+.theme-toggle {
+    align-items: center;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--ink);
+    cursor: pointer;
+    display: inline-flex;
+    font: 700 .9rem Arial, sans-serif;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 14px 6px 8px;
+    transition: border-color .15s ease, background .15s ease;
+}
+
+.theme-toggle:hover {
+    border-color: var(--accent);
+}
+
+.theme-track {
+    background: var(--line);
+    border-radius: 999px;
+    display: inline-flex;
+    flex: none;
+    height: 26px;
+    padding: 3px;
+    position: relative;
+    transition: background .2s ease;
+    width: 46px;
+}
+
+.theme-thumb {
+    background: var(--white);
+    border-radius: 50%;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+    display: block;
+    height: 20px;
+    transition: transform .2s ease;
+    width: 20px;
+}
+
+.theme-toggle[aria-checked="true"] .theme-track {
+    background: var(--green);
+}
+
+.theme-toggle[aria-checked="true"] .theme-thumb {
+    background: #f7f5ef;
+    transform: translateX(20px);
+}
+
+.theme-toggle-text {
+    min-width: 3.2em;
+    text-align: left;
+}
+
 /* Language form */
 .language-form {
     align-items: end;
@@ -79,6 +161,7 @@
 
 @media (max-width: 480px) {
     .settings { margin-top: 26px; padding: 0 20px; }
+    .theme-card { padding: 16px; }
     .language-form { padding: 16px; }
     .language-form button { width: 100%; }
     .notice { padding: 20px; }

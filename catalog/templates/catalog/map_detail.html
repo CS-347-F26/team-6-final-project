@@ -52,7 +52,7 @@
             {% endif %}
             {% if map.north is not None and map.south is not None and map.east is not None and map.west is not None %}
                 <dt>{% trans "Coverage" %}</dt>
-                <dd>{{ map.south|floatformat:4 }}&deg; to {{ map.north|floatformat:4 }}&deg; N, {{ map.west|floatformat:4 }}&deg; to {{ map.east|floatformat:4 }}&deg; E</dd>
+                <dd>{% blocktrans with south=map.south|floatformat:4 north=map.north|floatformat:4 west=map.west|floatformat:4 east=map.east|floatformat:4 %}{{ south }}&deg; to {{ north }}&deg; N, {{ west }}&deg; to {{ east }}&deg; E{% endblocktrans %}</dd>
             {% endif %}
         </dl>
 
@@ -64,8 +64,8 @@
             {% if map.is_georeferenced and map.corners %}
                 <a class="button" href="{% url 'map' %}?map={{ map.pk }}">{% trans "View on map" %}</a>
             {% endif %}
-            {% if user.is_staff %}
-                <a class="header-link" href="{% url 'georeference' map.pk %}">{% trans "Georeference" %}</a>
+            {% if can_place %}
+                <a class="button" href="{% url 'georeference' map.pk %}">{% if map.is_georeferenced %}{% trans "Adjust placement" %}{% else %}{% trans "Place on map" %}{% endif %}</a>
             {% endif %}
             <a class="header-link" href="{% url 'map_list' %}">{% trans "All maps" %}</a>
         </p>
