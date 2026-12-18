@@ -19,7 +19,8 @@ LNG_VALIDATORS = [MinValueValidator(-180.0), MaxValueValidator(180.0)]
 # running your first migration.
 class User(AbstractUser):
     # Optional profile picture, uploaded on /profile/edit/ (stored under media/avatars/)
-    avatar = models.ImageField(upload_to="avatars/", blank=True)
+    # Under media/uploads/, the folder the deployed site keeps across deploys
+    avatar = models.ImageField(upload_to="uploads/avatars/", blank=True)
 
     # Maps the user has starred. Uses a string reference because HistoricalMap
     # is defined further down this file.
@@ -66,7 +67,10 @@ class HistoricalMap(models.Model):
     source = models.CharField(max_length=300, blank=True)  # where the map came from
 
     # The map image itself (ImageField needs Pillow installed)
-    image = models.ImageField(upload_to="historical_maps/")
+    # Uploads go under media/uploads/, which the deployed site keeps on the VM's
+    # disk across deploys. Maps that ship with the project (seed migrations,
+    # import_mapsnap) live in media/historical_maps/ and are committed to git.
+    image = models.ImageField(upload_to="uploads/historical_maps/")
 
     # Bounding box of the placed map: north and south are latitudes, east and
     # west are longitudes. Never typed in: catalog.georef.apply_georeference()

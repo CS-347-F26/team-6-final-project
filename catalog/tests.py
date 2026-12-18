@@ -442,6 +442,23 @@ class SeedMapTests(TestCase):
         self.assertEqual((HistoricalMap.objects.count(), MapVolume.objects.count()), before)
 
 
+# The deployed site runs with DEBUG off. Tests do too, so these check that map
+# images under /media/ are still served there, safely.
+class MediaServingTests(TestCase):
+    def test_map_images_are_served_with_debug_off(self):
+        self.assertFalse(django_settings.DEBUG)
+        hmap = HistoricalMap.objects.filter(volume__isnull=False).first()
+        response = self.client.get(hmap.image.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/webp")
+
+    def test_media_serving_stays_inside_the_media_folder(self):
+        # Refused (400 Bad Request or 404), never served
+        self.assertIn(self.client.get("/media/../manage.py").status_code, (400, 404))
+        self.assertEqual(self.client.get("/media/historical_maps/").status_code, 404)
+        self.assertEqual(self.client.get("/media/nope.png").status_code, 404)
+
+
 # Checks the georeferencing tool: who can open it, saving, and bad input
 class GeoreferenceToolTests(TestCase):
     def setUp(self):
@@ -1003,6 +1020,9 @@ class ImportCommandTests(TestCase):
         # The sheet lands on downtown Harrisonburg
         self.assertTrue(38.44 < sheet.south < sheet.north < 38.46)
         self.assertTrue(-78.88 < sheet.west < sheet.east < -78.86)
+        # Imported sheets ship with the project, so they're saved in the
+        # committed folder, not the uploads folder
+        self.assertTrue(sheet.image.name.startswith("historical_maps/"))
 
     def test_running_again_does_not_duplicate(self):
         self.run_import()
@@ -1081,7 +1101,8 @@ class ProfileTests(TestCase):
             )
             self.assertRedirects(response, reverse("profile"))
             self.user.refresh_from_db()
-            self.assertTrue(self.user.avatar.name.startswith("avatars/"))
+            # Under media/uploads/, which the deployed site keeps across deploys
+            self.assertTrue(self.user.avatar.name.startswith("uploads/avatars/"))
             self.assertContains(self.client.get(reverse("profile")), self.user.avatar.url)
 
     def test_avatar_must_be_an_image(self):
@@ -1269,6 +1290,8 @@ class MapMakerTests(TestCase):
         )
         self.assertFalse(hmap.is_georeferenced)
         self.assertEqual(hmap.added_by, self.maker)
+        # Uploads go to the folder the deployed site keeps across deploys
+        self.assertTrue(hmap.image.name.startswith("uploads/historical_maps/"))
 
     # --- Placing maps with the georeferencing tool ---
     def _maker_map(self, owner):

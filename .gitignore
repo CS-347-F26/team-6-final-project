@@ -226,3 +226,7 @@ staticfiles/
 
 # Exclude avatars from commit
 media/avatars/
+
+# Maps and profile pictures uploaded through the app (the server keeps its own)
+media/uploads/
+test_db.sqlite3

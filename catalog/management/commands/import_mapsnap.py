@@ -22,6 +22,9 @@ from catalog import iiif_import
 from catalog.georef import apply_georeference
 from catalog.models import ControlPoint, HistoricalMap, MapVolume
 
+# Imported sheets ship with the project (committed and seeded by migrations)
+IMPORT_DIR = "historical_maps/"
+
 MAPSNAP_ID = re.compile(r"^sanborn\d+_\d+$")
 
 
@@ -187,7 +190,11 @@ class Command(BaseCommand):
                 hmap.volume = volume
                 hmap.confidence = sheet.confidence
                 safe = re.sub(r"[^A-Za-z0-9]+", "_", name).strip("_").lower()[:80]
-                hmap.image.save(f"{safe}.webp", ContentFile(webp), save=False)
+                # Saved in media/historical_maps/ (committed with the project),
+                # not the uploads folder the model uses for user uploads
+                hmap.image.name = hmap.image.storage.save(
+                    f"{IMPORT_DIR}{safe}.webp", ContentFile(webp)
+                )
                 hmap.save()
                 hmap.control_points.all().delete()
                 ControlPoint.objects.bulk_create(

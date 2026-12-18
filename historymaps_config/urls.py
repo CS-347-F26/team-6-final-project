@@ -18,7 +18,8 @@ Including another URLconf
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
-from django.urls import include, path
+from django.urls import include, path, re_path
+from django.views.static import serve
 
 urlpatterns = [
     path("admin/", admin.site.urls),
@@ -28,5 +29,19 @@ urlpatterns = [
 ]
 
 urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
-# Uploaded map images under /media/ (dev server only; DEBUG=True). Deploy needs its own media serving.
-urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+
+# Map images and profile pictures under /media/. Django's static() helper only
+# works with DEBUG on, and the deployed site runs with DEBUG off (WhiteNoise
+# covers CSS/JS only), so Django serves /media/ itself there. That's fine for a
+# class project's traffic; a busy site would hand this to the web server.
+# serve() refuses paths outside MEDIA_ROOT and never lists folders.
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+else:
+    urlpatterns += [
+        re_path(
+            rf"^{settings.MEDIA_URL.lstrip('/')}(?P<path>.*)$",
+            serve,
+            {"document_root": settings.MEDIA_ROOT},
+        )
+    ]
